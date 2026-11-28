@@ -220,8 +220,13 @@
                 <button class="sidebar-btn" id="btn-nav-stats" onclick="switchNav('stats')"><i class="fas fa-chart-bar"></i> Clinical Statistics</button>
                 <button class="sidebar-btn" id="btn-nav-analytics" onclick="switchNav('analytics')"><i class="fas fa-chart-line"></i> Analytics Profile</button>
                 <hr style="border:none; border-top: 1px solid var(--slate-light); margin: 4px 0;">
+                <select id="report-type-select" class="form-control" style="padding: 9px 10px; font-size: 0.84rem; font-weight: 600;">
+                    <option value="full">Full Report (All 3)</option>
+                    <option value="weekly">Weekly Summary</option>
+                    <option value="monthly">Monthly Summary</option>
+                </select>
                 <button class="sidebar-btn" id="btn-send-report" onclick="sendFullReport()" style="background: linear-gradient(135deg, #be185d, #9d174d); color: white; justify-content: center;">
-                    <i class="fas fa-paper-plane"></i> Email Full Report
+                    <i class="fas fa-paper-plane"></i> Email Clinic Report
                 </button>
                 <p id="report-status" style="display:none; font-size:0.78rem; text-align:center; margin: 0; padding: 6px 10px; border-radius: 8px; font-weight:600;"></p>
                 <button class="sidebar-btn" id="btn-repair-db" onclick="repairDatabase()" style="background: linear-gradient(135deg, #d97706, #b45309); color: white; justify-content: center; margin-top: 6px;">
@@ -1223,15 +1228,21 @@
             document.getElementById('add-fee8').value = p['Fees8'] || '';
         }
 
-        // Send Full Report via Email
+        // Send Clinic Report via Email (Patients + Weekly/Monthly Summary + Medicine List)
         async function sendFullReport() {
             const token = sessionStorage.getItem('trackerAuth');
             if (!token) { alert('Please login first.'); return; }
 
             const btn = document.getElementById('btn-send-report');
             const statusEl = document.getElementById('report-status');
+            const reportType = document.getElementById('report-type-select')?.value || 'full';
+            const labelMap = {
+                full: 'Full Clinic Report (Patients + Weekly Summary + Medicine List)',
+                weekly: 'Weekly Summary Report (Patients + Weekly Stats + Medicine List)',
+                monthly: 'Monthly Summary Report (Patients + Monthly Stats + Medicine List)'
+            };
 
-            if (!confirm(`Send a detailed report of ALL patient records to noblehomoeopathyclinic24@gmail.com?`)) return;
+            if (!confirm(`Send ${labelMap[reportType] || 'Clinic Report'} to noblehomoeopathyclinic24@gmail.com?`)) return;
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
@@ -1243,7 +1254,8 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
-                    }
+                    },
+                    body: JSON.stringify({ reportType })
                 });
 
                 const data = await res.json();
@@ -1251,7 +1263,7 @@
                 if (res.ok) {
                     statusEl.style.background = 'rgba(16, 185, 129, 0.1)';
                     statusEl.style.color = '#065f46';
-                    statusEl.innerText = '✅ Report sent!';
+                    statusEl.innerText = '✅ ' + (data.message || 'Report sent!');
                 } else {
                     statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
                     statusEl.style.color = '#7f1d1d';
@@ -1264,8 +1276,8 @@
             } finally {
                 statusEl.style.display = 'block';
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Email Full Report';
-                setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Email Clinic Report';
+                setTimeout(() => { statusEl.style.display = 'none'; }, 7000);
             }
         }
 
