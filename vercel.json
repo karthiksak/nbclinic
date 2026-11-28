@@ -2,6 +2,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "_site",
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/delete-patient",
+      "destination": "/api/edit-patient?action=delete"
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron-backup",

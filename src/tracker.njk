@@ -122,6 +122,45 @@
         @media (max-width: 768px) {
             .stats-row { grid-template-columns: 1fr; }
         }
+
+        /* Medicine Inventory Styling */
+        .med-header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .med-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .med-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .med-kpi-card { background: white; border: 1px solid var(--slate-light); border-radius: var(--radius-md); padding: 16px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+        .med-kpi-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+        .med-kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .med-kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate); font-weight: 700; }
+        .med-kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+
+        .med-alpha-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px; background: #f8fafc; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--slate-light); }
+        .med-alpha-btn { border: 1px solid transparent; background: white; color: var(--slate); font-weight: 700; font-size: 0.78rem; padding: 5px 9px; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+        .med-alpha-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+        .med-alpha-btn.active { background: var(--primary); color: white; }
+
+        .med-potency-pill { display: inline-block; background: rgba(14, 165, 233, 0.12); color: var(--primary-dark); font-weight: 800; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+        .med-brand-tag { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
+        .med-sub-note { font-size: 0.8rem; color: var(--slate); margin-top: 2px; }
+
+        .med-qty-stepper { display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--slate-light); border-radius: 10px; padding: 3px 6px; }
+        .med-step-btn { width: 28px; height: 28px; border: none; border-radius: 7px; background: white; color: var(--navy); font-weight: 800; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s; }
+        .med-step-btn:hover:not(:disabled) { background: var(--primary); color: white; }
+        .med-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .med-qty-val { min-width: 24px; text-align: center; font-weight: 800; color: var(--navy); font-size: 0.95rem; }
+
+        .med-status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+        .med-badge-ok { background: #dcfce7; color: #166534; }
+        .med-badge-low { background: #fef3c7; color: #92400e; }
+        .med-badge-out { background: #fee2e2; color: #991b1b; }
+
+        .med-toast { padding: 11px 16px; border-radius: var(--radius-md); font-weight: 600; font-size: 0.9rem; margin-bottom: 14px; }
+        .med-toast-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .med-toast-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .med-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 4px; }
+        .med-page-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--slate-light); background: white; font-weight: 600; cursor: pointer; color: var(--navy); }
+        .med-page-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
+        .med-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     </style>
 
     <!-- Google tag (gtag.js) -->
@@ -177,6 +216,7 @@
             <div class="sidebar">
                 <button class="sidebar-btn active" id="btn-nav-db" onclick="switchNav('db')"><i class="fas fa-table"></i> Patient Database</button>
                 <button class="sidebar-btn" id="btn-nav-add" onclick="switchNav('add')"><i class="fas fa-user-plus"></i> New Patient</button>
+                <button class="sidebar-btn" id="btn-nav-medicines" onclick="switchNav('medicines')"><i class="fas fa-pills"></i> Medicine Stock</button>
                 <button class="sidebar-btn" id="btn-nav-stats" onclick="switchNav('stats')"><i class="fas fa-chart-bar"></i> Clinical Statistics</button>
                 <button class="sidebar-btn" id="btn-nav-analytics" onclick="switchNav('analytics')"><i class="fas fa-chart-line"></i> Analytics Profile</button>
                 <hr style="border:none; border-top: 1px solid var(--slate-light); margin: 4px 0;">
@@ -399,6 +439,149 @@
                     </div>
                 </div>
 
+                <!-- HOMEOPATHY MEDICINE STOCK SCREEN -->
+                <div id="screen-medicines" class="hidden">
+                    <div class="med-header-bar">
+                        <div>
+                            <h3 style="margin:0; color: var(--navy); font-size: 1.4rem;"><i class="fas fa-pills" style="color: var(--primary);"></i> Homeopathy Medicine Inventory</h3>
+                            <p style="margin: 4px 0 0; color: var(--slate); font-size: 0.9rem;">Track, dispense, edit, and maintain clinic remedies across all potencies &amp; forms.</p>
+                        </div>
+                        <div class="med-header-actions">
+                            <button type="button" class="btn btn-primary" onclick="MedicineTracker.openAddModal()" style="padding: 10px 18px; font-size: 0.92rem;">
+                                <i class="fas fa-plus"></i> Add Medicine
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="MedicineTracker.exportCSV()" style="padding: 10px 16px; font-size: 0.92rem; background: white; border: 1px solid var(--slate-light); color: var(--navy);">
+                                <i class="fas fa-file-csv"></i> Export CSV
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="MedicineTracker.loadMedicines(true)" title="Sync from Cloud" style="padding: 10px 14px; font-size: 0.92rem; background: white; border: 1px solid var(--slate-light); color: var(--slate);">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="med-toast" class="med-toast hidden"></div>
+
+                    <!-- KPI Cards -->
+                    <div class="med-kpi-grid">
+                        <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('all')">
+                            <div class="med-kpi-icon" style="background: rgba(14, 165, 233, 0.12); color: var(--primary);"><i class="fas fa-mortar-pestle"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Total Remedies</div>
+                                <div class="med-kpi-val" id="med-kpi-total">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('all')">
+                            <div class="med-kpi-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;"><i class="fas fa-boxes"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Total Bottles / Units</div>
+                                <div class="med-kpi-val" id="med-kpi-bottles">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('low')">
+                            <div class="med-kpi-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Low Stock</div>
+                                <div class="med-kpi-val" id="med-kpi-low">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('out')">
+                            <div class="med-kpi-icon" style="background: rgba(220, 38, 38, 0.12); color: #dc2626;"><i class="fas fa-times-circle"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Out of Stock</div>
+                                <div class="med-kpi-val" id="med-kpi-out">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search & Filters -->
+                    <div class="controls-bar">
+                        <div class="filter-item" style="flex: 2;">
+                            <label>Search Medicine</label>
+                            <input type="text" id="med-search" class="form-control" placeholder="Search remedy name, potency, brand, rack, or notes...">
+                        </div>
+                        <div class="filter-item">
+                            <label>Form / Category</label>
+                            <select id="med-category-filter" class="form-control">
+                                <option value="all">All Forms</option>
+                                <option value="Dilution (Liquid)">Dilution (Liquid)</option>
+                                <option value="Mother Tincture (Q)">Mother Tincture (Q)</option>
+                                <option value="1 Dram Pills">1 Dram Pills</option>
+                                <option value="Biochemic (Bios)">Biochemic (Bios)</option>
+                                <option value="Bach Flower">Bach Flower</option>
+                                <option value="LM Potency">LM Potency</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>Potency</label>
+                            <select id="med-potency-filter" class="form-control">
+                                <option value="all">All Potencies</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>Rack / Shelf</label>
+                            <select id="med-rack-filter" class="form-control">
+                                <option value="all">All Racks / Locations</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>Stock Status</label>
+                            <select id="med-status-filter" class="form-control">
+                                <option value="all">All Statuses</option>
+                                <option value="ok">In Stock</option>
+                                <option value="low">Low Stock</option>
+                                <option value="out">Out of Stock</option>
+                            </select>
+                        </div>
+                        <div class="filter-item" style="flex: 0; min-width: auto; align-self: flex-end;">
+                            <button type="button" class="btn btn-secondary" onclick="MedicineTracker.resetFilters()" title="Reset Medicine Filters" style="height: 48px; width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; background: white; border: 1px solid var(--slate-light); color: var(--slate);">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- A-Z Quick Jump Bar -->
+                    <div id="med-alpha-bar" class="med-alpha-bar"></div>
+
+                    <!-- Desktop Table -->
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th id="med-th-name" onclick="MedicineTracker.sortBy('name')">Medicine Name <i class="fas fa-sort"></i></th>
+                                    <th id="med-th-potency" onclick="MedicineTracker.sortBy('potency')">Potency <i class="fas fa-sort"></i></th>
+                                    <th id="med-th-category" onclick="MedicineTracker.sortBy('category')">Form / Category <i class="fas fa-sort"></i></th>
+                                    <th id="med-th-rack" onclick="MedicineTracker.sortBy('rack')">Rack / Shelf <i class="fas fa-sort"></i></th>
+                                    <th id="med-th-quantity" onclick="MedicineTracker.sortBy('quantity')">Stock Qty <i class="fas fa-sort"></i></th>
+                                    <th id="med-th-status" onclick="MedicineTracker.sortBy('status')">Status <i class="fas fa-sort"></i></th>
+                                    <th style="text-align:center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="med-table-body">
+                                <tr><td colspan="7" style="text-align:center; padding: 30px;">Open Medicine Stock to load inventory...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile Cards -->
+                    <div class="cards-view" id="med-cards-view"></div>
+
+                    <!-- Pagination -->
+                    <div class="med-pagination">
+                        <div id="med-pagination-summary" style="color: var(--slate); font-size: 0.9rem; font-weight: 600;"></div>
+                        <div style="display:flex; align-items:center; gap: 12px; flex-wrap: wrap;">
+                            <label style="font-size:0.85rem; color:var(--slate); font-weight:600;">
+                                Rows:
+                                <select id="med-page-size" style="padding: 5px 8px; border: 1px solid var(--slate-light); border-radius: 6px; margin-left: 4px;">
+                                    <option value="50" selected>50</option>
+                                    <option value="100">100</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </label>
+                            <div id="med-pagination-controls" style="display:flex; align-items:center; gap: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -442,7 +625,91 @@
         </div>
     </div>
 
+    <!-- Add / Edit Medicine Modal -->
+    <div id="medicine-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 660px;">
+            <button type="button" class="modal-close" onclick="MedicineTracker.closeModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h3 id="med-modal-title"><i class="fas fa-plus-circle"></i> Add New Medicine</h3>
+                <p style="color: var(--slate); font-size: 0.92rem; margin: 0 0 18px;">Maintain accurate clinic stock levels, potency, and shelf location.</p>
+            </div>
+            <form id="medicine-form">
+                <input type="hidden" id="med-edit-id" value="">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Medicine Name <span style="color:red">*</span></label>
+                        <input type="text" id="med-form-name" class="form-control" required placeholder="e.g. Ars Alb, Calendula, Puls">
+                    </div>
+                    <div class="form-group">
+                        <label>Potency <span style="color:red">*</span></label>
+                        <select id="med-form-potency" class="form-control" required>
+                            <option value="Q">Q (Mother Tincture)</option>
+                            <option value="3X">3X</option>
+                            <option value="6C">6C</option>
+                            <option value="30" selected>30</option>
+                            <option value="200">200</option>
+                            <option value="1M">1M</option>
+                            <option value="10M">10M</option>
+                            <option value="50M">50M</option>
+                            <option value="LM">LM Potency</option>
+                            <option value="Bios 3X">Bios 3X</option>
+                            <option value="Bios 6X">Bios 6X</option>
+                            <option value="Bach">Bach Flower</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Form / Category <span style="color:red">*</span></label>
+                        <select id="med-form-category" class="form-control" required>
+                            <option value="Dilution (Liquid)">Dilution (Liquid)</option>
+                            <option value="Mother Tincture (Q)">Mother Tincture (Q)</option>
+                            <option value="1 Dram Pills">1 Dram Pills</option>
+                            <option value="Biochemic (Bios)">Biochemic (Bios)</option>
+                            <option value="Bach Flower">Bach Flower</option>
+                            <option value="LM Potency">LM Potency</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Brand / Make</label>
+                        <input type="text" id="med-form-brand" class="form-control" placeholder="e.g. S, S&amp;B, B&amp;S, SBL, Schwabe">
+                    </div>
+                </div>
+
+                <div id="med-duplicate-hint" class="hidden" style="background: #fef3c7; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 14px; font-weight: 600;"></div>
+
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Rack / Shelf Location</label>
+                        <input type="text" id="med-form-rack" class="form-control" list="med-rack-suggestions" placeholder="e.g. Main Dilution Rack">
+                        <datalist id="med-rack-suggestions"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity in Stock <span style="color:red">*</span></label>
+                        <input type="number" id="med-form-qty" class="form-control" min="0" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Low Stock Alert (&le;)</label>
+                        <input type="number" id="med-form-min" class="form-control" min="0" value="0" title="Marks Low Stock when quantity is greater than 0 and at or below this threshold">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes / Scale / Batch</label>
+                    <input type="text" id="med-form-notes" class="form-control" placeholder="Optional notes (e.g. Scale 0/3, 30ml bottle, reorder)">
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="MedicineTracker.closeModal()" style="flex: 1; justify-content:center; background:#f1f5f9; color:var(--navy); border:none;">Cancel</button>
+                    <button type="submit" id="med-save-btn" class="btn btn-primary" style="flex: 2; justify-content:center;">Add Medicine to Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="/script.js"></script>
+    <script src="/medicines-tracker.js"></script>
 
     <script>
         // Sidebar Navigation
@@ -450,12 +717,14 @@
             // Remove active status from all buttons
             document.getElementById('btn-nav-db').classList.remove('active');
             document.getElementById('btn-nav-add').classList.remove('active');
+            document.getElementById('btn-nav-medicines').classList.remove('active');
             document.getElementById('btn-nav-stats').classList.remove('active');
             document.getElementById('btn-nav-analytics').classList.remove('active');
             
             // Hide all screens
             document.getElementById('screen-db').classList.add('hidden');
             document.getElementById('screen-add').classList.add('hidden');
+            document.getElementById('screen-medicines').classList.add('hidden');
             document.getElementById('screen-stats').classList.add('hidden');
             document.getElementById('screen-analytics').classList.add('hidden');
 
@@ -470,6 +739,10 @@
                 if(event && event.type === 'click') {
                     resetFormForAdd();
                 }
+            } else if(screenId === 'medicines') {
+                document.getElementById('btn-nav-medicines').classList.add('active');
+                document.getElementById('screen-medicines').classList.remove('hidden');
+                if (window.MedicineTracker) window.MedicineTracker.loadMedicines();
             } else if(screenId === 'stats') {
                 document.getElementById('btn-nav-stats').classList.add('active');
                 document.getElementById('screen-stats').classList.remove('hidden');
@@ -1009,13 +1282,13 @@ This action cannot be undone on the cloud database.`;
             const token = sessionStorage.getItem('trackerAuth');
             try {
                 // Show temporary overlay or disable table
-                const res = await fetch('/api/delete-patient', {
+                const res = await fetch('/api/edit-patient', {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ id: p['Patient ID'], name: p['Patient Name'] })
+                    body: JSON.stringify({ action: 'delete', id: p['Patient ID'], name: p['Patient Name'] })
                 });
 
                 if(res.ok) {
