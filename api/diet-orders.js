@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { action, planId, planTitle, amount = 25, customerName, customerPhone, method, utr, timestamp } = req.body || {};
+    const { action, planId, planTitle, amount = 39, customerName, customerPhone, method, utr, timestamp } = req.body || {};
 
     // 1. Action: Create Razorpay Order
     if (action === 'create-order') {
@@ -73,13 +73,13 @@ export default async function handler(req, res) {
         await transporter.sendMail({
           from: `Noble Homoeopathy Clinic <${emailUser}>`,
           to: destEmail,
-          subject: `🍎 New Diet Plan Order: ${planTitle} — ₹25`,
+          subject: `🍎 New Diet Plan Order: ${planTitle} — ₹${amount}`,
           html: `
             <div style="font-family: Arial, sans-serif; padding: 20px; color: #0f172a; max-width: 600px;">
               <h2 style="color: #0ea5e9; border-bottom: 2px solid #0ea5e9; padding-bottom: 8px;">New Diet Plan Order Received</h2>
               <table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;">
                 <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Diet Plan:</td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${planTitle}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Amount:</td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹25 INR</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Amount:</td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹${amount} INR</td></tr>
                 <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Patient Name:</td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${customerName || 'N/A'}</td></tr>
                 <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">WhatsApp / Phone:</td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;"><a href="https://wa.me/91${customerPhone}">${customerPhone}</a></td></tr>
                 <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">Payment Method:</td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${method || 'UPI'}</td></tr>

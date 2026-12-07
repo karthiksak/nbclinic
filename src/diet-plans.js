@@ -274,7 +274,7 @@ function openCheckout(planId) {
   // Config values (from site data)
   const upiId = window.NHC_CONFIG?.upi_id || '6383095276@upi';
   const upiName = window.NHC_CONFIG?.upi_name || 'Noble Homoeopathy Clinic';
-  const amount = plan.price || 25;
+  const amount = plan.price || 39;
   const note = `Diet Plan: ${plan.title.substring(0, 25)}`;
 
   // Update UPI display ID
@@ -453,7 +453,7 @@ function handlePaymentSuccess(planId, details = {}) {
 
   if (btnWa) {
     const docPhone = window.NHC_CONFIG?.whatsapp_phone || '916383095276';
-    const waText = `Hello Dr. Kokhila, I purchased the "${plan.title}" (₹25) for ${details.name || 'Patient'} (Mobile: ${details.phone || ''}). Please send me any additional clinic tips on WhatsApp.`;
+    const waText = `Hello Dr. Kokhila, I purchased the "${plan.title}" (₹${plan.price || 39}) for ${details.name || 'Patient'} (Mobile: ${details.phone || ''}). Please send me any additional clinic tips on WhatsApp.`;
     btnWa.href = `https://wa.me/${docPhone}?text=${encodeURIComponent(waText)}`;
   }
 
@@ -465,6 +465,7 @@ function handlePaymentSuccess(planId, details = {}) {
       action: 'record-order',
       planId,
       planTitle: plan.title,
+      amount: plan.price || 39,
       customerName: details.name,
       customerPhone: details.phone,
       method: details.method,
@@ -624,7 +625,7 @@ function buildPrintLanguageBlock(langData, accentHex) {
         </tbody>
       </table>
 
-      <h3 style="font-size:12px; color:#15803d; margin:0 0 6px; text-transform:uppercase;">${langData.mealPlanHeading}</h3>
+      <h3 style="font-size:12px; color:#15803d; margin:0 0 6px; text-transform:uppercase; break-after:avoid; page-break-after:avoid;">${langData.mealPlanHeading}</h3>
       <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
         <thead>
           <tr style="background:#f0fdf4;">
