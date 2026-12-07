@@ -1,9 +1,9 @@
 import fs from 'fs';
+import { requirePortalAuth } from '../lib/auth.js';
 
 const REPO = 'karthiksak/nbclinic-patients';
 const FILE_PATH = 'medicines.json';
 const GITHUB_URL = `https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`;
-const AUTH_TOKEN = 'Bearer mock-secure-token-12345';
 
 const POTENCY_ORDER = ['Q', '3X', '6C', '30', '200', '1M', '10M', '50M', 'LM', 'Bios 3X', 'Bios 6X', 'Bach'];
 
@@ -120,10 +120,7 @@ async function mutateWithRetry(token, mutator, commitMessageBuilder) {
 }
 
 export default async function handler(req, res) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || authHeader !== AUTH_TOKEN) {
-    return res.status(401).json({ error: 'Unauthorized Access' });
-  }
+  if (!requirePortalAuth(req, res)) return;
 
   const token = process.env.GITHUB_TOKEN;
   if (!token) {

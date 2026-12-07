@@ -306,12 +306,12 @@
                         </div>
 
                         <div class="checkout-form-group">
-                            <label for="customer-utr">UPI Ref / UTR No. (Optional)</label>
-                            <input type="text" id="customer-utr" class="checkout-form-control" placeholder="e.g. 12-digit transaction ID">
+                            <label for="customer-utr">UPI Ref / 12-Digit UTR No. <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="customer-utr" class="checkout-form-control" placeholder="e.g. 12-digit transaction ID from GPay/PhonePe" maxlength="12" inputmode="numeric" required>
                         </div>
 
                         <button type="button" class="btn-confirm-unlock btn-pay" id="btn-confirm-upi" onclick="confirmUpiPayment()">
-                            <i class="fas fa-lock-open"></i> I Have Paid — Unlock Diet Plan Now
+                            <i class="fas fa-lock-open"></i> Verify UTR &amp; Unlock Guide
                         </button>
                     </div>
 
@@ -420,18 +420,18 @@
         {{ dietPlans | dump | safe }}
     </script>
 
-    <!-- Clinic Config -->
+    <!-- Clinic Config (public non-sensitive display identifiers only) -->
     <script>
         window.NHC_CONFIG = {
             upi_id: "{{ site.general.upi_id }}",
             upi_name: "{{ site.general.upi_name }}",
-            whatsapp_phone: "{{ site.general.whatsapp_phone }}",
-            razorpay_key_id: "{{ site.general.razorpay_key_id }}"
+            whatsapp_phone: "{{ site.general.whatsapp_phone }}"
         };
     </script>
 
     <!-- Project Scripts -->
     <script src="/script.js"></script>
+    <script src="/qrcode.js"></script>
     <script src="/diet-plans.js"></script>
 </body>
 

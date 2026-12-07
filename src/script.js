@@ -729,15 +729,20 @@ async function loadPublicStats() {
             fetch('/api/public-stats')
                 .then(r => r.ok ? r.json() : Promise.reject())
                 .then(data => {
-                    elPatients.dataset.target   = data.totalPatients;
-                    elYears.dataset.target      = data.yearsActive;
-                    elConditions.dataset.target = data.conditionsTreated;
-                    elCities.dataset.target     = data.totalCities;
+                    const pCount = Number(data.totalPatients) > 0 ? data.totalPatients : 100;
+                    const yCount = Number(data.yearsActive) > 0 ? data.yearsActive : 1;
+                    const dCount = Number(data.conditionsTreated) > 0 ? data.conditionsTreated : 40;
+                    const cCount = Number(data.totalCities) > 0 ? data.totalCities : 25;
 
-                    animateCounter(elPatients,   data.totalPatients);
-                    animateCounter(elYears,      data.yearsActive, 1200);
-                    animateCounter(elConditions, data.conditionsTreated);
-                    animateCounter(elCities,     data.totalCities, 1400);
+                    elPatients.dataset.target   = pCount;
+                    elYears.dataset.target      = yCount;
+                    elConditions.dataset.target = dCount;
+                    elCities.dataset.target     = cCount;
+
+                    animateCounter(elPatients,   pCount);
+                    animateCounter(elYears,      yCount, 1200);
+                    animateCounter(elConditions, dCount);
+                    animateCounter(elCities,     cCount, 1400);
                 })
                 .catch(() => {
                     // Graceful fallback — show static values

@@ -1,3 +1,4 @@
+import { requirePortalAuth } from '../lib/auth.js';
 import { sendClinicReport } from '../lib/report-builder.js';
 
 export default async function handler(req, res) {
@@ -5,10 +6,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const authHeader = req.headers.authorization;
-  if (!authHeader || authHeader !== 'Bearer mock-secure-token-12345') {
-    return res.status(401).json({ error: 'Unauthorized Access' });
-  }
+  if (!requirePortalAuth(req, res)) return;
 
   try {
     const reportType = (req.body && req.body.reportType) || req.query?.type || 'full';

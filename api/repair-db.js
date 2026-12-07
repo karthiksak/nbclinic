@@ -1,114 +1,60 @@
+import { requirePortalAuth } from '../lib/auth.js';
+import { mutatePatientsCsvWithRetry } from '../lib/github-db.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const authHeader = req.headers.authorization;
-  if (!authHeader || authHeader !== 'Bearer mock-secure-token-12345') {
-    return res.status(401).json({ error: 'Unauthorized Access' });
-  }
+  if (!requirePortalAuth(req, res)) return;
 
-  const token = process.env.GITHUB_TOKEN;
+  const token = (process.env.GITHUB_TOKEN || '').trim();
   if (!token) {
     return res.status(400).json({ error: 'Missing GITHUB_TOKEN' });
   }
 
-  const repo = 'karthiksak/nbclinic-patients';
-  const filePath = 'patients.csv';
-  const url = `https://api.github.com/repos/${repo}/contents/${filePath}`;
-
   try {
-    // 1. Read current CSV
-    const getRes = await fetch(url, {
-      headers: { 'Authorization': `Bearer ${token}`, 'User-Agent': 'Vercel-Serverless' }
-    });
-    if (!getRes.ok) throw new Error('Failed to read from GitHub');
-    const getJson = await getRes.json();
-    const sha = getJson.sha;
-    const rawContent = Buffer.from(getJson.content, 'base64').toString('utf8');
-
-    // 2. Repair: scan lines tracking quoted-field state.
-    //    Skip any line that is NOT inside a quoted field AND whose first
-    //    comma-separated token is not a valid patient ID (all digits) or the header.
-    const lines = rawContent.split('\n');
-    const cleanedLines = [];
-    let inQuotedField = false;
-    let removedCount = 0;
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      if (!inQuotedField) {
-        const trimmed = line.trim();
-
-        // Drop blank lines (we'll end with a single trailing newline)
-        if (trimmed === '') continue;
-
-        const firstCommaIdx = line.indexOf(',');
-        const firstField = (firstCommaIdx >= 0
-          ? line.substring(0, firstCommaIdx)
-          : line
-        ).trim().replace(/^"/, '').replace(/"$/, ''); // strip surrounding quotes if any
-
-        // Valid row start: header row OR all-digit patient ID
-        const isHeader = i === 0 && firstField === 'Patient ID';
-        const isValidId = /^\d+$/.test(firstField);
-
-        if (isHeader || isValidId) {
-          cleanedLines.push(line);
-        } else {
-          // Stray / corrupt line – skip it
-          removedCount++;
-          console.log(`[repair-db] Removed stray line ${i + 1}: ${line.substring(0, 100)}`);
-          continue; // Do NOT update inQuotedField from this line
+    const result = await mutatePatientsCsvWithRetry(
+      token,
+      (rows) => {
+        if (!rows.length) {
+          return { error: 'Patient database header missing.', status: 400 };
         }
-      } else {
-        // Continuation of a multi-line quoted field — always keep
-        cleanedLines.push(line);
-      }
 
-      // Update quote-state by scanning the characters of the line we just kept
-      let state = inQuotedField;
-      for (let j = 0; j < line.length; j++) {
-        if (line[j] === '"') {
-          if (line[j + 1] === '"') {
-            j++; // escaped double-quote inside a field — skip both
+        const header = rows[0];
+        const validRows = [header];
+        let removedCount = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          const firstField = String(row[0] || '').trim();
+          const hasPatientName = String(row[2] || '').trim().length > 0;
+          const isValidId = /^[A-Za-z0-9_-]{1,32}$/.test(firstField);
+
+          if (isValidId && (hasPatientName || row.length >= 8)) {
+            const normalized = Array.from({ length: header.length }, (_, idx) => row[idx] || '');
+            validRows.push(normalized);
           } else {
-            state = !state; // toggle in/out of quoted field
+            removedCount++;
           }
         }
-      }
-      inQuotedField = state;
+
+        return { rows: validRows, removedCount };
+      },
+      (o) => `Admin: Repair DB — normalized CSV & removed ${o.removedCount} corrupt row(s)`
+    );
+
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
     }
 
-    const newContent = cleanedLines.join('\n') + '\n';
-    const newContentBase64 = Buffer.from(newContent, 'utf8').toString('base64');
-
-    // 3. Write repaired CSV back to GitHub
-    const putRes = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'Vercel-Serverless'
-      },
-      body: JSON.stringify({
-        message: `Admin: Repair DB — removed ${removedCount} corrupt stray line(s)`,
-        content: newContentBase64,
-        sha: sha,
-        branch: 'main'
-      })
-    });
-
-    if (!putRes.ok) throw new Error('Failed to commit repaired CSV to GitHub');
-
-    res.status(200).json({
+    const keptRecords = Math.max(0, result.rows.length - 1);
+    return res.status(200).json({
       success: true,
-      removedCount,
-      keptRecords: cleanedLines.length - 1, // excluding header
-      message: `Repair complete. Removed ${removedCount} corrupt line(s). ${cleanedLines.length - 1} patient records preserved.`
+      removedCount: result.removedCount,
+      keptRecords,
+      message: `Repair complete. Removed ${result.removedCount} corrupt row(s). ${keptRecords} patient records preserved.`
     });
-
   } catch (error) {
     console.error('[repair-db] Error:', error);
-    res.status(500).json({ error: 'Repair failed: ' + error.message });
+    return res.status(500).json({ error: 'Repair failed: ' + error.message });
   }
 }

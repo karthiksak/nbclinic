@@ -61,35 +61,90 @@ function setupFilters() {
   });
 }
 
-// Check purchased plans in localStorage
-function getPurchasedPlans() {
+const unlockedPlanCache = {};
+
+function getDietTokens() {
   try {
-    const data = localStorage.getItem('nhc_purchased_plans');
-    return data ? JSON.parse(data) : [];
+    const data = localStorage.getItem('nhc_diet_tokens');
+    return data ? JSON.parse(data) : {};
   } catch (e) {
-    return [];
+    return {};
   }
 }
 
-function savePurchasedPlan(planId, details = {}) {
+// Check purchased plans in localStorage (requires server-issued token)
+function getPurchasedPlans() {
+  const tokens = getDietTokens();
+  return Object.keys(tokens).filter(k => Boolean(tokens[k]));
+}
+
+function clearPurchasedPlanToken(planId) {
   try {
-    const plans = getPurchasedPlans();
-    if (!plans.includes(planId)) {
-      plans.push(planId);
-      localStorage.setItem('nhc_purchased_plans', JSON.stringify(plans));
+    const tokens = getDietTokens();
+    delete tokens[planId];
+    localStorage.setItem('nhc_diet_tokens', JSON.stringify(tokens));
+    const legacy = JSON.parse(localStorage.getItem('nhc_purchased_plans') || '[]').filter(id => id !== planId);
+    localStorage.setItem('nhc_purchased_plans', JSON.stringify(legacy));
+  } catch (e) {
+    console.warn('Storage warning:', e);
+  }
+  updatePurchasedButtons();
+}
+
+function savePurchasedPlan(planId, details = {}, accessToken = null, unlockedPlan = null) {
+  try {
+    if (accessToken) {
+      const tokens = getDietTokens();
+      tokens[planId] = accessToken;
+      localStorage.setItem('nhc_diet_tokens', JSON.stringify(tokens));
     }
-    // Also save order record
+    if (unlockedPlan) {
+      unlockedPlanCache[planId] = unlockedPlan;
+    }
+    const plans = getPurchasedPlans();
+    if (accessToken && !plans.includes(planId)) {
+      plans.push(planId);
+    }
+    localStorage.setItem('nhc_purchased_plans', JSON.stringify(plans));
     const records = JSON.parse(localStorage.getItem('nhc_orders') || '[]');
     records.push({
       planId,
       date: new Date().toISOString(),
-      ...details
+      method: details.method,
+      name: details.name,
+      phone: details.phone,
+      refId: details.paymentId || details.utr
     });
     localStorage.setItem('nhc_orders', JSON.stringify(records));
   } catch (e) {
     console.warn('Storage warning:', e);
   }
   updatePurchasedButtons();
+}
+
+async function ensureUnlockedPlan(planId) {
+  if (unlockedPlanCache[planId]) return unlockedPlanCache[planId];
+  const tokens = getDietTokens();
+  const accessToken = tokens[planId];
+  if (!accessToken) return null;
+
+  try {
+    const res = await fetch('/api/diet-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'get-content', planId, accessToken })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.unlockedPlan) {
+      clearPurchasedPlanToken(planId);
+      return null;
+    }
+    unlockedPlanCache[planId] = data.unlockedPlan;
+    return data.unlockedPlan;
+  } catch (e) {
+    console.error('Error loading unlocked plan:', e);
+    return null;
+  }
 }
 
 function updatePurchasedButtons() {
@@ -284,10 +339,13 @@ function openCheckout(planId) {
   // Build standard UPI URI
   const upiUri = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(upiName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
 
-  // Generate dynamic QR code image via reliable public API
+  // Generate dynamic QR code image 100% locally in-browser (no external third-party API)
   const qrImg = document.getElementById('checkout-upi-qr');
-  if (qrImg) {
-    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiUri)}`;
+  if (qrImg && typeof window.qrcode === 'function') {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(upiUri);
+    qr.make();
+    qrImg.src = qr.createDataURL(6, 2);
   }
 
   // Configure 1-Tap Mobile Intent Buttons
@@ -301,12 +359,10 @@ function openCheckout(planId) {
   if (btnPaytm) btnPaytm.href = `paytmmp://pay?pa=${upiId}&pn=${encodeURIComponent(upiName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
   if (btnGeneric) btnGeneric.href = upiUri;
 
-  // Configure Razorpay toggle visibility
+  // Always keep Razorpay Checkout tab available (server supplies keyId on create-order)
   const rzpTab = document.getElementById('tab-btn-razorpay');
-  const rzpKey = window.NHC_CONFIG?.razorpay_key_id;
   if (rzpTab) {
-    // If Razorpay key is present, show tab; otherwise keep Direct UPI active
-    rzpTab.style.display = rzpKey ? 'flex' : 'none';
+    rzpTab.style.display = 'flex';
   }
 
   // Switch to UPI tab by default
@@ -351,88 +407,170 @@ function copyUpiId() {
   });
 }
 
-// Razorpay standard checkout trigger
-function payWithRazorpay() {
+// Razorpay standard checkout trigger (server order + cryptographic signature check)
+async function payWithRazorpay() {
   const plan = allDietPlans.find(p => p.id === currentSelectedPlanId);
   if (!plan) return;
 
-  const rzpKey = window.NHC_CONFIG?.razorpay_key_id;
-  if (!rzpKey) {
-    alert('Razorpay Gateway is not configured with an API Key. Please use Instant UPI method above for direct zero-fee payment.');
-    switchPaymentTab('upi');
-    return;
-  }
-
   const nameInput = document.getElementById('customer-name')?.value.trim() || 'Patient';
-  const phoneInput = document.getElementById('customer-phone')?.value.trim() || '';
+  const phoneInput = document.getElementById('customer-phone')?.value.trim().replace(/\D/g, '') || '';
 
-  if (!phoneInput || phoneInput.length < 10) {
+  if (phoneInput.length < 10) {
     alert('Please enter your 10-digit Mobile / WhatsApp Number above before proceeding to payment.');
     const phoneEl = document.getElementById('customer-phone');
     if (phoneEl) phoneEl.focus();
     return;
   }
 
-  const options = {
-    key: rzpKey,
-    amount: plan.price * 100, // paise
-    currency: "INR",
-    name: "Noble Homoeopathy Clinic",
-    description: `Clinical Diet Plan: ${plan.title}`,
-    image: "/images/logo.png",
-    prefill: {
-      name: nameInput,
-      contact: phoneInput
-    },
-    theme: {
-      color: "#0ea5e9"
-    },
-    handler: function (response) {
-      handlePaymentSuccess(currentSelectedPlanId, {
-        method: 'Razorpay',
-        paymentId: response.razorpay_payment_id,
-        name: nameInput,
-        phone: phoneInput
-      });
+  try {
+    const orderRes = await fetch('/api/diet-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create-order', planId: plan.id })
+    });
+    const orderData = await orderRes.json();
+    if (!orderRes.ok || !orderData.orderId || !orderData.keyId) {
+      alert(orderData.error || 'Unable to start Razorpay checkout. Please try UPI QR or contact clinic.');
+      return;
     }
-  };
 
-  const rzp = new window.Razorpay(options);
-  rzp.open();
+    const options = {
+      key: orderData.keyId,
+      order_id: orderData.orderId,
+      amount: orderData.amount,
+      currency: orderData.currency || 'INR',
+      name: 'Noble Homoeopathy Clinic',
+      description: `Clinical Diet Plan: ${plan.title}`,
+      image: '/images/logo.png',
+      prefill: {
+        name: nameInput,
+        contact: phoneInput
+      },
+      theme: {
+        color: '#0ea5e9'
+      },
+      handler: async function (response) {
+        try {
+          const verifyRes = await fetch('/api/diet-orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'verify-payment',
+              planId: plan.id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              customerName: nameInput,
+              customerPhone: phoneInput,
+              timestamp: new Date().toISOString()
+            })
+          });
+          const verifyData = await verifyRes.json();
+          if (!verifyRes.ok || !verifyData.accessToken) {
+            alert(verifyData.error || 'Payment verification failed. Contact clinic with your payment ID.');
+            return;
+          }
+
+          handlePaymentSuccess(
+            plan.id,
+            {
+              method: 'Razorpay',
+              paymentId: response.razorpay_payment_id,
+              name: nameInput,
+              phone: phoneInput
+            },
+            verifyData.accessToken,
+            verifyData.unlockedPlan
+          );
+        } catch (err) {
+          alert('Network error verifying payment. Please contact clinic with your Payment ID.');
+        }
+      }
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } catch (err) {
+    alert('Unable to reach payment server. Please check your connection and try again.');
+  }
 }
 
-// Direct UPI Confirmation handler
-function confirmUpiPayment() {
+// Direct UPI Confirmation handler (requires valid 12-digit UTR)
+async function confirmUpiPayment() {
   const nameInput = document.getElementById('customer-name');
   const phoneInput = document.getElementById('customer-phone');
   const utrInput = document.getElementById('customer-utr');
+  const btn = document.getElementById('btn-confirm-upi');
 
   const name = nameInput ? nameInput.value.trim() : '';
-  const phone = phoneInput ? phoneInput.value.trim() : '';
-  const utr = utrInput ? utrInput.value.trim() : '';
+  const phone = phoneInput ? phoneInput.value.trim().replace(/\D/g, '') : '';
+  const utr = utrInput ? utrInput.value.trim().replace(/\s+/g, '') : '';
 
-  if (!phone || phone.length < 10) {
-    alert('Please enter your 10-digit Mobile / WhatsApp Number to unlock your diet plan.');
+  if (phone.length < 10) {
+    alert('Please enter your 10-digit Mobile / WhatsApp Number to unlock your guide.');
     if (phoneInput) phoneInput.focus();
     return;
   }
 
-  // Unlock plan
-  handlePaymentSuccess(currentSelectedPlanId, {
-    method: 'UPI',
-    name: name || 'Valued Patient',
-    phone: phone,
-    utr: utr || 'Direct UPI Verified'
-  });
+  if (!/^\d{12}$/.test(utr)) {
+    alert('Please complete the ₹' + (allDietPlans.find(p => p.id === currentSelectedPlanId)?.price || 39) + ' UPI payment first and enter the 12-digit UPI Ref / UTR Number from GPay, PhonePe, or Paytm.');
+    if (utrInput) utrInput.focus();
+    return;
+  }
+
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying UTR...';
+  }
+
+  try {
+    const res = await fetch('/api/diet-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'record-upi-order',
+        planId: currentSelectedPlanId,
+        customerName: name || 'Valued Patient',
+        customerPhone: phone,
+        utr,
+        timestamp: new Date().toISOString()
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.accessToken) {
+      alert(data.error || 'Could not verify UTR. Please double-check the 12-digit UTR number.');
+      return;
+    }
+
+    handlePaymentSuccess(
+      currentSelectedPlanId,
+      {
+        method: 'UPI',
+        name: name || 'Valued Patient',
+        phone,
+        utr
+      },
+      data.accessToken,
+      data.unlockedPlan
+    );
+  } catch (err) {
+    alert('Network error verifying order. Please try again.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
 }
 
 // Handle payment success
-function handlePaymentSuccess(planId, details = {}) {
+function handlePaymentSuccess(planId, details = {}, accessToken = null, unlockedPlan = null) {
   const plan = allDietPlans.find(p => p.id === planId);
   if (!plan) return;
 
-  // Save to localStorage
-  savePurchasedPlan(planId, details);
+  // Save signed access token & cache unlocked content
+  savePurchasedPlan(planId, details, accessToken, unlockedPlan);
 
   // Transition UI to success view
   document.getElementById('checkout-step-pay').style.display = 'none';
@@ -453,26 +591,9 @@ function handlePaymentSuccess(planId, details = {}) {
 
   if (btnWa) {
     const docPhone = window.NHC_CONFIG?.whatsapp_phone || '916383095276';
-    const waText = `Hello Dr. Kokhila, I purchased the "${plan.title}" (₹${plan.price || 39}) for ${details.name || 'Patient'} (Mobile: ${details.phone || ''}). Please send me any additional clinic tips on WhatsApp.`;
+    const waText = `Hello Dr. Kokhila, I purchased the "${plan.title}" (₹${plan.price || 39}) for ${details.name || 'Patient'} (Mobile: ${details.phone || ''}, Ref: ${details.paymentId || details.utr || ''}). Please send me any additional clinic tips on WhatsApp.`;
     btnWa.href = `https://wa.me/${docPhone}?text=${encodeURIComponent(waText)}`;
   }
-
-  // Trigger optional non-blocking serverless webhook
-  fetch('/api/diet-orders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      action: 'record-order',
-      planId,
-      planTitle: plan.title,
-      amount: plan.price || 39,
-      customerName: details.name,
-      customerPhone: details.phone,
-      method: details.method,
-      utr: details.utr,
-      timestamp: new Date().toISOString()
-    })
-  }).catch(() => {});
 }
 
 // ══════════════════════════════════════
@@ -557,9 +678,16 @@ function renderBilingualReaderContent(plan, mode) {
   return bodyHtml;
 }
 
-function openReader(planId) {
-  const plan = allDietPlans.find(p => p.id === planId);
-  if (!plan) return;
+async function openReader(planId) {
+  const basePlan = allDietPlans.find(p => p.id === planId);
+  if (!basePlan) return;
+
+  const unlocked = await ensureUnlockedPlan(planId);
+  if (!unlocked) {
+    openCheckout(planId);
+    return;
+  }
+  const plan = { ...basePlan, ...unlocked };
 
   document.getElementById('reader-plan-title').innerText = plan.title;
   document.getElementById('reader-plan-category').innerText = plan.category;
@@ -709,9 +837,16 @@ function waitForPrintImages(container) {
   }));
 }
 
-function printDietPlan(planId) {
-  const plan = allDietPlans.find(p => p.id === planId);
-  if (!plan) return;
+async function printDietPlan(planId) {
+  const basePlan = allDietPlans.find(p => p.id === planId);
+  if (!basePlan) return;
+
+  const unlocked = await ensureUnlockedPlan(planId);
+  if (!unlocked) {
+    openCheckout(planId);
+    return;
+  }
+  const plan = { ...basePlan, ...unlocked };
 
   let printArea = document.getElementById('diet-print-area');
   if (!printArea) {

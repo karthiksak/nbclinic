@@ -1,84 +1,56 @@
+import { requirePortalAuth } from '../lib/auth.js';
+import { mutatePatientsCsvWithRetry } from '../lib/github-db.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const authHeader = req.headers.authorization;
-  if (!authHeader || authHeader !== 'Bearer mock-secure-token-12345') {
-    return res.status(401).json({ error: 'Unauthorized Access' });
-  }
+  if (!requirePortalAuth(req, res)) return;
 
-  const token = process.env.GITHUB_TOKEN;
+  const token = (process.env.GITHUB_TOKEN || '').trim();
   if (!token) {
-     return res.status(400).json({ error: 'Missing Setup! Vercel Environment Variable GITHUB_TOKEN is not configured.' });
+    return res.status(400).json({ error: 'Missing Setup! Vercel Environment Variable GITHUB_TOKEN is not configured.' });
   }
 
   const {
-      id, date, name, age, gender, occup, city, diagnosis, 
-      notes, followUp, fees1, fees2, fees3, fees4, fees5, fees6, fees7, fees8
-  } = req.body;
+    id, date, name, age, gender, occup, city, diagnosis,
+    notes, followUp, fees1, fees2, fees3, fees4, fees5, fees6, fees7, fees8
+  } = req.body || {};
 
-  if (!id || !name || !diagnosis) return res.status(400).json({ error: 'Missing critical fields' });
+  const cleanId = String(id || '').trim();
+  const cleanName = String(name || '').trim();
+  const cleanDiag = String(diagnosis || '').trim();
+  if (!cleanId || !cleanName || !cleanDiag) {
+    return res.status(400).json({ error: 'Missing critical fields' });
+  }
 
-  // Escape logic for CSV appending - Exactly 18 columns matching patients.csv
-  const cleanCols = [
-      id, date, name, age, gender, occup, city, diagnosis, 
-      notes, followUp, fees1, fees2, fees3, fees4, fees5, fees6, fees7, fees8
-  ].map(c => {
-        let val = c ? String(c).trim() : '';
-        val = val.replace(/"/g, '""');
-        if (val.includes(',') || val.includes('\n')) {
-            val = `"${val}"`;
-        }
-        return val;
-  });
-  
-  const newRow = cleanCols.join(',');
-
-  const repo = 'karthiksak/nbclinic-patients';
-  const filePath = 'patients.csv';
-  const url = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+  const newRow = [
+    cleanId, date, cleanName, age, gender, occup, city, cleanDiag,
+    notes, followUp, fees1, fees2, fees3, fees4, fees5, fees6, fees7, fees8
+  ].map(c => (c !== undefined && c !== null ? String(c).trim() : ''));
 
   try {
-    // 1. Get current file sha and content
-    const getRes = await fetch(url, {
-        headers: { 'Authorization': `Bearer ${token}`, 'User-Agent': 'Vercel-Serverless' }
-    });
-    
-    if (!getRes.ok) throw new Error('Failed to read from GitHub');
-    const getJson = await getRes.json();
-    const sha = getJson.sha;
-    
-    // Buffer is automatically available in Node runtimes
-    const currentContent = Buffer.from(getJson.content, 'base64').toString('utf8');
-    
-    // 2. Append row safely
-    const newContent = currentContent.endsWith('\n') 
-        ? currentContent + newRow + '\n' 
-        : currentContent + '\n' + newRow + '\n';
-        
-    const newContentBase64 = Buffer.from(newContent, 'utf8').toString('base64');
-    
-    // 3. Put updated file via GitHub API to trigger Vercel deploy implicitly
-    const putRes = await fetch(url, {
-        method: 'PUT',
-        headers: { 
-            'Authorization': `Bearer ${token}`, 
-            'Content-Type': 'application/json',
-            'User-Agent': 'Vercel-Serverless'
-        },
-        body: JSON.stringify({
-            message: `Admin: Added patient ${name} via Tracker Module`,
-            content: newContentBase64,
-            sha: sha,
-            branch: 'main'
-        })
-    });
-    
-    if (!putRes.ok) throw new Error('Failed to commit to GitHub');
-    
-    res.status(200).json({ success: true });
+    const result = await mutatePatientsCsvWithRetry(
+      token,
+      (rows) => {
+        if (!rows.length) {
+          return { error: 'Patient database header missing.', status: 500 };
+        }
+        const duplicate = rows.slice(1).some(r => String(r[0] || '').trim() === cleanId);
+        if (duplicate) {
+          return { error: `Patient ID "${cleanId}" already exists. Use Edit instead.`, status: 409 };
+        }
+        return { rows: [...rows, newRow], patientName: cleanName };
+      },
+      (o) => `Admin: Added patient ${o.patientName} via Tracker Module`
+    );
 
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+
+    return res.status(200).json({ success: true });
   } catch (error) {
-    console.error("GitHub API Error:", error);
-    res.status(500).json({ error: 'Cloud Sync Failed. Ensure GitHub Token has repo scope context.' });
+    console.error('GitHub API Error:', error);
+    return res.status(500).json({ error: 'Cloud Sync Failed. Ensure GitHub Token has repo scope context.' });
   }
 }

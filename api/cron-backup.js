@@ -1,19 +1,29 @@
+import { requirePortalAuth, verifyCronAuth } from '../lib/auth.js';
 import { getISTParts, sendClinicReport } from '../lib/report-builder.js';
 
 export default async function handler(req, res) {
-  const authHeader = req.headers.authorization;
-  const isCronAuthorized = !process.env.CRON_SECRET || authHeader === `Bearer ${process.env.CRON_SECRET}`;
-  const isPortalAuthorized = authHeader === 'Bearer mock-secure-token-12345';
+  const isCronAuthorized = verifyCronAuth(req);
+  const portalPayload = isCronAuthorized ? null : (() => {
+    const authHeader = req.headers?.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) return null;
+    // Allow authenticated doctor portal users to test cron route cleanly without revealing secret errors
+    let captured = null;
+    const noopRes = { status: () => ({ json: () => {} }) };
+    captured = requirePortalAuth(req, noopRes);
+    return captured;
+  })();
 
-  if (!isCronAuthorized && !isPortalAuthorized) {
-    return res.status(401).json({ error: 'Unauthorized invocation' });
+  if (!isCronAuthorized && !portalPayload) {
+    return res.status(401).json({
+      error: process.env.CRON_SECRET
+        ? 'Unauthorized invocation'
+        : 'Unauthorized: CRON_SECRET is not configured in Vercel Environment Variables.'
+    });
   }
 
   const reportType = req.query?.type === 'monthly' ? 'monthly' : 'weekly';
   const force = req.query?.force === '1' || req.query?.force === 'true';
 
-  // Monthly cron uses "30 18 28-31 * *" UTC so it hits exact 1st of month 12:00 AM IST
-  // across 28/29/30/31-day months; skip days where IST date is not the 1st.
   if (reportType === 'monthly' && !force) {
     const ist = getISTParts(new Date());
     if (ist.d !== 1) {
