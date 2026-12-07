@@ -129,56 +129,120 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ══════════════════════════════════════
-// ── Preview Sample Modal
+// ── Preview Sample Modal (Canva Slides + Teaser)
 // ══════════════════════════════════════
+let currentSampleSlideIdx = 0;
+
+function renderSampleSlide(plan) {
+  const slides = plan.sampleSlides || [];
+  if (!slides.length) return '';
+
+  const slide = slides[currentSampleSlideIdx] || slides[0];
+  return `
+    <div class="sample-carousel">
+      <div class="sample-carousel-top">
+        <span class="sample-carousel-badge">
+          <i class="fas fa-images"></i> Visual Canva Sample Demo (Pages 1–${slides.length} of 10)
+        </span>
+        <span class="sample-slide-counter">Slide ${currentSampleSlideIdx + 1} / ${slides.length}</span>
+      </div>
+
+      <div class="sample-slide-stage">
+        <img src="${slide.src}" alt="${slide.title}" loading="eager">
+      </div>
+      <p class="sample-slide-caption">${slide.title}</p>
+
+      <div class="sample-slide-controls">
+        <button type="button" class="sample-nav-btn" id="sample-prev-btn" ${currentSampleSlideIdx === 0 ? 'disabled' : ''}>
+          <i class="fas fa-chevron-left"></i> Prev
+        </button>
+        <div class="sample-dots">
+          ${slides.map((_, idx) => `<button type="button" class="sample-dot ${idx === currentSampleSlideIdx ? 'active' : ''}" data-slide-idx="${idx}" aria-label="View sample slide ${idx + 1}"></button>`).join('')}
+        </div>
+        <button type="button" class="sample-nav-btn" id="sample-next-btn" ${currentSampleSlideIdx === slides.length - 1 ? 'disabled' : ''}>
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function bindSampleCarouselEvents(plan) {
+  const prevBtn = document.getElementById('sample-prev-btn');
+  const nextBtn = document.getElementById('sample-next-btn');
+  const dots = document.querySelectorAll('.sample-dot');
+  const slides = plan.sampleSlides || [];
+
+  if (prevBtn) {
+    prevBtn.onclick = () => {
+      if (currentSampleSlideIdx > 0) {
+        currentSampleSlideIdx--;
+        updateSampleCarousel(plan);
+      }
+    };
+  }
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      if (currentSampleSlideIdx < slides.length - 1) {
+        currentSampleSlideIdx++;
+        updateSampleCarousel(plan);
+      }
+    };
+  }
+  dots.forEach(dot => {
+    dot.onclick = () => {
+      const idx = parseInt(dot.getAttribute('data-slide-idx'), 10);
+      if (!Number.isNaN(idx)) {
+        currentSampleSlideIdx = idx;
+        updateSampleCarousel(plan);
+      }
+    };
+  });
+}
+
+function updateSampleCarousel(plan) {
+  const container = document.getElementById('preview-carousel-slot');
+  if (!container) return;
+  container.innerHTML = renderSampleSlide(plan);
+  bindSampleCarouselEvents(plan);
+}
+
 function openPreview(planId) {
   const plan = allDietPlans.find(p => p.id === planId);
   if (!plan) return;
 
+  currentSampleSlideIdx = 0;
   document.getElementById('preview-title').innerText = plan.title;
   document.getElementById('preview-category').innerText = plan.category;
   document.getElementById('preview-tagline').innerText = plan.tagline;
 
+  const hasSlides = Array.isArray(plan.sampleSlides) && plan.sampleSlides.length > 0;
   const sampleBody = document.getElementById('preview-sample-content');
-  sampleBody.innerHTML = `
-    <div class="reader-section">
-      <h4><i class="fas fa-sun" style="color:#f59e0b;"></i> Sample Day Snapshot</h4>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🌅 Early Morning</div>
-        <div class="reader-meal-desc">${plan.sampleMeal.morning}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🥣 Breakfast</div>
-        <div class="reader-meal-desc">${plan.sampleMeal.breakfast}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🥗 Lunch</div>
-        <div class="reader-meal-desc">${plan.sampleMeal.lunch}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🍵 Evening Snack</div>
-        <div class="reader-meal-desc">${plan.sampleMeal.evening}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🍲 Dinner</div>
-        <div class="reader-meal-desc">${plan.sampleMeal.dinner}</div>
-      </div>
-    </div>
 
-    <div class="reader-section" style="border-left-color: #10b981;">
-      <h4><i class="fas fa-box-open" style="color:#10b981;"></i> What's Included in the Full Plan:</h4>
+  sampleBody.innerHTML = `
+    ${hasSlides ? `<div id="preview-carousel-slot">${renderSampleSlide(plan)}</div>` : ''}
+
+    <div class="reader-section" style="border-left-color: #10b981; margin-bottom: 0;">
+      <h4><i class="fas fa-lock-open" style="color:#10b981;"></i> Included When You Unlock the Full Paid Guide (₹${plan.price}):</h4>
       <ul class="reader-list">
         ${plan.includes.map(inc => `<li><i class="fas fa-check" style="color:#10b981; margin-right:6px;"></i> ${inc}</li>`).join('')}
       </ul>
     </div>
   `;
 
+  if (hasSlides) {
+    bindSampleCarouselEvents(plan);
+  }
+
   // Setup CTA inside preview
   const previewBuyBtn = document.getElementById('preview-btn-buy');
-  previewBuyBtn.onclick = () => {
-    closeModal('diet-preview-modal');
-    openCheckout(planId);
-  };
+  if (previewBuyBtn) {
+    previewBuyBtn.innerHTML = `<i class="fas fa-lock-open"></i> Unlock Complete Bilingual Guide for ₹${plan.price}`;
+    previewBuyBtn.onclick = () => {
+      closeModal('diet-preview-modal');
+      openCheckout(planId);
+    };
+  }
 
   document.getElementById('diet-preview-modal').classList.add('active');
 }
@@ -411,8 +475,66 @@ function handlePaymentSuccess(planId, details = {}) {
 }
 
 // ══════════════════════════════════════
-// ── Full Plan Reader Modal
+// ── Full Plan Reader Modal (Bilingual English + Tamil)
 // ══════════════════════════════════════
+function buildLanguageSectionHtml(langData, badgeLabel, accentColor) {
+  return `
+    <div class="reader-section" style="border-left-color: ${accentColor};">
+      <h4><i class="fas fa-heart-pulse" style="color:${accentColor};"></i> ${langData.title} <span style="font-size:0.75rem; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:99px; margin-left:auto;">${badgeLabel}</span></h4>
+      <p style="color:#475569; font-weight:600; margin:0 0 12px; font-size:0.95rem;">${langData.subtitle}</p>
+      <div class="reader-habit-grid">
+        ${langData.habits.map(h => `
+          <div class="reader-habit-card">
+            <h5>${h.title}</h5>
+            <ul>${h.points.map(pt => `<li>${pt}</li>`).join('')}</ul>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="reader-section" style="border-left-color: #ef4444; background: #fef2f2;">
+      <h4 style="color:#b91c1c;"><i class="fas fa-triangle-exclamation" style="color:#ef4444;"></i> ${langData.importantReminder.heading}</h4>
+      <p style="margin:0; color:#7f1d1d; font-size:0.93rem; line-height:1.55;">${langData.importantReminder.text}</p>
+    </div>
+
+    <div class="reader-section" style="border-left-color: #f59e0b;">
+      <h4><i class="fas fa-list-check" style="color:#d97706;"></i> Additional Key Habits &amp; Meal Guidance</h4>
+      <div class="reader-habit-grid">
+        ${langData.additionalPoints.map(ap => `
+          <div class="reader-habit-card">
+            <h5>${ap.title}</h5>
+            <ul>${ap.points.map(pt => `<li>${pt}</li>`).join('')}</ul>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="reader-section" style="border-left-color: #10b981;">
+      <h4><i class="fas fa-utensils" style="color:#10b981;"></i> ${langData.mealPlanHeading}</h4>
+      ${langData.mealPlan.map(row => `
+        <div class="reader-meal-row">
+          <div class="reader-meal-time">${row.time}</div>
+          <div class="reader-meal-desc">${row.meal}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderBilingualReaderContent(plan, mode) {
+  const bilingual = plan.fullPlan?.bilingual;
+  if (!bilingual) return '';
+
+  let bodyHtml = '';
+  if (mode === 'en' || mode === 'both') {
+    bodyHtml += buildLanguageSectionHtml(bilingual.english, 'English', '#0ea5e9');
+  }
+  if (mode === 'ta' || mode === 'both') {
+    bodyHtml += buildLanguageSectionHtml(bilingual.tamil, 'தமிழ்', '#8b5cf6');
+  }
+  return bodyHtml;
+}
+
 function openReader(planId) {
   const plan = allDietPlans.find(p => p.id === planId);
   if (!plan) return;
@@ -421,74 +543,33 @@ function openReader(planId) {
   document.getElementById('reader-plan-category').innerText = plan.category;
 
   const contentDiv = document.getElementById('reader-plan-body');
-  contentDiv.innerHTML = `
-    <div class="reader-section">
-      <h4><i class="fas fa-stethoscope" style="color:var(--primary);"></i> Clinical Overview & Mechanism</h4>
-      <p style="color:#334155; line-height:1.6; margin:0;">${plan.fullPlan.overview}</p>
-    </div>
-
-    <div class="reader-section">
-      <h4><i class="fas fa-clock" style="color:var(--primary);"></i> Complete Daily Meal & Routine Timetable</h4>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🌅 Early Morning</div>
-        <div class="reader-meal-desc">${plan.fullPlan.morningWakeup}</div>
+  if (plan.fullPlan?.bilingual) {
+    let activeMode = 'both';
+    const render = () => {
+      contentDiv.innerHTML = `
+        <div class="reader-lang-tabs" role="tablist" aria-label="Guide Language">
+          <button type="button" class="reader-lang-btn ${activeMode === 'both' ? 'active' : ''}" data-reader-lang="both">English + தமிழ் (Both)</button>
+          <button type="button" class="reader-lang-btn ${activeMode === 'en' ? 'active' : ''}" data-reader-lang="en">English Only</button>
+          <button type="button" class="reader-lang-btn ${activeMode === 'ta' ? 'active' : ''}" data-reader-lang="ta">தமிழ் மட்டும் (Tamil)</button>
+        </div>
+        ${renderBilingualReaderContent(plan, activeMode)}
+      `;
+      contentDiv.querySelectorAll('.reader-lang-btn').forEach(btn => {
+        btn.onclick = () => {
+          activeMode = btn.getAttribute('data-reader-lang') || 'both';
+          render();
+        };
+      });
+    };
+    render();
+  } else {
+    contentDiv.innerHTML = `
+      <div class="reader-section">
+        <h4><i class="fas fa-stethoscope" style="color:var(--primary);"></i> Clinical Overview & Mechanism</h4>
+        <p style="color:#334155; line-height:1.6; margin:0;">${plan.fullPlan.overview}</p>
       </div>
-      ${plan.fullPlan.seedCyclingPhase ? `
-      <div class="reader-meal-row" style="background:rgba(245, 158, 11, 0.08); padding:10px; border-radius:6px;">
-        <div class="reader-meal-time" style="color:var(--accent-dark);">🌸 Seed Cycling</div>
-        <div class="reader-meal-desc"><strong>${plan.fullPlan.seedCyclingPhase}</strong></div>
-      </div>` : ''}
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🥣 Breakfast</div>
-        <div class="reader-meal-desc">${plan.fullPlan.breakfast}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🍎 Mid-Morning Snack</div>
-        <div class="reader-meal-desc">${plan.fullPlan.midMorning}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🥗 Lunch</div>
-        <div class="reader-meal-desc">${plan.fullPlan.lunch}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🥛 Post-Lunch Digestive</div>
-        <div class="reader-meal-desc">${plan.fullPlan.postLunch}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🍵 Evening Snack</div>
-        <div class="reader-meal-desc">${plan.fullPlan.eveningSnack}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🍲 Dinner (Early)</div>
-        <div class="reader-meal-desc">${plan.fullPlan.dinner}</div>
-      </div>
-      <div class="reader-meal-row">
-        <div class="reader-meal-time">🌙 Bedtime Routine</div>
-        <div class="reader-meal-desc">${plan.fullPlan.bedtime}</div>
-      </div>
-    </div>
-
-    <div class="reader-section" style="border-left-color: #10b981;">
-      <h4><i class="fas fa-pills" style="color:#10b981;"></i> Homoeopathy Medicine Synergy & Rules</h4>
-      <ul class="reader-list">
-        ${plan.fullPlan.homoeopathyRules.map(r => `<li>${r}</li>`).join('')}
-      </ul>
-    </div>
-
-    <div class="reader-section" style="border-left-color: #ef4444;">
-      <h4><i class="fas fa-ban" style="color:#ef4444;"></i> Foods to Strictly Avoid</h4>
-      <ul class="reader-list">
-        ${plan.fullPlan.foodsToAvoid.map(f => `<li>${f}</li>`).join('')}
-      </ul>
-    </div>
-
-    <div class="reader-section" style="border-left-color: #8b5cf6;">
-      <h4><i class="fas fa-basket-shopping" style="color:#8b5cf6;"></i> Recommended Grocery List</h4>
-      <ul class="reader-list">
-        ${plan.fullPlan.groceryChecklist.map(g => `<li>${g}</li>`).join('')}
-      </ul>
-    </div>
-  `;
+    `;
+  }
 
   // Reader print button
   const readerPrintBtn = document.getElementById('btn-reader-print');
@@ -500,6 +581,70 @@ function openReader(planId) {
 // ══════════════════════════════════════
 // ── Printable PDF Generator
 // ══════════════════════════════════════
+function buildPrintLanguageBlock(langData, accentHex) {
+  return `
+    <div style="margin-bottom:22px;">
+      <div style="background:#f8fafc; border-left:4px solid ${accentHex}; padding:10px 14px; margin-bottom:14px;">
+        <h2 style="margin:0 0 4px; color:#0a1628; font-size:16px;">${langData.title}</h2>
+        <p style="margin:0; font-size:12px; color:#475569; font-weight:600;">${langData.subtitle}</p>
+      </div>
+
+      <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">
+        <tbody>
+          ${langData.habits.map(h => `
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:190px; vertical-align:top; font-weight:bold; color:#0369a1; background:#f8fafc;">${h.title}</td>
+              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;">
+                <ul style="margin:0; padding-left:16px;">
+                  ${h.points.map(pt => `<li>${pt}</li>`).join('')}
+                </ul>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <div style="background:#fef2f2; border:1px solid #fecaca; padding:10px 12px; margin-bottom:14px; border-radius:4px;">
+        <strong style="color:#b91c1c; font-size:11.5px; display:block; margin-bottom:4px;">⚠ ${langData.importantReminder.heading}</strong>
+        <p style="margin:0; font-size:11px; color:#7f1d1d;">${langData.importantReminder.text}</p>
+      </div>
+
+      <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">
+        <tbody>
+          ${langData.additionalPoints.map(ap => `
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:190px; vertical-align:top; font-weight:bold; color:#b45309; background:#fffbeb;">${ap.title}</td>
+              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;">
+                <ul style="margin:0; padding-left:16px;">
+                  ${ap.points.map(pt => `<li>${pt}</li>`).join('')}
+                </ul>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <h3 style="font-size:13px; color:#15803d; margin:0 0 8px; text-transform:uppercase;">${langData.mealPlanHeading}</h3>
+      <table style="width:100%; border-collapse:collapse; font-size:11px;">
+        <thead>
+          <tr style="background:#f0fdf4;">
+            <th style="border:1px solid #cbd5e1; padding:7px; text-align:left; width:180px;">Meal / Window</th>
+            <th style="border:1px solid #cbd5e1; padding:7px; text-align:left;">Recommended Foods</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${langData.mealPlan.map(row => `
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#166534;">${row.time}</td>
+              <td style="border:1px solid #cbd5e1; padding:7px;">${row.meal}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
 function printDietPlan(planId) {
   const plan = allDietPlans.find(p => p.id === planId);
   if (!plan) return;
@@ -511,9 +656,13 @@ function printDietPlan(planId) {
     document.body.appendChild(printArea);
   }
 
+  const bilingual = plan.fullPlan?.bilingual;
+  const bodyHtml = bilingual
+    ? `${buildPrintLanguageBlock(bilingual.english, '#0ea5e9')}<div style="page-break-before: always;"></div>${buildPrintLanguageBlock(bilingual.tamil, '#8b5cf6')}`
+    : `<p style="font-size:12px;">${plan.fullPlan.overview}</p>`;
+
   printArea.innerHTML = `
     <div style="font-family:'Inter', Arial, sans-serif; color:#0f172a; max-width:800px; margin:0 auto; padding:20px; line-height:1.5;">
-      
       <!-- Clinic Header -->
       <div style="border-bottom: 2px solid #0ea5e9; padding-bottom: 15px; margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
         <div>
@@ -522,70 +671,12 @@ function printDietPlan(planId) {
           <p style="color:#64748b; margin:3px 0 0; font-size:11px;">Akshaya Adena, Ground Floor, Padur, Chennai • Tel: +91-6383095276</p>
         </div>
         <div style="text-align:right;">
-          <span style="background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:bold;">CLINICAL DIET PROTOCOL</span>
+          <span style="background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:bold;">CLINICAL LIFESTYLE GUIDE</span>
           <p style="margin:5px 0 0; font-size:10px; color:#94a3b8;">Issued on: ${new Date().toLocaleDateString('en-IN')}</p>
         </div>
       </div>
 
-      <!-- Plan Title Banner -->
-      <div style="background:#f8fafc; border-left:4px solid #0ea5e9; padding:12px 15px; margin-bottom:18px; border-radius:4px;">
-        <h2 style="margin:0 0 5px; color:#0a1628; font-size:18px;">${plan.title}</h2>
-        <p style="margin:0; font-size:12px; color:#475569;">${plan.tagline}</p>
-      </div>
-
-      <!-- Overview -->
-      <div style="margin-bottom:18px;">
-        <h3 style="font-size:14px; color:#0284c7; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.5px;">1. Clinical Objective</h3>
-        <p style="font-size:12px; color:#334155; margin:0;">${plan.fullPlan.overview}</p>
-      </div>
-
-      <!-- Meal Schedule Table -->
-      <div style="margin-bottom:20px;">
-        <h3 style="font-size:14px; color:#0284c7; margin:0 0 8px; text-transform:uppercase; letter-spacing:0.5px;">2. Daily Meal & Nutrition Timetable</h3>
-        <table style="width:100%; border-collapse:collapse; font-size:11px;">
-          <thead>
-            <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #cbd5e1; padding:8px; text-align:left; width:130px;">Time Window</th>
-              <th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">Recommended Diet & Fluids</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Early Morning</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.morningWakeup}</td></tr>
-            ${plan.fullPlan.seedCyclingPhase ? `<tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#d97706;">Seed Cycling</td><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold;">${plan.fullPlan.seedCyclingPhase}</td></tr>` : ''}
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Breakfast</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.breakfast}</td></tr>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Mid-Morning</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.midMorning}</td></tr>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Lunch</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.lunch}</td></tr>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Post-Lunch</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.postLunch}</td></tr>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Evening Snack</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.eveningSnack}</td></tr>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Dinner</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.dinner}</td></tr>
-            <tr><td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#0369a1;">Bedtime</td><td style="border:1px solid #cbd5e1; padding:7px;">${plan.fullPlan.bedtime}</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Homoeopathy Synergy Guidelines -->
-      <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; margin-bottom:16px; border-radius:4px;">
-        <h4 style="margin:0 0 6px; color:#15803d; font-size:12px; text-transform:uppercase;">🌿 Homoeopathy Medicine Instructions</h4>
-        <ul style="margin:0; padding-left:18px; font-size:11px; color:#166534;">
-          ${plan.fullPlan.homoeopathyRules.map(r => `<li>${r}</li>`).join('')}
-        </ul>
-      </div>
-
-      <!-- Foods to Avoid -->
-      <div style="background:#fef2f2; border:1px solid #fecaca; padding:12px; margin-bottom:16px; border-radius:4px;">
-        <h4 style="margin:0 0 6px; color:#b91c1c; font-size:12px; text-transform:uppercase;">🚫 Foods to Strictly Avoid</h4>
-        <ul style="margin:0; padding-left:18px; font-size:11px; color:#991b1b;">
-          ${plan.fullPlan.foodsToAvoid.map(f => `<li>${f}</li>`).join('')}
-        </ul>
-      </div>
-
-      <!-- Grocery Checklist -->
-      <div style="margin-bottom:20px;">
-        <h4 style="margin:0 0 6px; color:#475569; font-size:12px; text-transform:uppercase;">🛒 Recommended Grocery List</h4>
-        <ul style="margin:0; padding-left:18px; font-size:11px; color:#334155;">
-          ${plan.fullPlan.groceryChecklist.map(g => `<li>${g}</li>`).join('')}
-        </ul>
-      </div>
+      ${bodyHtml}
 
       <!-- Doctor Signature / Footer -->
       <div style="border-top:1px dashed #cbd5e1; padding-top:15px; margin-top:25px; display:flex; justify-content:space-between; align-items:center;">
@@ -598,7 +689,6 @@ function printDietPlan(planId) {
           <p style="margin:2px 0 0; font-size:10px; color:#64748b;">Noble Homoeopathy Clinic</p>
         </div>
       </div>
-
     </div>
   `;
 
