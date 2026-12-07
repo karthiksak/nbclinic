@@ -583,19 +583,19 @@ function openReader(planId) {
 // ══════════════════════════════════════
 function buildPrintLanguageBlock(langData, accentHex) {
   return `
-    <div style="margin-bottom:22px;">
-      <div style="background:#f8fafc; border-left:4px solid ${accentHex}; padding:10px 14px; margin-bottom:14px;">
-        <h2 style="margin:0 0 4px; color:#0a1628; font-size:16px;">${langData.title}</h2>
-        <p style="margin:0; font-size:12px; color:#475569; font-weight:600;">${langData.subtitle}</p>
+    <div style="margin-bottom:16px;">
+      <div style="background:#f8fafc; border-left:4px solid ${accentHex}; padding:8px 12px; margin-bottom:10px;">
+        <h2 style="margin:0 0 3px; color:#0a1628; font-size:15px;">${langData.title}</h2>
+        <p style="margin:0; font-size:11px; color:#475569; font-weight:600;">${langData.subtitle}</p>
       </div>
 
-      <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">
+      <table style="width:100%; border-collapse:collapse; font-size:10.5px; margin-bottom:10px;">
         <tbody>
           ${langData.habits.map(h => `
             <tr>
-              <td style="border:1px solid #cbd5e1; padding:8px; width:190px; vertical-align:top; font-weight:bold; color:#0369a1; background:#f8fafc;">${h.title}</td>
-              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;">
-                <ul style="margin:0; padding-left:16px;">
+              <td style="border:1px solid #cbd5e1; padding:6px 8px; width:175px; vertical-align:top; font-weight:bold; color:#0369a1; background:#f8fafc;">${h.title}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px 8px; vertical-align:top;">
+                <ul style="margin:0; padding-left:15px;">
                   ${h.points.map(pt => `<li>${pt}</li>`).join('')}
                 </ul>
               </td>
@@ -604,18 +604,18 @@ function buildPrintLanguageBlock(langData, accentHex) {
         </tbody>
       </table>
 
-      <div style="background:#fef2f2; border:1px solid #fecaca; padding:10px 12px; margin-bottom:14px; border-radius:4px;">
-        <strong style="color:#b91c1c; font-size:11.5px; display:block; margin-bottom:4px;">⚠ ${langData.importantReminder.heading}</strong>
-        <p style="margin:0; font-size:11px; color:#7f1d1d;">${langData.importantReminder.text}</p>
+      <div style="background:#fef2f2; border:1px solid #fecaca; padding:8px 10px; margin-bottom:10px; border-radius:4px; break-inside:avoid;">
+        <strong style="color:#b91c1c; font-size:11px; display:block; margin-bottom:3px;">⚠ ${langData.importantReminder.heading}</strong>
+        <p style="margin:0; font-size:10.5px; color:#7f1d1d;">${langData.importantReminder.text}</p>
       </div>
 
-      <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">
+      <table style="width:100%; border-collapse:collapse; font-size:10.5px; margin-bottom:10px;">
         <tbody>
           ${langData.additionalPoints.map(ap => `
             <tr>
-              <td style="border:1px solid #cbd5e1; padding:8px; width:190px; vertical-align:top; font-weight:bold; color:#b45309; background:#fffbeb;">${ap.title}</td>
-              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;">
-                <ul style="margin:0; padding-left:16px;">
+              <td style="border:1px solid #cbd5e1; padding:6px 8px; width:175px; vertical-align:top; font-weight:bold; color:#b45309; background:#fffbeb;">${ap.title}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px 8px; vertical-align:top;">
+                <ul style="margin:0; padding-left:15px;">
                   ${ap.points.map(pt => `<li>${pt}</li>`).join('')}
                 </ul>
               </td>
@@ -624,19 +624,19 @@ function buildPrintLanguageBlock(langData, accentHex) {
         </tbody>
       </table>
 
-      <h3 style="font-size:13px; color:#15803d; margin:0 0 8px; text-transform:uppercase;">${langData.mealPlanHeading}</h3>
-      <table style="width:100%; border-collapse:collapse; font-size:11px;">
+      <h3 style="font-size:12px; color:#15803d; margin:0 0 6px; text-transform:uppercase;">${langData.mealPlanHeading}</h3>
+      <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
         <thead>
           <tr style="background:#f0fdf4;">
-            <th style="border:1px solid #cbd5e1; padding:7px; text-align:left; width:180px;">Meal / Window</th>
-            <th style="border:1px solid #cbd5e1; padding:7px; text-align:left;">Recommended Foods</th>
+            <th style="border:1px solid #cbd5e1; padding:6px 8px; text-align:left; width:175px;">Meal / Window</th>
+            <th style="border:1px solid #cbd5e1; padding:6px 8px; text-align:left;">Recommended Foods</th>
           </tr>
         </thead>
         <tbody>
           ${langData.mealPlan.map(row => `
             <tr>
-              <td style="border:1px solid #cbd5e1; padding:7px; font-weight:bold; color:#166534;">${row.time}</td>
-              <td style="border:1px solid #cbd5e1; padding:7px;">${row.meal}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px 8px; font-weight:bold; color:#166534;">${row.time}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px 8px;">${row.meal}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -655,45 +655,51 @@ function printDietPlan(planId) {
     printArea.id = 'diet-print-area';
     document.body.appendChild(printArea);
   }
+  // Ensure direct child of body so body > *:not(#diet-print-area) works reliably
+  if (printArea.parentElement !== document.body) {
+    document.body.appendChild(printArea);
+  }
 
   const bilingual = plan.fullPlan?.bilingual;
   const bodyHtml = bilingual
-    ? `${buildPrintLanguageBlock(bilingual.english, '#0ea5e9')}<div style="page-break-before: always;"></div>${buildPrintLanguageBlock(bilingual.tamil, '#8b5cf6')}`
+    ? `${buildPrintLanguageBlock(bilingual.english, '#0ea5e9')}<div style="break-before: page; page-break-before: always;"></div>${buildPrintLanguageBlock(bilingual.tamil, '#8b5cf6')}`
     : `<p style="font-size:12px;">${plan.fullPlan.overview}</p>`;
 
   printArea.innerHTML = `
-    <div style="font-family:'Inter', Arial, sans-serif; color:#0f172a; max-width:800px; margin:0 auto; padding:20px; line-height:1.5;">
+    <div style="font-family:'Inter', Arial, sans-serif; color:#0f172a; width:100%; max-width:780px; margin:0 auto; line-height:1.45;">
       <!-- Clinic Header -->
-      <div style="border-bottom: 2px solid #0ea5e9; padding-bottom: 15px; margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="border-bottom: 2px solid #0ea5e9; padding-bottom: 10px; margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <h1 style="color:#0a1628; margin:0; font-size:22px; text-transform:uppercase; letter-spacing:1px;">NOBLE HOMOEOPATHY CLINIC</h1>
-          <p style="color:#0ea5e9; margin:3px 0 0; font-size:12px; font-weight:700;">Holistic Health & Wellness • Dr. Kokhila (B.H.M.S)</p>
-          <p style="color:#64748b; margin:3px 0 0; font-size:11px;">Akshaya Adena, Ground Floor, Padur, Chennai • Tel: +91-6383095276</p>
+          <h1 style="color:#0a1628; margin:0; font-size:20px; text-transform:uppercase; letter-spacing:1px;">NOBLE HOMOEOPATHY CLINIC</h1>
+          <p style="color:#0ea5e9; margin:2px 0 0; font-size:11.5px; font-weight:700;">Holistic Health & Wellness • Dr. Kokhila (B.H.M.S)</p>
+          <p style="color:#64748b; margin:2px 0 0; font-size:10.5px;">Akshaya Adena, Ground Floor, Padur, Chennai • Tel: +91-6383095276</p>
         </div>
         <div style="text-align:right;">
-          <span style="background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:bold;">CLINICAL LIFESTYLE GUIDE</span>
-          <p style="margin:5px 0 0; font-size:10px; color:#94a3b8;">Issued on: ${new Date().toLocaleDateString('en-IN')}</p>
+          <span style="background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:12px; font-size:10.5px; font-weight:bold;">CLINICAL LIFESTYLE GUIDE</span>
+          <p style="margin:4px 0 0; font-size:10px; color:#94a3b8;">Issued on: ${new Date().toLocaleDateString('en-IN')}</p>
         </div>
       </div>
 
       ${bodyHtml}
 
       <!-- Doctor Signature / Footer -->
-      <div style="border-top:1px dashed #cbd5e1; padding-top:15px; margin-top:25px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="border-top:1px dashed #cbd5e1; padding-top:10px; margin-top:16px; display:flex; justify-content:space-between; align-items:center; break-inside:avoid;">
         <div>
-          <p style="margin:0; font-size:11px; color:#64748b;">For questions or personalized homoeopathic consultation:</p>
-          <p style="margin:2px 0 0; font-size:11px; font-weight:bold; color:#0a1628;">WhatsApp / Call: +91 6383095276 | noblehomoeopathyclinic@gmail.com</p>
+          <p style="margin:0; font-size:10.5px; color:#64748b;">For questions or personalized homoeopathic consultation:</p>
+          <p style="margin:2px 0 0; font-size:10.5px; font-weight:bold; color:#0a1628;">WhatsApp / Call: +91 6383095276 | noblehomoeopathyclinic@gmail.com</p>
         </div>
         <div style="text-align:right;">
-          <p style="margin:0; font-size:12px; font-weight:bold; color:#0a1628;">Dr. Kokhila, B.H.M.S</p>
+          <p style="margin:0; font-size:11.5px; font-weight:bold; color:#0a1628;">Dr. Kokhila, B.H.M.S</p>
           <p style="margin:2px 0 0; font-size:10px; color:#64748b;">Noble Homoeopathy Clinic</p>
         </div>
       </div>
     </div>
   `;
 
-  // Trigger print dialog
-  setTimeout(() => {
-    window.print();
-  }, 200);
+  // Wait one frame for DOM layout, then print
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      window.print();
+    }, 100);
+  });
 }

@@ -3385,25 +3385,51 @@ footer a:hover {
 }
 
 /* Print Styles for Direct PDF Printing */
+#diet-print-area {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body > *:not(#diet-print-area) {
+    display: none !important;
   }
 
   #diet-print-area,
   #diet-print-area * {
-    visibility: visible;
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   #diet-print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 20px;
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+
+  #diet-print-area tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .no-print {
