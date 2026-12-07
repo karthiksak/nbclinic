@@ -522,6 +522,24 @@ function buildLanguageSectionHtml(langData, badgeLabel, accentColor) {
   `;
 }
 
+function buildBonusSlidesReaderHtml(bonusSlides) {
+  if (!Array.isArray(bonusSlides) || !bonusSlides.length) return '';
+  return `
+    <div class="reader-section" style="border-left-color: #f59e0b;">
+      <h4><i class="fas fa-gift" style="color:#d97706;"></i> Bonus: Complete Illustrated Canva Guide (${bonusSlides.length} Visual Slides)</h4>
+      <p style="color:#475569; font-size:0.9rem; margin:0 0 14px;">All ${bonusSlides.length} visual Canva slides are included as a bonus with your guide and automatically appended at the end when you click <strong>Print / Save as PDF</strong>.</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+        ${bonusSlides.map(s => `
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden;">
+            <img src="${s.src}" alt="${s.title}" style="width:100%; height:auto; display:block;" loading="lazy">
+            <div style="padding:8px 10px; font-size:0.82rem; font-weight:600; color:#0f172a; border-top:1px solid #f1f5f9;">${s.title}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderBilingualReaderContent(plan, mode) {
   const bilingual = plan.fullPlan?.bilingual;
   if (!bilingual) return '';
@@ -532,6 +550,9 @@ function renderBilingualReaderContent(plan, mode) {
   }
   if (mode === 'ta' || mode === 'both') {
     bodyHtml += buildLanguageSectionHtml(bilingual.tamil, 'தமிழ்', '#8b5cf6');
+  }
+  if (mode === 'bonus' || mode === 'both') {
+    bodyHtml += buildBonusSlidesReaderHtml(plan.bonusSlides);
   }
   return bodyHtml;
 }
@@ -545,13 +566,15 @@ function openReader(planId) {
 
   const contentDiv = document.getElementById('reader-plan-body');
   if (plan.fullPlan?.bilingual) {
+    const hasBonus = Array.isArray(plan.bonusSlides) && plan.bonusSlides.length > 0;
     let activeMode = 'both';
     const render = () => {
       contentDiv.innerHTML = `
-        <div class="reader-lang-tabs" role="tablist" aria-label="Guide Language">
-          <button type="button" class="reader-lang-btn ${activeMode === 'both' ? 'active' : ''}" data-reader-lang="both">English + தமிழ் (Both)</button>
+        <div class="reader-lang-tabs" role="tablist" aria-label="Guide Sections">
+          <button type="button" class="reader-lang-btn ${activeMode === 'both' ? 'active' : ''}" data-reader-lang="both">All (EN + தமிழ் + Slides)</button>
           <button type="button" class="reader-lang-btn ${activeMode === 'en' ? 'active' : ''}" data-reader-lang="en">English Only</button>
           <button type="button" class="reader-lang-btn ${activeMode === 'ta' ? 'active' : ''}" data-reader-lang="ta">தமிழ் மட்டும் (Tamil)</button>
+          ${hasBonus ? `<button type="button" class="reader-lang-btn ${activeMode === 'bonus' ? 'active' : ''}" data-reader-lang="bonus">Bonus Slides (${plan.bonusSlides.length})</button>` : ''}
         </div>
         ${renderBilingualReaderContent(plan, activeMode)}
       `;
@@ -646,6 +669,46 @@ function buildPrintLanguageBlock(langData, accentHex) {
   `;
 }
 
+function buildBonusSlidesPrintBlock(bonusSlides) {
+  if (!Array.isArray(bonusSlides) || !bonusSlides.length) return '';
+
+  const pairs = [];
+  for (let i = 0; i < bonusSlides.length; i += 2) {
+    pairs.push(bonusSlides.slice(i, i + 2));
+  }
+
+  return pairs.map((pair, pageIdx) => `
+    <div style="break-before: page; page-break-before: always;">
+      ${pageIdx === 0 ? `
+        <div style="background:#fffbeb; border-left:4px solid #d97706; padding:7px 12px; margin-bottom:10px;">
+          <h2 style="margin:0 0 2px; color:#0a1628; font-size:14px;">BONUS VISUAL GUIDE — ILLUSTRATED CANVA SHEETS (ALL ${bonusSlides.length} SLIDES)</h2>
+          <p style="margin:0; font-size:10.5px; color:#92400e; font-weight:600;">Quick visual reference charts for daily Hypertension &amp; Nutrition habits</p>
+        </div>
+      ` : ''}
+      ${pair.map(slide => `
+        <div style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; margin-bottom:10px; break-inside:avoid; page-break-inside:avoid; background:#ffffff;">
+          <img src="${slide.src}" alt="${slide.title}" style="width:100%; max-height:390px; object-fit:contain; display:block; background:#ffffff;">
+          <div style="padding:5px 10px; font-size:10.5px; font-weight:700; color:#0f172a; background:#f8fafc; border-top:1px solid #e2e8f0;">${slide.title}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function waitForPrintImages(container) {
+  const imgs = Array.from(container.querySelectorAll('img'));
+  if (!imgs.length) return Promise.resolve();
+
+  return Promise.all(imgs.map(img => {
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    return new Promise(resolve => {
+      const done = () => resolve();
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
+  }));
+}
+
 function printDietPlan(planId) {
   const plan = allDietPlans.find(p => p.id === planId);
   if (!plan) return;
@@ -665,6 +728,7 @@ function printDietPlan(planId) {
   const bodyHtml = bilingual
     ? `${buildPrintLanguageBlock(bilingual.english, '#0ea5e9')}<div style="break-before: page; page-break-before: always;"></div>${buildPrintLanguageBlock(bilingual.tamil, '#8b5cf6')}`
     : `<p style="font-size:12px;">${plan.fullPlan.overview}</p>`;
+  const bonusHtml = buildBonusSlidesPrintBlock(plan.bonusSlides);
 
   printArea.innerHTML = `
     <div style="font-family:'Inter', Arial, sans-serif; color:#0f172a; width:100%; max-width:780px; margin:0 auto; line-height:1.45;">
@@ -682,9 +746,10 @@ function printDietPlan(planId) {
       </div>
 
       ${bodyHtml}
+      ${bonusHtml}
 
       <!-- Doctor Signature / Footer -->
-      <div style="border-top:1px dashed #cbd5e1; padding-top:10px; margin-top:16px; display:flex; justify-content:space-between; align-items:center; break-inside:avoid;">
+      <div style="border-top:1px dashed #cbd5e1; padding-top:10px; margin-top:12px; display:flex; justify-content:space-between; align-items:center; break-inside:avoid;">
         <div>
           <p style="margin:0; font-size:10.5px; color:#64748b;">For questions or personalized homoeopathic consultation:</p>
           <p style="margin:2px 0 0; font-size:10.5px; font-weight:bold; color:#0a1628;">WhatsApp / Call: +91 6383095276 | noblehomoeopathyclinic@gmail.com</p>
@@ -697,10 +762,16 @@ function printDietPlan(planId) {
     </div>
   `;
 
-  // Wait one frame for DOM layout, then print
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      window.print();
-    }, 100);
+  // Wait for bonus slide images to load (max 5s safety cap), then print
+  let triggered = false;
+  const triggerPrint = () => {
+    if (triggered) return;
+    triggered = true;
+    requestAnimationFrame(() => window.print());
+  };
+  const fallbackTimer = setTimeout(triggerPrint, 5000);
+  waitForPrintImages(printArea).then(() => {
+    clearTimeout(fallbackTimer);
+    triggerPrint();
   });
 }

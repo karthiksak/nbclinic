@@ -14,7 +14,7 @@
       "8 Proven Daily Habits: Salt (<5g/day), Exercise, Weight, Sleep, Stress & BP Monitoring",
       "12-Hour Overnight Fasting Window (7 PM – 7 AM) & Refined-Carb Control",
       "Practical South Indian Meal Timetable (Early Morning to Dinner before 7 PM)",
-      "Complete Bilingual Edition: Full English + தமிழ் (Tamil) Guidance Included"
+      "Complete Bilingual Edition (English + தமிழ்) + Bonus 10-Slide Visual Guide in PDF"
     ],
     "targetAudience": "Adults managing high blood pressure alongside medical care who want a practical daily Indian lifestyle and diet guide in both English and Tamil.",
     "includes": [
@@ -22,7 +22,8 @@
       "Important Medical Safety & BP Monitoring Reminder",
       "Additional Rules: 12-Hr Fasting (7 PM–7 AM), Whole Grains & Sodium Label Guide",
       "Complete Daily Indian Meal Plan (Early Morning through Early Dinner)",
-      "Instant Online Reader + Printable Bilingual PDF + WhatsApp Copy"
+      "Bonus: Complete 10-Slide Illustrated Canva Visual Guide Attached at End of PDF",
+      "Instant Online Reader + Printable PDF Download + WhatsApp Support"
     ],
     "sampleSlides": [
       {
@@ -40,6 +41,48 @@
       {
         "src": "/images/hypertension-sample/slide-4.png",
         "title": "The Balanced Plate (Millets, Oils, Vegetables & Fruits)"
+      }
+    ],
+    "bonusSlides": [
+      {
+        "src": "/images/hypertension-sample/slide-1.png",
+        "title": "Slide 1: Lifestyle Guide for Hypertension"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-2.png",
+        "title": "Slide 2: Why Nutrition Matters"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-3.png",
+        "title": "Slide 3: 4 Essential Food Groups"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-4.png",
+        "title": "Slide 4: The Balanced Plate"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-5.png",
+        "title": "Slide 5: Example of a Healthy Meal"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-6.png",
+        "title": "Slide 6: Good Habits & Low Sodium (<5g/day)"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-7.png",
+        "title": "Slide 7: Isometric Exercise, Resistance Training & Precautions"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-8.png",
+        "title": "Slide 8: In Short — Sleep (7–9h) & 5–10% Weight Loss"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-9.png",
+        "title": "Slide 9: Manage Stress, Protect Your Heart"
+      },
+      {
+        "src": "/images/hypertension-sample/slide-10.png",
+        "title": "Slide 10: Thank You — Noble Homoeopathy Clinic"
       }
     ],
     "sampleMeal": {
