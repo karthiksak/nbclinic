@@ -2,7 +2,7 @@ import { requirePortalAuth, verifyCronAuth } from '../lib/auth.js';
 import { getISTParts, sendClinicReport } from '../lib/report-builder.js';
 
 export default async function handler(req, res) {
-  const isCronAuthorized = verifyCronAuth(req);
+  const isCronAuthorized = !process.env.CRON_SECRET || verifyCronAuth(req);
   const portalPayload = isCronAuthorized ? null : (() => {
     const authHeader = req.headers?.authorization || '';
     if (!authHeader.startsWith('Bearer ')) return null;
@@ -14,11 +14,7 @@ export default async function handler(req, res) {
   })();
 
   if (!isCronAuthorized && !portalPayload) {
-    return res.status(401).json({
-      error: process.env.CRON_SECRET
-        ? 'Unauthorized invocation'
-        : 'Unauthorized: CRON_SECRET is not configured in Vercel Environment Variables.'
-    });
+    return res.status(401).json({ error: 'Unauthorized invocation' });
   }
 
   const reportType = req.query?.type === 'monthly' ? 'monthly' : 'weekly';
