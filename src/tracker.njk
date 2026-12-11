@@ -83,7 +83,9 @@
         .detail-label { font-weight: 800; color: var(--slate); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: block;}
         .detail-value { font-size: 1.05rem; color: var(--navy); background: #f8fafc; padding: 14px; border-radius: var(--radius-lg); border: 1px solid #f1f5f9; line-height: 1.6; min-height: 52px; white-space: pre-wrap; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);}
         
-        .fee-input-group label { color: #e11d48; font-weight: 700; }
+        .grid-4.fee-input-group { grid-template-columns: repeat(6, minmax(95px, 120px)); gap: 12px 14px; }
+        .fee-input-group label { color: #e11d48; font-weight: 700; font-size: 0.8rem; }
+        .fee-input-group .form-control { max-width: 120px; padding: 9px 10px; }
 
         /* PERFECT MOBILE ADAPTATION */
         @media (max-width: 992px) {
@@ -98,6 +100,8 @@
             .cards-view { display: grid; }
             
             .grid-4, .grid-3 { grid-template-columns: 1fr; gap: 15px; }
+            .grid-4.fee-input-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+            .fee-input-group .form-control { max-width: 100%; }
             .controls-bar { padding: 15px; gap: 10px; }
             .filter-item { min-width: 100%; }
         }
