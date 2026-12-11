@@ -359,6 +359,10 @@
                                 <div class="form-group"><label>Fee 6 (₹)</label><input type="number" id="add-fee6" class="form-control"></div>
                                 <div class="form-group"><label>Fee 7 (₹)</label><input type="number" id="add-fee7" class="form-control"></div>
                                 <div class="form-group"><label>Fee 8 (₹)</label><input type="number" id="add-fee8" class="form-control"></div>
+                                <div class="form-group"><label>Fee 9 (₹)</label><input type="number" id="add-fee9" class="form-control"></div>
+                                <div class="form-group"><label>Fee 10 (₹)</label><input type="number" id="add-fee10" class="form-control"></div>
+                                <div class="form-group"><label>Fee 11 (₹)</label><input type="number" id="add-fee11" class="form-control"></div>
+                                <div class="form-group"><label>Fee 12 (₹)</label><input type="number" id="add-fee12" class="form-control"></div>
                             </div>
                             
                             <p id="save-status" style="display:none; text-align:center; font-weight:bold; margin-top: 20px; margin-bottom:15px; color: green; font-size: 1.1rem;"></p>
@@ -845,16 +849,11 @@
                 city: document.getElementById('add-city').value,
                 diagnosis: document.getElementById('add-diagnosis').value,
                 notes: document.getElementById('add-notes').value,
-                followUp: document.getElementById('add-followup').value,
-                fees1: document.getElementById('add-fee1').value,
-                fees2: document.getElementById('add-fee2').value,
-                fees3: document.getElementById('add-fee3').value,
-                fees4: document.getElementById('add-fee4').value,
-                fees5: document.getElementById('add-fee5').value,
-                fees6: document.getElementById('add-fee6').value,
-                fees7: document.getElementById('add-fee7').value,
-                fees8: document.getElementById('add-fee8').value
+                followUp: document.getElementById('add-followup').value
             };
+            for (let f = 1; f <= 12; f++) {
+                pdata[`fees${f}`] = document.getElementById(`add-fee${f}`).value;
+            }
             
             const endpoint = isEdit ? '/api/edit-patient' : '/api/add-patient';
 
@@ -971,7 +970,7 @@
             // 3. Revenue
             let revenue = 0;
             memoryPatients.forEach(p => {
-                for(let i=1; i<=8; i++) {
+                for(let i=1; i<=12; i++) {
                     const val = parseFloat(p[`Fees${i}`]);
                     if(!isNaN(val)) revenue += val;
                 }
@@ -1204,8 +1203,8 @@
             document.getElementById('modal-notes').innerText = p['Treatment Notes'] || 'None';
             document.getElementById('modal-followup').innerText = p['FollowUp Notes'] || 'None';
             
-            // Format fees nicely
-            const feeKeys = ['Fees1', 'Fees2', 'Fees3', 'Fees4', 'Fees5', 'Fees6', 'Fees7', 'Fees8'];
+            // Format fees nicely (Fees1–Fees12)
+            const feeKeys = Array.from({ length: 12 }, (_, i) => `Fees${i + 1}`);
             let feeString = [];
             feeKeys.forEach((fk, i) => {
                 if(p[fk]) feeString.push(`Fee ${i+1}: ₹${p[fk]}`);
@@ -1246,14 +1245,9 @@
             document.getElementById('add-notes').value = p['Treatment Notes'] || '';
             document.getElementById('add-followup').value = p['FollowUp Notes'] || '';
             
-            document.getElementById('add-fee1').value = p['Fees1'] || '';
-            document.getElementById('add-fee2').value = p['Fees2'] || '';
-            document.getElementById('add-fee3').value = p['Fees3'] || '';
-            document.getElementById('add-fee4').value = p['Fees4'] || '';
-            document.getElementById('add-fee5').value = p['Fees5'] || '';
-            document.getElementById('add-fee6').value = p['Fees6'] || '';
-            document.getElementById('add-fee7').value = p['Fees7'] || '';
-            document.getElementById('add-fee8').value = p['Fees8'] || '';
+            for (let f = 1; f <= 12; f++) {
+                document.getElementById(`add-fee${f}`).value = p[`Fees${f}`] || '';
+            }
         }
 
         // Send Clinic Report via Email (Patients + Weekly/Monthly Summary + Medicine List)
