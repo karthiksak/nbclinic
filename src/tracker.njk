@@ -161,6 +161,25 @@
         .med-page-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--slate-light); background: white; font-weight: 600; cursor: pointer; color: var(--navy); }
         .med-page-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
         .med-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Patient Feedback Status Badges & Dashboard */
+        .fb-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+        .fb-badge-improved { background: #dcfce7; color: #15803d; }
+        .fb-badge-not-improved { background: #fee2e2; color: #b91c1c; }
+        .fb-badge-unknown { background: #f1f5f9; color: #475569; }
+
+        .fb-chip-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .fb-chip { border: 1px solid var(--slate-light); background: white; color: var(--slate); font-weight: 700; font-size: 0.82rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: all 0.15s; }
+        .fb-chip:hover { border-color: var(--primary); color: var(--primary-dark); }
+        .fb-chip.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+        .fb-quick-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+        .fb-quick-btn { border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+        .fb-quick-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--navy); }
+        .fb-quick-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .fb-quick-btn.is-improved.active { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+        .fb-quick-btn.is-not-improved.active { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+        .fb-quick-btn.is-unknown.active { background: #475569; color: #ffffff; border-color: #475569; }
     </style>
 
     <!-- Google tag (gtag.js) -->
@@ -219,6 +238,7 @@
                 <button class="sidebar-btn" id="btn-nav-medicines" onclick="switchNav('medicines')"><i class="fas fa-pills"></i> Medicine Stock</button>
                 <button class="sidebar-btn" id="btn-nav-stats" onclick="switchNav('stats')"><i class="fas fa-chart-bar"></i> Clinical Statistics</button>
                 <button class="sidebar-btn" id="btn-nav-analytics" onclick="switchNav('analytics')"><i class="fas fa-chart-line"></i> Analytics Profile</button>
+                <button class="sidebar-btn" id="btn-nav-feedback-status" onclick="switchNav('feedback-status')"><i class="fas fa-comment-medical"></i> Feedback Status</button>
                 <hr style="border:none; border-top: 1px solid var(--slate-light); margin: 4px 0;">
                 <select id="report-type-select" class="form-control" style="padding: 9px 10px; font-size: 0.84rem; font-weight: 600;">
                     <option value="full">Full Report (All 3)</option>
@@ -259,6 +279,15 @@
                                 <option value="F">Female</option>
                             </select>
                         </div>
+                        <div class="filter-item">
+                            <label>Feedback Status</label>
+                            <select id="feedback-filter" class="form-control" onchange="applyFiltersAndSort()">
+                                <option value="all">All Status</option>
+                                <option value="Improved">Improved</option>
+                                <option value="Not Improved">Not Improved</option>
+                                <option value="Unknown">Unknown</option>
+                            </select>
+                        </div>
                         <div class="filter-item" style="flex: 0; min-width: auto; align-self: flex-end;">
                             <button class="btn btn-secondary" onclick="resetFilters()" title="Reset Filters" style="height: 48px; width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; background: white; border: 1px solid var(--slate-light); color: var(--slate);">
                                 <i class="fas fa-sync-alt"></i>
@@ -275,11 +304,12 @@
                                     <th id="th-name" onclick="handleSort('Patient Name')">Full Name <i class="fas fa-sort"></i></th>
                                     <th id="th-city" onclick="handleSort('City')">City <i class="fas fa-sort"></i></th>
                                     <th>Diagnosis</th>
+                                    <th>Feedback</th>
                                     <th style="text-align:center;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="patients-table-body">
-                                <tr><td colspan="6" style="text-align: center; padding: 30px;">Connecting to secure clinical database...</td></tr>
+                                <tr><td colspan="7" style="text-align: center; padding: 30px;">Connecting to secure clinical database...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -334,9 +364,19 @@
                             </div>
 
                             <h4 style="color: var(--navy); margin-top: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Clinical Data</h4>
-                            <div class="form-group">
-                                <label>Clinical Diagnosis / Symptoms <span style="color:red">*</span></label>
-                                <input type="text" id="add-diagnosis" class="form-control" required>
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>Clinical Diagnosis / Symptoms <span style="color:red">*</span></label>
+                                    <input type="text" id="add-diagnosis" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Patient Feedback Status</label>
+                                    <select id="add-feedback-status" class="form-control">
+                                        <option value="Unknown">Unknown</option>
+                                        <option value="Improved">Improved</option>
+                                        <option value="Not Improved">Not Improved</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="grid-2">
                                 <div class="form-group">
@@ -396,6 +436,83 @@
                                 <strong>Want inline charts here?</strong> You can create a free <a href="https://lookerstudio.google.com/" target="_blank" style="color: var(--primary);">Google Looker Studio</a> report connected to your Analytics property, generate an embed link, and paste the iframe code here.
                             </p>
                         </div>
+                    </div>
+                </div>
+
+                <!-- PATIENT FEEDBACK STATUS SCREEN -->
+                <div id="screen-feedback-status" class="hidden">
+                    <div class="med-kpi-grid">
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('all')">
+                            <div class="med-kpi-icon" style="background: rgba(14, 165, 233, 0.12); color: #0284c7;"><i class="fas fa-users"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Total Patients</div>
+                                <div class="med-kpi-val" id="fb-kpi-total">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Improved')">
+                            <div class="med-kpi-icon" style="background: #dcfce7; color: #15803d;"><i class="fas fa-face-smile"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Improved</div>
+                                <div class="med-kpi-val" id="fb-kpi-improved" style="color:#15803d;">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Not Improved')">
+                            <div class="med-kpi-icon" style="background: #fee2e2; color: #b91c1c;"><i class="fas fa-triangle-exclamation"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Not Improved</div>
+                                <div class="med-kpi-val" id="fb-kpi-not-improved" style="color:#b91c1c;">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Unknown')">
+                            <div class="med-kpi-icon" style="background: #f1f5f9; color: #475569;"><i class="fas fa-circle-question"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Unknown / Pending</div>
+                                <div class="med-kpi-val" id="fb-kpi-unknown" style="color:#475569;">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-row" style="margin-bottom: 20px;">
+                        <div class="chart-box">
+                            <h3><i class="fas fa-chart-pie"></i> Overall Outcome Distribution</h3>
+                            <div id="fb-distribution-chart"></div>
+                        </div>
+                        <div class="chart-box">
+                            <h3><i class="fas fa-stethoscope"></i> Improvement Rate by Top Conditions</h3>
+                            <div id="fb-diagnosis-chart"></div>
+                        </div>
+                    </div>
+
+                    <div id="fb-inline-toast" class="med-toast" style="display:none;"></div>
+
+                    <div class="controls-bar" style="justify-content: space-between;">
+                        <div class="fb-chip-bar" id="fb-chip-bar">
+                            <button type="button" class="fb-chip active" data-fb-filter="all" onclick="setFeedbackTabFilter('all')">All Patients</button>
+                            <button type="button" class="fb-chip" data-fb-filter="Not Improved" onclick="setFeedbackTabFilter('Not Improved')">Not Improved (Needs Review)</button>
+                            <button type="button" class="fb-chip" data-fb-filter="Unknown" onclick="setFeedbackTabFilter('Unknown')">Unknown (Pending)</button>
+                            <button type="button" class="fb-chip" data-fb-filter="Improved" onclick="setFeedbackTabFilter('Improved')">Improved</button>
+                        </div>
+                        <div class="filter-item" style="min-width: 220px;">
+                            <input type="text" id="fb-search" class="form-control" placeholder="Search patient or diagnosis..." oninput="renderFeedbackQueue()">
+                        </div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Diagnosis</th>
+                                    <th>Current Status</th>
+                                    <th>Quick Status Update</th>
+                                    <th style="text-align:center;">View / Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fb-queue-body">
+                                <tr><td colspan="6" style="text-align: center; padding: 30px;">Loading feedback outcomes...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -610,9 +727,15 @@
                     <div class="detail-group"><div class="detail-label">Occupation</div><div class="detail-value" id="modal-occup"></div></div>
                 </div>
                 
-                <div class="detail-group">
-                    <div class="detail-label">Diagnosis</div>
-                    <div class="detail-value" id="modal-diagnosis" style="font-weight: bold; background: rgba(0, 163, 204, 0.1);"></div>
+                <div class="grid-2">
+                    <div class="detail-group">
+                        <div class="detail-label">Diagnosis</div>
+                        <div class="detail-value" id="modal-diagnosis" style="font-weight: bold; background: rgba(0, 163, 204, 0.1);"></div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Patient Feedback Status</div>
+                        <div class="detail-value" id="modal-feedback-status"></div>
+                    </div>
                 </div>
                 
                 <div class="grid-2">
@@ -729,6 +852,7 @@
             document.getElementById('btn-nav-medicines').classList.remove('active');
             document.getElementById('btn-nav-stats').classList.remove('active');
             document.getElementById('btn-nav-analytics').classList.remove('active');
+            document.getElementById('btn-nav-feedback-status').classList.remove('active');
             
             // Hide all screens
             document.getElementById('screen-db').classList.add('hidden');
@@ -736,6 +860,7 @@
             document.getElementById('screen-medicines').classList.add('hidden');
             document.getElementById('screen-stats').classList.add('hidden');
             document.getElementById('screen-analytics').classList.add('hidden');
+            document.getElementById('screen-feedback-status').classList.add('hidden');
 
             if(screenId === 'db') {
                 document.getElementById('btn-nav-db').classList.add('active');
@@ -759,6 +884,10 @@
             } else if(screenId === 'analytics') {
                 document.getElementById('btn-nav-analytics').classList.add('active');
                 document.getElementById('screen-analytics').classList.remove('hidden');
+            } else if(screenId === 'feedback-status') {
+                document.getElementById('btn-nav-feedback-status').classList.add('active');
+                document.getElementById('screen-feedback-status').classList.remove('hidden');
+                renderFeedbackStatusDashboard();
             }
         }
 
@@ -848,6 +977,7 @@
                 occup: document.getElementById('add-occup').value,
                 city: document.getElementById('add-city').value,
                 diagnosis: document.getElementById('add-diagnosis').value,
+                feedbackStatus: document.getElementById('add-feedback-status').value,
                 notes: document.getElementById('add-notes').value,
                 followUp: document.getElementById('add-followup').value
             };
@@ -914,17 +1044,18 @@
                     memoryPatients = data; 
                     populateFilters(memoryPatients);
                     calculateStats(); // Pre-calculate statistics
+                    renderFeedbackStatusDashboard();
                     applyFiltersAndSort();
                 } else if (res.status === 401) {
                     sessionStorage.removeItem('trackerAuth');
                     document.getElementById('dashboard-view').classList.add('hidden');
                     document.getElementById('login-view').classList.remove('hidden');
                 } else {
-                    document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="6" style="color:red; text-align: center;">Error validating token.</td></tr>';
+                    document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Error validating token.</td></tr>';
                 }
             } catch (err) {
                 console.error(err);
-                document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="6" style="color:red; text-align: center;">Connection lost to secure server.</td></tr>';
+                document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Connection lost to secure server.</td></tr>';
             }
         }
 
@@ -1046,16 +1177,36 @@
             });
         }
 
+        function normalizeFeedbackStatusUi(raw) {
+            const s = String(raw || '').trim().toLowerCase();
+            if (s === 'improved') return 'Improved';
+            if (s === 'not improved' || s === 'not_improved' || s === 'not-improved') return 'Not Improved';
+            return 'Unknown';
+        }
+
+        function getFeedbackBadgeHtml(rawStatus) {
+            const status = normalizeFeedbackStatusUi(rawStatus);
+            if (status === 'Improved') {
+                return '<span class="fb-badge fb-badge-improved"><i class="fas fa-check-circle"></i> Improved</span>';
+            }
+            if (status === 'Not Improved') {
+                return '<span class="fb-badge fb-badge-not-improved"><i class="fas fa-exclamation-circle"></i> Not Improved</span>';
+            }
+            return '<span class="fb-badge fb-badge-unknown"><i class="fas fa-question-circle"></i> Unknown</span>';
+        }
+
         function applyFiltersAndSort() {
             const searchTerm = document.getElementById('patient-search').value.toLowerCase();
             const cityValue = document.getElementById('city-filter').value;
             const genderValue = document.getElementById('gender-filter').value;
+            const feedbackValue = document.getElementById('feedback-filter').value;
 
             filteredPatients = memoryPatients.filter(p => {
                 const matchesSearch = Object.values(p).join(' ').toLowerCase().includes(searchTerm);
                 const matchesCity = cityValue === 'all' || p['City'] === cityValue;
                 const matchesGender = genderValue === 'all' || p['Gender'] === genderValue;
-                return matchesSearch && matchesCity && matchesGender;
+                const matchesFeedback = feedbackValue === 'all' || normalizeFeedbackStatusUi(p['Feedback Status']) === feedbackValue;
+                return matchesSearch && matchesCity && matchesGender && matchesFeedback;
             });
 
             sortData();
@@ -1126,7 +1277,7 @@
             cardContainer.innerHTML = '';
             
             if(dataArray.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No patient records found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No patient records found.</td></tr>';
                 cardContainer.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--slate);">No records match your filters.</div>';
                 return;
             }
@@ -1134,6 +1285,7 @@
             dataArray.forEach((p, idx) => {
                 // Real data index in memoryPatients for callbacks
                 const trueIdx = memoryPatients.indexOf(p);
+                const fbBadge = getFeedbackBadgeHtml(p['Feedback Status']);
 
                 // Table Row (Desktop)
                 const tr = document.createElement('tr');
@@ -1142,7 +1294,8 @@
                     <td style="font-weight: 700; color: var(--navy);">${escapeTrackerHtml(p['Patient ID'] || '')}</td>
                     <td style="font-weight: 800; color: var(--primary-dark);">${escapeTrackerHtml(p['Patient Name'] || '')}</td>
                     <td>${escapeTrackerHtml(p['City'] || '')}</td>
-                    <td><div style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeTrackerHtml(p['Diagnosis'] || '')}</div></td>
+                    <td><div style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeTrackerHtml(p['Diagnosis'] || '')}</div></td>
+                    <td>${fbBadge}</td>
                     <td style="text-align:center; white-space:nowrap;">
                         <button class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})" title="View Details"><i class="fas fa-eye"></i></button>
                         <button class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})" title="Edit Patient"><i class="fas fa-edit"></i></button>
@@ -1161,9 +1314,10 @@
                     </div>
                     <span class="card-name">${escapeTrackerHtml(p['Patient Name'] || '')}</span>
                     <div class="card-diagnosis">${escapeTrackerHtml(p['Diagnosis'] || '')}</div>
-                    <div class="card-meta">
+                    <div class="card-meta" style="flex-wrap:wrap; gap:8px;">
                         <span><i class="fas fa-map-marker-alt"></i> ${escapeTrackerHtml(p['City'] || '-')}</span>
                         <span><i class="fas fa-venus-mars"></i> ${escapeTrackerHtml(p['Gender'] || '-')}</span>
+                        <span>${fbBadge}</span>
                     </div>
                     <div class="card-actions">
                         <button class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})"><i class="fas fa-eye"></i> View</button>
@@ -1182,6 +1336,7 @@
             document.getElementById('patient-search').value = '';
             document.getElementById('city-filter').value = 'all';
             document.getElementById('gender-filter').value = 'all';
+            document.getElementById('feedback-filter').value = 'all';
             applyFiltersAndSort();
         }
 
@@ -1200,6 +1355,7 @@
             document.getElementById('modal-occup').innerText = p['Occupation'] || 'N/A';
             
             document.getElementById('modal-diagnosis').innerText = p['Diagnosis'] || 'N/A';
+            document.getElementById('modal-feedback-status').innerHTML = getFeedbackBadgeHtml(p['Feedback Status']);
             document.getElementById('modal-notes').innerText = p['Treatment Notes'] || 'None';
             document.getElementById('modal-followup').innerText = p['FollowUp Notes'] || 'None';
             
@@ -1242,11 +1398,194 @@
             document.getElementById('add-occup').value = p['Occupation'] || '';
             document.getElementById('add-city').value = p['City'] || '';
             document.getElementById('add-diagnosis').value = p['Diagnosis'] || '';
+            document.getElementById('add-feedback-status').value = normalizeFeedbackStatusUi(p['Feedback Status']);
             document.getElementById('add-notes').value = p['Treatment Notes'] || '';
             document.getElementById('add-followup').value = p['FollowUp Notes'] || '';
             
             for (let f = 1; f <= 12; f++) {
                 document.getElementById(`add-fee${f}`).value = p[`Fees${f}`] || '';
+            }
+        }
+
+        // --- FEEDBACK STATUS ANALYTICS & INLINE UPDATE TAB ---
+        let activeFeedbackTabFilter = 'all';
+        const pendingFeedbackUpdates = new Set();
+
+        function setFeedbackTabFilter(status) {
+            activeFeedbackTabFilter = status || 'all';
+            document.querySelectorAll('#fb-chip-bar .fb-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-fb-filter') === activeFeedbackTabFilter);
+            });
+            renderFeedbackQueue();
+        }
+
+        function showFeedbackToast(msg, isError = false) {
+            const el = document.getElementById('fb-inline-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `med-toast ${isError ? 'med-toast-error' : 'med-toast-success'}`;
+            el.style.display = 'block';
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+        }
+
+        function renderFeedbackStatusDashboard() {
+            const total = memoryPatients.length;
+            let improved = 0;
+            let notImproved = 0;
+            let unknown = 0;
+
+            const diagOutcome = {};
+            memoryPatients.forEach(p => {
+                const st = normalizeFeedbackStatusUi(p['Feedback Status']);
+                if (st === 'Improved') improved++;
+                else if (st === 'Not Improved') notImproved++;
+                else unknown++;
+
+                if (p['Diagnosis']) {
+                    p['Diagnosis'].split(/[,;/]+/).forEach(part => {
+                        const d = part.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                        if (d.length > 1) {
+                            if (!diagOutcome[d]) diagOutcome[d] = { total: 0, improved: 0 };
+                            diagOutcome[d].total++;
+                            if (st === 'Improved') diagOutcome[d].improved++;
+                        }
+                    });
+                }
+            });
+
+            const pct = (n) => total > 0 ? Math.round((n / total) * 100) : 0;
+            document.getElementById('fb-kpi-total').innerText = total;
+            document.getElementById('fb-kpi-improved').innerText = `${improved} (${pct(improved)}%)`;
+            document.getElementById('fb-kpi-not-improved').innerText = `${notImproved} (${pct(notImproved)}%)`;
+            document.getElementById('fb-kpi-unknown').innerText = `${unknown} (${pct(unknown)}%)`;
+
+            renderProgressBar('fb-distribution-chart', [
+                { label: 'Improved', count: improved, total: total || 1, color: '#16a34a' },
+                { label: 'Not Improved', count: notImproved, total: total || 1, color: '#dc2626' },
+                { label: 'Unknown / Pending', count: unknown, total: total || 1, color: '#64748b' }
+            ]);
+
+            const topDiagItems = Object.entries(diagOutcome)
+                .sort((a, b) => b[1].total - a[1].total)
+                .slice(0, 6)
+                .map(([name, counts]) => ({
+                    label: `${name} (${counts.improved}/${counts.total} improved)`,
+                    count: counts.improved,
+                    total: counts.total,
+                    color: '#0ea5e9'
+                }));
+
+            const diagContainer = document.getElementById('fb-diagnosis-chart');
+            if (topDiagItems.length > 0) {
+                renderProgressBar('fb-diagnosis-chart', topDiagItems);
+            } else if (diagContainer) {
+                diagContainer.innerHTML = '<p style="color:var(--slate); font-size:0.9rem;">No diagnosis records available yet.</p>';
+            }
+
+            renderFeedbackQueue();
+        }
+
+        function renderFeedbackQueue() {
+            const tbody = document.getElementById('fb-queue-body');
+            if (!tbody) return;
+
+            const search = (document.getElementById('fb-search')?.value || '').trim().toLowerCase();
+            const rows = memoryPatients.filter(p => {
+                const st = normalizeFeedbackStatusUi(p['Feedback Status']);
+                const matchesFilter = activeFeedbackTabFilter === 'all' || st === activeFeedbackTabFilter;
+                const matchesSearch = !search || `${p['Patient ID'] || ''} ${p['Patient Name'] || ''} ${p['Diagnosis'] || ''} ${p['City'] || ''}`.toLowerCase().includes(search);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 30px; color: var(--slate);">No patient records match this feedback filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(p => {
+                const trueIdx = memoryPatients.indexOf(p);
+                const pid = String(p['Patient ID'] || '');
+                const st = normalizeFeedbackStatusUi(p['Feedback Status']);
+                const busy = pendingFeedbackUpdates.has(pid);
+
+                return `
+                    <tr>
+                        <td style="font-weight:700; color:var(--navy);">${escapeTrackerHtml(pid)}</td>
+                        <td>
+                            <div style="font-weight:800; color:var(--primary-dark);">${escapeTrackerHtml(p['Patient Name'] || '')}</div>
+                            <div style="font-size:0.78rem; color:var(--slate);">${escapeTrackerHtml(p['Date'] || '')}${p['City'] ? ' · ' + escapeTrackerHtml(p['City']) : ''}</div>
+                        </td>
+                        <td><div style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeTrackerHtml(p['Diagnosis'] || '')}</div></td>
+                        <td>${getFeedbackBadgeHtml(st)}</td>
+                        <td>
+                            <div class="fb-quick-group">
+                                <button type="button" class="fb-quick-btn is-improved ${st === 'Improved' ? 'active' : ''}" ${busy ? 'disabled' : ''} onclick="quickUpdateFeedbackStatus(${trueIdx}, 'Improved')">Improved</button>
+                                <button type="button" class="fb-quick-btn is-not-improved ${st === 'Not Improved' ? 'active' : ''}" ${busy ? 'disabled' : ''} onclick="quickUpdateFeedbackStatus(${trueIdx}, 'Not Improved')">Not Improved</button>
+                                <button type="button" class="fb-quick-btn is-unknown ${st === 'Unknown' ? 'active' : ''}" ${busy ? 'disabled' : ''} onclick="quickUpdateFeedbackStatus(${trueIdx}, 'Unknown')">Unknown</button>
+                            </div>
+                        </td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <button type="button" class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})" title="View Details"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})" title="Edit Patient"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function quickUpdateFeedbackStatus(trueIdx, newStatus) {
+            const p = memoryPatients[trueIdx];
+            if (!p) return;
+            const pid = String(p['Patient ID'] || '');
+            if (normalizeFeedbackStatusUi(p['Feedback Status']) === newStatus) return;
+
+            const token = sessionStorage.getItem('trackerAuth');
+            if (!token) { alert('Please login first.'); return; }
+
+            pendingFeedbackUpdates.add(pid);
+            renderFeedbackQueue();
+
+            const payload = {
+                id: p['Patient ID'],
+                date: p['Date'] || '',
+                name: p['Patient Name'] || '',
+                age: p['Age'] || '',
+                gender: p['Gender'] || '',
+                occup: p['Occupation'] || '',
+                city: p['City'] || '',
+                diagnosis: p['Diagnosis'] || '',
+                notes: p['Treatment Notes'] || '',
+                followUp: p['FollowUp Notes'] || '',
+                feedbackStatus: newStatus
+            };
+            for (let f = 1; f <= 12; f++) {
+                payload[`fees${f}`] = p[`Fees${f}`] || '';
+            }
+
+            try {
+                const res = await fetch('/api/edit-patient', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    p['Feedback Status'] = newStatus;
+                    applyFiltersAndSort();
+                    renderFeedbackStatusDashboard();
+                    showFeedbackToast(`Updated ${p['Patient Name']} → ${newStatus}`);
+                } else {
+                    showFeedbackToast(data.error || 'Failed to update feedback status.', true);
+                }
+            } catch (err) {
+                showFeedbackToast('Network error updating feedback status.', true);
+            } finally {
+                pendingFeedbackUpdates.delete(pid);
+                renderFeedbackQueue();
             }
         }
 
