@@ -336,7 +336,7 @@
       return;
     }
 
-    const token = sessionStorage.getItem('trackerAuth');
+    const token = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
     if (!token) return;
 
     state.loading = true;
@@ -352,6 +352,9 @@
 
       state.medicines = Array.isArray(data.medicines) ? data.medicines : [];
       state.loaded = true;
+      try {
+        localStorage.setItem('nhc_cache_medicines', JSON.stringify({ ts: Date.now(), medicines: state.medicines }));
+      } catch (e) {}
       populateDropdowns();
       updateKPIs();
       applyFiltersAndSort();
@@ -360,10 +363,23 @@
       }
     } catch (err) {
       console.error('Load medicines error:', err);
-      if (tbody) {
+      let restoredOffline = false;
+      try {
+        const cached = JSON.parse(localStorage.getItem('nhc_cache_medicines') || 'null');
+        if (cached && Array.isArray(cached.medicines) && cached.medicines.length) {
+          state.medicines = cached.medicines;
+          state.loaded = true;
+          populateDropdowns();
+          updateKPIs();
+          applyFiltersAndSort();
+          restoredOffline = true;
+          showToast('Offline cache loaded — changes disabled until online.', true);
+        }
+      } catch (e) {}
+      if (!restoredOffline && tbody) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#dc2626; padding: 30px;">${escapeHtml(err.message)}</td></tr>`;
       }
-      showToast(err.message, true);
+      if (!restoredOffline) showToast(err.message, true);
     } finally {
       state.loading = false;
     }
@@ -535,7 +551,14 @@
     const med = state.medicines.find(m => m.id === id);
     if (!med) return;
 
-    if (!confirm(`Delete "${med.name}" (${med.potency} - ${med.category}) from inventory?`)) {
+    const ok = window.NHC_UI
+      ? await window.NHC_UI.confirm(`Delete "${med.name}" (${med.potency} - ${med.category}) from inventory?`, {
+          title: 'Delete Medicine',
+          confirmText: 'Delete',
+          danger: true
+        })
+      : confirm(`Delete "${med.name}" (${med.potency} - ${med.category}) from inventory?`);
+    if (!ok) {
       return;
     }
 

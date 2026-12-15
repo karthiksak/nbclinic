@@ -28,6 +28,8 @@
 
   function closeOpenOverlayIfAny() {
     const activeSelectors = [
+      '#nhc-material-dialog.active',
+      '#nhc-quick-switcher.active',
       '.diet-modal-overlay.active',
       '.modal-overlay.active',
       '#lightbox.active',

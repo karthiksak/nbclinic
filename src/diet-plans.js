@@ -396,6 +396,13 @@ function switchPaymentTab(tabName) {
   }
 }
 
+function uiAlert(msg, title = 'Diet Guide') {
+  if (window.NHC_UI && typeof window.NHC_UI.alert === 'function') {
+    return window.NHC_UI.alert(msg, title);
+  }
+  alert(msg);
+}
+
 // Copy UPI ID to clipboard
 function copyUpiId() {
   const upiId = window.NHC_CONFIG?.upi_id || '6383095276@upi';
@@ -406,8 +413,9 @@ function copyUpiId() {
       copyBtn.innerText = 'Copied!';
       setTimeout(() => { copyBtn.innerText = orig; }, 2000);
     }
-  }).catch(err => {
-    prompt('Copy UPI ID:', upiId);
+    if (window.NHC_UI) window.NHC_UI.toast(`Copied UPI ID: ${upiId}`, 'success');
+  }).catch(() => {
+    uiAlert(`UPI ID: ${upiId}`, 'Copy UPI ID');
   });
 }
 
@@ -420,7 +428,7 @@ async function payWithRazorpay() {
   const phoneInput = document.getElementById('customer-phone')?.value.trim().replace(/\D/g, '') || '';
 
   if (phoneInput.length < 10) {
-    alert('Please enter your 10-digit Mobile / WhatsApp Number above before proceeding to payment.');
+    await uiAlert('Please enter your 10-digit Mobile / WhatsApp Number above before proceeding to payment.');
     const phoneEl = document.getElementById('customer-phone');
     if (phoneEl) phoneEl.focus();
     return;
@@ -434,7 +442,7 @@ async function payWithRazorpay() {
     });
     const orderData = await orderRes.json();
     if (!orderRes.ok || !orderData.orderId || !orderData.keyId) {
-      alert(orderData.error || 'Unable to start Razorpay checkout. Please try UPI QR or contact clinic.');
+      await uiAlert(orderData.error || 'Unable to start Razorpay checkout. Please try UPI QR or contact clinic.');
       return;
     }
 
@@ -471,7 +479,7 @@ async function payWithRazorpay() {
           });
           const verifyData = await verifyRes.json();
           if (!verifyRes.ok || !verifyData.accessToken) {
-            alert(verifyData.error || 'Payment verification failed. Contact clinic with your payment ID.');
+            await uiAlert(verifyData.error || 'Payment verification failed. Contact clinic with your payment ID.');
             return;
           }
 
@@ -487,7 +495,7 @@ async function payWithRazorpay() {
             verifyData.unlockedPlan
           );
         } catch (err) {
-          alert('Network error verifying payment. Please contact clinic with your Payment ID.');
+          await uiAlert('Network error verifying payment. Please contact clinic with your Payment ID.');
         }
       }
     };
@@ -495,7 +503,7 @@ async function payWithRazorpay() {
     const rzp = new window.Razorpay(options);
     rzp.open();
   } catch (err) {
-    alert('Unable to reach payment server. Please check your connection and try again.');
+    await uiAlert('Unable to reach payment server. Please check your connection and try again.');
   }
 }
 
@@ -511,13 +519,13 @@ async function confirmUpiPayment() {
   const utr = utrInput ? utrInput.value.trim().replace(/\s+/g, '') : '';
 
   if (phone.length < 10) {
-    alert('Please enter your 10-digit Mobile / WhatsApp Number to unlock your guide.');
+    await uiAlert('Please enter your 10-digit Mobile / WhatsApp Number to unlock your guide.');
     if (phoneInput) phoneInput.focus();
     return;
   }
 
   if (!/^\d{12}$/.test(utr)) {
-    alert('Please complete the ₹' + (allDietPlans.find(p => p.id === currentSelectedPlanId)?.price || 39) + ' UPI payment first and enter the 12-digit UPI Ref / UTR Number from GPay, PhonePe, or Paytm.');
+    await uiAlert('Please complete the ₹' + (allDietPlans.find(p => p.id === currentSelectedPlanId)?.price || 39) + ' UPI payment first and enter the 12-digit UPI Ref / UTR Number from GPay, PhonePe, or Paytm.');
     if (utrInput) utrInput.focus();
     return;
   }
@@ -543,7 +551,7 @@ async function confirmUpiPayment() {
     });
     const data = await res.json();
     if (!res.ok || !data.accessToken) {
-      alert(data.error || 'Could not verify UTR. Please double-check the 12-digit UTR number.');
+      await uiAlert(data.error || 'Could not verify UTR. Please double-check the 12-digit UTR number.');
       return;
     }
 
@@ -559,7 +567,7 @@ async function confirmUpiPayment() {
       data.unlockedPlan
     );
   } catch (err) {
-    alert('Network error verifying order. Please try again.');
+    await uiAlert('Network error verifying order. Please try again.');
   } finally {
     if (btn) {
       btn.disabled = false;

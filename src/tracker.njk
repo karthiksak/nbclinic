@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Secure Patient Tracker - Noble Homoeopathy</title>
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/android-ui.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { background: var(--gradient-hero); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 40px 0; overflow-y: auto;}
@@ -271,6 +272,10 @@
                 
                 <!-- VIEW DB SCREEN -->
                 <div id="screen-db">
+                    <div id="nhc-offline-patients-banner" class="nhc-offline-banner" style="display:none;">
+                        <span id="nhc-offline-patients-text"><i class="fas fa-wifi"></i> Showing offline cached data</span>
+                        <button type="button" onclick="fetchPatientData()">Sync</button>
+                    </div>
                     <div class="controls-bar">
                         <div class="filter-item" style="flex: 2;">
                             <label>Adaptive Search</label>
@@ -424,6 +429,26 @@
 
                 <!-- ANALYTICS SCREEN -->
                 <div id="screen-analytics" class="hidden">
+                    <div id="nhc-mobile-tools-card" class="nhc-tracker-tools-card nhc-mobile-only-card" style="margin-bottom: 14px;">
+                        <h4><i class="fas fa-tools" style="color: var(--primary); margin-right: 6px;"></i> Clinic Email Reports &amp; Maintenance</h4>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <label for="report-type-select-mobile" style="font-size:0.78rem; font-weight:700; color:var(--slate); text-transform:uppercase;">Select Email Report Type</label>
+                            <select id="report-type-select-mobile" class="form-control" style="padding: 10px; font-size: 0.9rem; font-weight: 600;">
+                                <option value="full">Full Report (All 3)</option>
+                                <option value="weekly">Weekly Summary</option>
+                                <option value="monthly">Monthly Summary</option>
+                            </select>
+                            <button type="button" class="sidebar-btn" id="btn-send-report-mobile" onclick="sendFullReport('mobile')" style="background: linear-gradient(135deg, #be185d, #9d174d); color: white; justify-content: center; border-radius: 12px !important; padding: 12px 16px !important;">
+                                <i class="fas fa-paper-plane"></i> Email Clinic Report
+                            </button>
+                            <p id="report-status-mobile" style="display:none; font-size:0.82rem; text-align:center; margin: 0; padding: 8px 10px; border-radius: 8px; font-weight:600;"></p>
+                            <button type="button" class="sidebar-btn" id="btn-repair-db-mobile" onclick="repairDatabase('mobile')" style="background: linear-gradient(135deg, #d97706, #b45309); color: white; justify-content: center; border-radius: 12px !important; padding: 12px 16px !important;">
+                                <i class="fas fa-wrench"></i> Repair Database
+                            </button>
+                            <p id="repair-status-mobile" style="display:none; font-size:0.82rem; text-align:center; margin: 0; padding: 8px 10px; border-radius: 8px; font-weight:600;"></p>
+                        </div>
+                    </div>
+
                     <div style="background: rgba(0, 163, 204, 0.05); padding: 30px; border-radius: var(--radius-md); border: 1px solid var(--slate-light); text-align: center;">
                         <i class="fas fa-chart-pie" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
                         <h3 style="color: var(--primary-dark); margin-top:0; margin-bottom: 10px;">Website Analytics & Metrics</h3>
@@ -721,6 +746,7 @@
 
             </div>
         </div>
+        <button type="button" id="nhc-tracker-fab" class="nhc-tracker-fab" onclick="handleTrackerFabClick()"><i class="fas fa-user-plus"></i> Add Patient</button>
     </div>
 
     <!-- Patient Details Modal -->
@@ -852,12 +878,71 @@
     </div>
 
     <script src="/mobile-bridge.js"></script>
+    <script src="/android-shell.js"></script>
     <script src="/script.js"></script>
     <script src="/medicines-tracker.js"></script>
 
     <script>
+        let currentTrackerScreen = 'db';
+        const ALLOWED_TRACKER_TABS = new Set(['db', 'add', 'medicines', 'stats', 'analytics', 'feedback-status']);
+
+        function getRequestedTrackerTab() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const tab = params.get('tab');
+                if (tab && ALLOWED_TRACKER_TABS.has(tab)) return tab;
+            } catch (_) {}
+            return null;
+        }
+
+        function updateTrackerFab(screenId) {
+            const fab = document.getElementById('nhc-tracker-fab');
+            if (!fab) return;
+            if (screenId === 'db' || screenId === 'feedback-status') {
+                fab.innerHTML = '<i class="fas fa-user-plus"></i> Add Patient';
+                fab.classList.add('visible');
+            } else if (screenId === 'medicines') {
+                fab.innerHTML = '<i class="fas fa-plus"></i> Add Medicine';
+                fab.classList.add('visible');
+            } else {
+                fab.classList.remove('visible');
+            }
+        }
+
+        function handleTrackerFabClick() {
+            if (currentTrackerScreen === 'medicines') {
+                if (window.MedicineTracker) window.MedicineTracker.openAddModal();
+            } else {
+                resetFormForAdd();
+                switchNav('add');
+            }
+        }
+
+        function uiTrackerToast(msg, isError) {
+            if (window.NHC_UI && typeof window.NHC_UI.toast === 'function') {
+                window.NHC_UI.toast(msg, isError ? 'error' : 'info');
+            }
+        }
+
+        async function uiTrackerAlert(msg, title) {
+            if (window.NHC_UI && typeof window.NHC_UI.alert === 'function') {
+                return window.NHC_UI.alert(msg, title || 'Clinic Tracker');
+            }
+            alert(msg);
+        }
+
+        async function uiTrackerConfirm(msg, title, options) {
+            if (window.NHC_UI && typeof window.NHC_UI.confirm === 'function') {
+                return window.NHC_UI.confirm(msg, title || 'Confirm Action', options);
+            }
+            return confirm(msg);
+        }
+
         // Sidebar Navigation
         function switchNav(screenId) {
+            if (!ALLOWED_TRACKER_TABS.has(screenId)) screenId = 'db';
+            currentTrackerScreen = screenId;
+
             // Remove active status from all buttons
             document.getElementById('btn-nav-db').classList.remove('active');
             document.getElementById('btn-nav-add').classList.remove('active');
@@ -882,7 +967,7 @@
                 document.getElementById('btn-nav-add').classList.add('active');
                 document.getElementById('screen-add').classList.remove('hidden');
                 
-                if(event && event.type === 'click') {
+                if(typeof event !== 'undefined' && event && event.type === 'click' && event.currentTarget && event.currentTarget.id === 'btn-nav-add') {
                     resetFormForAdd();
                 }
             } else if(screenId === 'medicines') {
@@ -901,6 +986,14 @@
                 document.getElementById('screen-feedback-status').classList.remove('hidden');
                 renderFeedbackStatusDashboard();
             }
+
+            updateTrackerFab(screenId);
+            try {
+                const activeBtn = document.getElementById(`btn-nav-${screenId}`);
+                if (activeBtn && activeBtn.scrollIntoView) {
+                    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                }
+            } catch (_) {}
         }
 
         // Add/Edit Form State
@@ -946,16 +1039,26 @@
             memoryPatients = [];
             document.getElementById('dashboard-view').classList.add('hidden');
             document.getElementById('login-view').classList.remove('hidden');
+            updateTrackerFab('');
         }
 
         // Restore active portal session on reload if token is valid
         document.addEventListener('DOMContentLoaded', () => {
             const savedToken = getTrackerToken();
+            const requestedTab = getRequestedTrackerTab();
             if (savedToken) {
                 document.getElementById('login-view').classList.add('hidden');
                 document.getElementById('dashboard-view').classList.remove('hidden');
                 document.getElementById('auth-name').innerText = 'Dr. Kokhila';
-                fetchPatientData();
+                fetchPatientData().then(() => {
+                    if (requestedTab) switchNav(requestedTab);
+                    else updateTrackerFab(currentTrackerScreen);
+                });
+                if (requestedTab && requestedTab !== 'db') {
+                    switchNav(requestedTab);
+                } else {
+                    updateTrackerFab('db');
+                }
             }
         });
 
@@ -986,7 +1089,16 @@
                     document.getElementById('login-view').classList.add('hidden');
                     document.getElementById('dashboard-view').classList.remove('hidden');
                     document.getElementById('auth-name').innerText = data.user;
-                    fetchPatientData(); 
+                    const requestedTab = getRequestedTrackerTab();
+                    fetchPatientData().then(() => {
+                        if (requestedTab) switchNav(requestedTab);
+                        else updateTrackerFab(currentTrackerScreen);
+                    });
+                    if (requestedTab && requestedTab !== 'db') {
+                        switchNav(requestedTab);
+                    } else {
+                        updateTrackerFab('db');
+                    }
                 } else {
                     loginErrEl.innerText = data.message || "Invalid Credentials";
                     loginErrEl.style.display = 'block';
@@ -1033,7 +1145,7 @@
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${sessionStorage.getItem('trackerAuth')}`
+                        'Authorization': `Bearer ${getTrackerToken()}`
                     },
                     body: JSON.stringify(pdata)
                 });
@@ -1074,15 +1186,24 @@
         let currentSortOrder = 'desc';
 
         async function fetchPatientData() {
-            const token = sessionStorage.getItem('trackerAuth');
+            const token = getTrackerToken();
             if(!token) return;
+            const offlineBanner = document.getElementById('nhc-offline-patients-banner');
+            const offlineText = document.getElementById('nhc-offline-patients-text');
             try {
                 const res = await fetch(trackerApi('/api/patients-data'), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if(res.ok) {
                     const data = await res.json();
-                    memoryPatients = data; 
+                    memoryPatients = data;
+                    try {
+                        localStorage.setItem('nhc_cache_patients', JSON.stringify({
+                            savedAt: new Date().toISOString(),
+                            patients: data
+                        }));
+                    } catch (_) {}
+                    if (offlineBanner) offlineBanner.style.display = 'none';
                     populateFilters(memoryPatients);
                     calculateStats(); // Pre-calculate statistics
                     renderFeedbackStatusDashboard();
@@ -1094,7 +1215,29 @@
                 }
             } catch (err) {
                 console.error(err);
-                document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Connection lost to secure server.</td></tr>';
+                let restored = false;
+                try {
+                    const cachedRaw = localStorage.getItem('nhc_cache_patients');
+                    if (cachedRaw) {
+                        const cached = JSON.parse(cachedRaw);
+                        if (Array.isArray(cached.patients)) {
+                            memoryPatients = cached.patients;
+                            populateFilters(memoryPatients);
+                            calculateStats();
+                            renderFeedbackStatusDashboard();
+                            applyFiltersAndSort();
+                            restored = true;
+                            if (offlineBanner) {
+                                const timeLabel = cached.savedAt ? new Date(cached.savedAt).toLocaleString('en-IN') : 'earlier';
+                                if (offlineText) offlineText.innerHTML = `<i class="fas fa-wifi"></i> Offline cached view (${memoryPatients.length} patients • ${timeLabel})`;
+                                offlineBanner.style.display = 'flex';
+                            }
+                        }
+                    }
+                } catch (_) {}
+                if (!restored) {
+                    document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Connection lost to secure server.</td></tr>';
+                }
             }
         }
 
@@ -1579,8 +1722,8 @@
             const pid = String(p['Patient ID'] || '');
             if (normalizeFeedbackStatusUi(p['Feedback Status']) === newStatus) return;
 
-            const token = sessionStorage.getItem('trackerAuth');
-            if (!token) { alert('Please login first.'); return; }
+            const token = getTrackerToken();
+            if (!token) { await uiTrackerAlert('Please login first.'); return; }
 
             pendingFeedbackUpdates.add(pid);
             renderFeedbackQueue();
@@ -1629,24 +1772,31 @@
         }
 
         // Send Clinic Report via Email (Patients + Weekly/Monthly Summary + Medicine List)
-        async function sendFullReport() {
-            const token = sessionStorage.getItem('trackerAuth');
-            if (!token) { alert('Please login first.'); return; }
+        async function sendFullReport(source) {
+            const token = getTrackerToken();
+            if (!token) { await uiTrackerAlert('Please login first.'); return; }
 
-            const btn = document.getElementById('btn-send-report');
-            const statusEl = document.getElementById('report-status');
-            const reportType = document.getElementById('report-type-select')?.value || 'full';
+            const suffix = source === 'mobile' ? '-mobile' : '';
+            const btn = document.getElementById(`btn-send-report${suffix}`) || document.getElementById('btn-send-report');
+            const statusEl = document.getElementById(`report-status${suffix}`) || document.getElementById('report-status');
+            const selectEl = document.getElementById(`report-type-select${suffix}`) || document.getElementById('report-type-select');
+            const reportType = selectEl?.value || 'full';
             const labelMap = {
                 full: 'Full Clinic Report (Patients + Weekly Summary + Medicine List)',
                 weekly: 'Weekly Summary Report (Patients + Weekly Stats + Medicine List)',
                 monthly: 'Monthly Summary Report (Patients + Monthly Stats + Medicine List)'
             };
 
-            if (!confirm(`Send ${labelMap[reportType] || 'Clinic Report'} to noblehomoeopathyclinic24@gmail.com and karthiksakthi2411@gmail.com?`)) return;
+            const confirmed = await uiTrackerConfirm(
+                `Send ${labelMap[reportType] || 'Clinic Report'} to noblehomoeopathyclinic24@gmail.com and karthiksakthi2411@gmail.com?`,
+                'Send Clinic Report',
+                { okText: 'Send Email' }
+            );
+            if (!confirmed) return;
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-            statusEl.style.display = 'none';
+            if (statusEl) statusEl.style.display = 'none';
 
             try {
                 const res = await fetch(trackerApi('/api/send-report'), {
@@ -1661,23 +1811,32 @@
                 const data = await res.json();
 
                 if (res.ok) {
-                    statusEl.style.background = 'rgba(16, 185, 129, 0.1)';
-                    statusEl.style.color = '#065f46';
-                    statusEl.innerText = '✅ ' + (data.message || 'Report sent!');
+                    if (statusEl) {
+                        statusEl.style.background = 'rgba(16, 185, 129, 0.1)';
+                        statusEl.style.color = '#065f46';
+                        statusEl.innerText = '✅ ' + (data.message || 'Report sent!');
+                    }
+                    uiTrackerToast(data.message || 'Clinic report sent!');
                 } else {
-                    statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
-                    statusEl.style.color = '#7f1d1d';
-                    statusEl.innerText = '❌ ' + (data.error || 'Send failed');
+                    if (statusEl) {
+                        statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
+                        statusEl.style.color = '#7f1d1d';
+                        statusEl.innerText = '❌ ' + (data.error || 'Send failed');
+                    }
+                    uiTrackerToast(data.error || 'Send failed', true);
                 }
             } catch (err) {
-                statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
-                statusEl.style.color = '#7f1d1d';
-                statusEl.innerText = '❌ Network error';
+                if (statusEl) {
+                    statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
+                    statusEl.style.color = '#7f1d1d';
+                    statusEl.innerText = '❌ Network error';
+                }
+                uiTrackerToast('Network error sending report', true);
             } finally {
-                statusEl.style.display = 'block';
+                if (statusEl) statusEl.style.display = 'block';
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-paper-plane"></i> Email Clinic Report';
-                setTimeout(() => { statusEl.style.display = 'none'; }, 7000);
+                if (statusEl) setTimeout(() => { statusEl.style.display = 'none'; }, 7000);
             }
         }
 
@@ -1686,12 +1845,11 @@
             const p = memoryPatients[idx];
             if(!p) return;
 
-            const confirmMsg = `Are you sure you want to PERMANENTLY delete patient record "${p['Patient Name']}"? 
-This action cannot be undone on the cloud database.`;
-            
-            if(!confirm(confirmMsg)) return;
+            const confirmMsg = `Are you sure you want to PERMANENTLY delete patient record "${p['Patient Name']}"? This action cannot be undone on the cloud database.`;
+            const confirmed = await uiTrackerConfirm(confirmMsg, 'Delete Patient Record', { danger: true, okText: 'Delete' });
+            if(!confirmed) return;
 
-            const token = sessionStorage.getItem('trackerAuth');
+            const token = getTrackerToken();
             try {
                 // Show temporary overlay or disable table
                 const res = await fetch(trackerApi('/api/edit-patient'), {
@@ -1704,31 +1862,37 @@ This action cannot be undone on the cloud database.`;
                 });
 
                 if(res.ok) {
-                    alert("Patient record deleted successfully from the cloud.");
+                    uiTrackerToast("Patient record deleted from cloud.");
                     fetchPatientData(); // Refresh table
                 } else {
                     const data = await res.json();
-                    alert("Delete Failed: " + (data.error || "Server issue."));
+                    await uiTrackerAlert("Delete Failed: " + (data.error || "Server issue."), "Delete Error");
                 }
             } catch(err) {
                 console.error(err);
-                alert("Network communication failure for deletion command.");
+                await uiTrackerAlert("Network communication failure for deletion command.", "Network Error");
             }
         }
 
         // Repair DB — removes corrupt/stray lines from the CSV
-        async function repairDatabase() {
-            const token = sessionStorage.getItem('trackerAuth');
-            if (!token) { alert('Please login first.'); return; }
+        async function repairDatabase(source) {
+            const token = getTrackerToken();
+            if (!token) { await uiTrackerAlert('Please login first.'); return; }
 
-            const btn = document.getElementById('btn-repair-db');
-            const statusEl = document.getElementById('repair-status');
+            const suffix = source === 'mobile' ? '-mobile' : '';
+            const btn = document.getElementById(`btn-repair-db${suffix}`) || document.getElementById('btn-repair-db');
+            const statusEl = document.getElementById(`repair-status${suffix}`) || document.getElementById('repair-status');
 
-            if (!confirm('Scan and repair the patient database?\nThis will remove any corrupt/stray lines and keep all valid patient records intact.')) return;
+            const confirmed = await uiTrackerConfirm(
+                'Scan and repair the patient database?\nThis will remove any corrupt/stray lines and keep all valid patient records intact.',
+                'Repair Database',
+                { okText: 'Repair' }
+            );
+            if (!confirmed) return;
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Repairing...';
-            statusEl.style.display = 'none';
+            if (statusEl) statusEl.style.display = 'none';
 
             try {
                 const res = await fetch(trackerApi('/api/repair-db'), {
@@ -1742,30 +1906,39 @@ This action cannot be undone on the cloud database.`;
                 const data = await res.json();
 
                 if (res.ok) {
-                    statusEl.style.background = 'rgba(16, 185, 129, 0.1)';
-                    statusEl.style.color = '#065f46';
-                    statusEl.innerText = `✅ ${data.message}`;
-                    statusEl.style.display = 'block';
+                    if (statusEl) {
+                        statusEl.style.background = 'rgba(16, 185, 129, 0.1)';
+                        statusEl.style.color = '#065f46';
+                        statusEl.innerText = `✅ ${data.message}`;
+                        statusEl.style.display = 'block';
+                    }
+                    uiTrackerToast(data.message || 'Database repaired');
                     // Reload table after repair
                     setTimeout(() => {
                         fetchPatientData();
-                        statusEl.style.display = 'none';
+                        if (statusEl) statusEl.style.display = 'none';
                     }, 3000);
                 } else {
-                    statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
-                    statusEl.style.color = '#7f1d1d';
-                    statusEl.innerText = '❌ ' + (data.error || 'Repair failed');
-                    statusEl.style.display = 'block';
+                    if (statusEl) {
+                        statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
+                        statusEl.style.color = '#7f1d1d';
+                        statusEl.innerText = '❌ ' + (data.error || 'Repair failed');
+                        statusEl.style.display = 'block';
+                    }
+                    uiTrackerToast(data.error || 'Repair failed', true);
                 }
             } catch (err) {
-                statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
-                statusEl.style.color = '#7f1d1d';
-                statusEl.innerText = '❌ Network error';
-                statusEl.style.display = 'block';
+                if (statusEl) {
+                    statusEl.style.background = 'rgba(220, 38, 38, 0.1)';
+                    statusEl.style.color = '#7f1d1d';
+                    statusEl.innerText = '❌ Network error';
+                    statusEl.style.display = 'block';
+                }
+                uiTrackerToast('Network error repairing database', true);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-wrench"></i> Repair Database';
-                setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+                if (statusEl) setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
             }
         }
     </script>
