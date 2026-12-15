@@ -726,7 +726,8 @@ async function loadPublicStats() {
             fetched = true;
             observer.disconnect();
 
-            fetch('/api/public-stats')
+            const statsUrl = window.NHC_API_URL ? window.NHC_API_URL('/api/public-stats') : '/api/public-stats';
+            fetch(statsUrl)
                 .then(r => r.ok ? r.json() : Promise.reject())
                 .then(data => {
                     const pCount = Number(data.totalPatients) > 0 ? data.totalPatients : 100;

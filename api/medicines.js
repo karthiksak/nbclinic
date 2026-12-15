@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { requirePortalAuth } from '../lib/auth.js';
+import { applyCors, requirePortalAuth } from '../lib/auth.js';
 
 const REPO = 'karthiksak/nbclinic-patients';
 const FILE_PATH = 'medicines.json';
@@ -120,6 +120,7 @@ async function mutateWithRetry(token, mutator, commitMessageBuilder) {
 }
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (!requirePortalAuth(req, res)) return;
 
   const token = process.env.GITHUB_TOKEN;

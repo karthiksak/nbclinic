@@ -1,4 +1,5 @@
 import {
+  applyCors,
   checkLoginRateLimit,
   clearLoginFailures,
   createPortalToken,
@@ -8,6 +9,7 @@ import {
 } from '../lib/auth.js';
 
 export default function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Method Not Allowed' });
   }

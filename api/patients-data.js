@@ -1,7 +1,8 @@
-import { requirePortalAuth } from '../lib/auth.js';
+import { applyCors, requirePortalAuth } from '../lib/auth.js';
 import { fetchGitHubFile, parseCSVContent } from '../lib/github-db.js';
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (!requirePortalAuth(req, res)) return;
 
   const token = (process.env.GITHUB_TOKEN || '').trim();

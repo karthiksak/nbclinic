@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const API_URL = '/api/medicines';
+  const API_URL = (typeof window !== 'undefined' && window.NHC_API_URL) ? window.NHC_API_URL('/api/medicines') : '/api/medicines';
   const POTENCY_ORDER = ['Q', '3X', '6C', '30', '200', '1M', '10M', '50M', 'LM', 'Bios 3X', 'Bios 6X', 'Bach'];
 
   const state = {

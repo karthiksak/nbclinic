@@ -10,3 +10,14 @@ __pycache__/
 src/_data/patients.csv
 src/_data/patients/*
 !src/_data/patients/.gitkeep
+
+# 📱 Android / Capacitor build & signing secrets
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/keystore.properties
+android/**/*.apk
+android/**/*.aab
+*.keystore
+*.jks

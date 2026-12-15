@@ -122,6 +122,10 @@ function savePurchasedPlan(planId, details = {}, accessToken = null, unlockedPla
   updatePurchasedButtons();
 }
 
+function getDietApiUrl() {
+  return window.NHC_API_URL ? window.NHC_API_URL('/api/diet-orders') : '/api/diet-orders';
+}
+
 async function ensureUnlockedPlan(planId) {
   if (unlockedPlanCache[planId]) return unlockedPlanCache[planId];
   const tokens = getDietTokens();
@@ -129,7 +133,7 @@ async function ensureUnlockedPlan(planId) {
   if (!accessToken) return null;
 
   try {
-    const res = await fetch('/api/diet-orders', {
+    const res = await fetch(getDietApiUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'get-content', planId, accessToken })
@@ -423,7 +427,7 @@ async function payWithRazorpay() {
   }
 
   try {
-    const orderRes = await fetch('/api/diet-orders', {
+    const orderRes = await fetch(getDietApiUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'create-order', planId: plan.id })
@@ -451,7 +455,7 @@ async function payWithRazorpay() {
       },
       handler: async function (response) {
         try {
-          const verifyRes = await fetch('/api/diet-orders', {
+          const verifyRes = await fetch(getDietApiUrl(), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -525,7 +529,7 @@ async function confirmUpiPayment() {
   }
 
   try {
-    const res = await fetch('/api/diet-orders', {
+    const res = await fetch(getDietApiUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

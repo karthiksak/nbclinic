@@ -1,7 +1,8 @@
-import { requirePortalAuth } from '../lib/auth.js';
+import { applyCors, requirePortalAuth } from '../lib/auth.js';
 import { ensurePatientFeeHeaders, mutatePatientsCsvWithRetry } from '../lib/github-db.js';
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
   if (!requirePortalAuth(req, res)) return;

@@ -844,6 +844,7 @@
         </div>
     </div>
 
+    <script src="/mobile-bridge.js"></script>
     <script src="/script.js"></script>
     <script src="/medicines-tracker.js"></script>
 
@@ -925,6 +926,8 @@
             }
         });
 
+        const trackerApi = (p) => (window.NHC_API_URL ? window.NHC_API_URL(p) : p);
+
         // Auth Logic
         document.getElementById('tracker-login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -935,7 +938,7 @@
             document.querySelector('#tracker-login-form button').innerText = "Authenticating...";
             
             try {
-                const res = await fetch('/api/tracker-login', {
+                const res = await fetch(trackerApi('/api/tracker-login'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: u, password: p })
@@ -989,7 +992,7 @@
                 pdata[`fees${f}`] = document.getElementById(`add-fee${f}`).value;
             }
             
-            const endpoint = isEdit ? '/api/edit-patient' : '/api/add-patient';
+            const endpoint = trackerApi(isEdit ? '/api/edit-patient' : '/api/add-patient');
 
             try {
                 const res = await fetch(endpoint, {
@@ -1040,7 +1043,7 @@
             const token = sessionStorage.getItem('trackerAuth');
             if(!token) return;
             try {
-                const res = await fetch('/api/patients-data', {
+                const res = await fetch(trackerApi('/api/patients-data'), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if(res.ok) {
@@ -1568,7 +1571,7 @@
             }
 
             try {
-                const res = await fetch('/api/edit-patient', {
+                const res = await fetch(trackerApi('/api/edit-patient'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1614,7 +1617,7 @@
             statusEl.style.display = 'none';
 
             try {
-                const res = await fetch('/api/send-report', {
+                const res = await fetch(trackerApi('/api/send-report'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1659,7 +1662,7 @@ This action cannot be undone on the cloud database.`;
             const token = sessionStorage.getItem('trackerAuth');
             try {
                 // Show temporary overlay or disable table
-                const res = await fetch('/api/edit-patient', {
+                const res = await fetch(trackerApi('/api/edit-patient'), {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
@@ -1696,7 +1699,7 @@ This action cannot be undone on the cloud database.`;
             statusEl.style.display = 'none';
 
             try {
-                const res = await fetch('/api/repair-db', {
+                const res = await fetch(trackerApi('/api/repair-db'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

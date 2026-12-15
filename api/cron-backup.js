@@ -1,7 +1,8 @@
-import { requirePortalAuth, verifyCronAuth } from '../lib/auth.js';
+import { applyCors, requirePortalAuth, verifyCronAuth } from '../lib/auth.js';
 import { getISTParts, sendClinicReport } from '../lib/report-builder.js';
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   const isCronAuthorized = !process.env.CRON_SECRET || verifyCronAuth(req);
   const portalPayload = isCronAuthorized ? null : (() => {
     const authHeader = req.headers?.authorization || '';

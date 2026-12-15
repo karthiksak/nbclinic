@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { getRazorpayCredentials, signPayload, verifySignedToken } from '../lib/auth.js';
+import { applyCors, getRazorpayCredentials, signPayload, verifySignedToken } from '../lib/auth.js';
 import { DIET_CATALOG } from '../lib/diet-content.js';
 import { createGmailTransporter, escapeHtml, getClinicDestEmails } from '../lib/report-builder.js';
 
@@ -51,7 +51,7 @@ async function notifyClinicOrder({ plan, customerName, customerPhone, method, re
 }
 
 export default async function handler(req, res) {
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (applyCors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
   try {
