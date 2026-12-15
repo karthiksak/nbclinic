@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Noble Homoeopathy</string>
+    <string name="title_activity_main">Noble Homoeopathy</string>
+    <string name="package_name">com.noblehomoeopathy.clinic</string>
+    <string name="custom_url_scheme">com.noblehomoeopathy.clinic</string>
+    <string name="shortcut_diet_short">Diet Guide</string>
+    <string name="shortcut_diet_long">Hypertension Diet Guide</string>
+    <string name="shortcut_feedback_short">Feedback</string>
+    <string name="shortcut_feedback_long">Share Clinic Feedback</string>
+    <string name="shortcut_tracker_short">Doctor Portal</string>
+    <string name="shortcut_tracker_long">Clinic Tracker Portal</string>
+</resources>

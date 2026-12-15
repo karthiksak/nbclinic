@@ -901,7 +901,36 @@ async function printDietPlan(planId) {
     </div>
   `;
 
-  // Wait for bonus slide images to load (max 5s safety cap), then print
+  // Native Android PrintManager bridge (self-contained HTML with inline slide data URLs)
+  if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.printHtml === 'function') {
+    await waitForPrintImages(printArea);
+    const cloned = printArea.cloneNode(true);
+    const origImgs = Array.from(printArea.querySelectorAll('img'));
+    const clonedImgs = Array.from(cloned.querySelectorAll('img'));
+    for (let i = 0; i < clonedImgs.length; i++) {
+      try {
+        const res = await fetch(origImgs[i].src);
+        const blob = await res.blob();
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => resolve(origImgs[i].src);
+          reader.readAsDataURL(blob);
+        });
+        clonedImgs[i].src = dataUrl;
+      } catch (e) {}
+    }
+    const androidDocHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
+      @page { size: A4 portrait; margin: 12mm; }
+      body { font-family: Arial, sans-serif; color: #0f172a; background: #ffffff; margin: 0; padding: 8px; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      img { max-width: 100%; height: auto; }
+    </style></head><body>${cloned.innerHTML}</body></html>`;
+    window.NHCAndroidBridge.printHtml(androidDocHtml, `Hypertension_Lifestyle_Guide`);
+    return;
+  }
+
+  // Browser print fallback (desktop / mobile browser)
   let triggered = false;
   const triggerPrint = () => {
     if (triggered) return;

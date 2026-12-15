@@ -5,7 +5,12 @@
   "main": "script.js",
   "scripts": {
     "build": "npx @11ty/eleventy",
-    "dev": "npx @11ty/eleventy --serve --port 8080"
+    "dev": "npx @11ty/eleventy --serve --port 8080",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:debug": "npm run android:sync && node scripts/run-gradle.mjs assembleDebug",
+    "android:release-apk": "npm run android:sync && node scripts/run-gradle.mjs assembleRelease",
+    "android:release-aab": "npm run android:sync && node scripts/run-gradle.mjs bundleRelease"
   },
   "repository": {
     "type": "git",

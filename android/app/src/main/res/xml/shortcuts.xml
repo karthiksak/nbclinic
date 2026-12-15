@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="diet_plans"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_diet_short"
+        android:shortcutLongLabel="@string/shortcut_diet_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.noblehomoeopathy.clinic"
+            android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
+            <extra android:name="nhc_route" android:value="/diet-plans/" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="feedback"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_feedback_short"
+        android:shortcutLongLabel="@string/shortcut_feedback_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.noblehomoeopathy.clinic"
+            android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
+            <extra android:name="nhc_route" android:value="/feedback/" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="doctor_portal"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_tracker_short"
+        android:shortcutLongLabel="@string/shortcut_tracker_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.noblehomoeopathy.clinic"
+            android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
+            <extra android:name="nhc_route" android:value="/tracker/" />
+        </intent>
+    </shortcut>
+</shortcuts>

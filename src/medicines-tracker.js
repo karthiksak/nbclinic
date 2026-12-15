@@ -32,7 +32,7 @@
   }
 
   function getAuthHeaders() {
-    const token = sessionStorage.getItem('trackerAuth');
+    const token = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
     return {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token || ''}`

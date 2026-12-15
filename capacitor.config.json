@@ -1,0 +1,31 @@
+{
+  "appId": "com.noblehomoeopathy.clinic",
+  "appName": "Noble Homoeopathy",
+  "webDir": "_site",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "noblehomeo.vercel.app",
+      "*.razorpay.com",
+      "api.razorpay.com"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0a1628",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a1628",
+      "overlaysWebView": false
+    }
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

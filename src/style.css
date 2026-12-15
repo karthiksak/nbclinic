@@ -3468,3 +3468,19 @@ footer a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Android Edge-to-Edge Safe Area Insets */
+@supports (padding: env(safe-area-inset-top)) {
+  .navbar {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .diet-hero {
+    padding-top: calc(115px + env(safe-area-inset-top));
+  }
+  .mobile-sticky-bar {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  footer {
+    padding-bottom: calc(35px + env(safe-area-inset-bottom));
+  }
+}

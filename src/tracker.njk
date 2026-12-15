@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Secure Patient Tracker - Noble Homoeopathy</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -222,6 +222,10 @@
                 <label data-i18n="tracker.password">Password</label>
                 <input type="password" id="password" class="form-control" required placeholder="Secure Password">
             </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--slate); margin-bottom:16px; cursor:pointer; font-weight:600;">
+                <input type="checkbox" id="remember-session" checked style="width:16px; height:16px;">
+                Keep me signed in on this device
+            </label>
             <p id="login-error" style="color: red; display: none; margin-bottom: 15px; text-align: center; font-weight: bold;" data-i18n="tracker.invalid">Invalid Credentials</p>
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;" data-i18n="tracker.authBtn">Authenticate</button>
         </form>
@@ -229,9 +233,12 @@
 
     <!-- Authenticated Dashboard -->
     <div class="tracker-container hidden" id="dashboard-view">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slate-light); padding-bottom: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slate-light); padding-bottom: 15px; flex-wrap: wrap; gap: 10px;">
             <h2 style="color: var(--navy); margin: 0;"><i class="fas fa-heartbeat" style="color: var(--primary);"></i> Tracker Administration</h2>
-            <p style="color: var(--slate); margin: 0; font-size: 0.9rem;"><span data-i18n="tracker.session">Session Active: </span><span id="auth-name" style="font-weight:bold;"></span></p>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <p style="color: var(--slate); margin: 0; font-size: 0.9rem;"><span data-i18n="tracker.session">Session Active: </span><span id="auth-name" style="font-weight:bold;"></span></p>
+                <button type="button" onclick="logoutTracker()" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.84rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
         </div>
 
         <div class="dashboard-layout">
@@ -915,9 +922,35 @@
                 .replace(/'/g, '&#39;');
         }
 
+        // Unified token storage (sessionStorage + optional persistent localStorage for Android app)
+        function getTrackerToken() {
+            const tok = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
+            if (tok && !sessionStorage.getItem('trackerAuth')) {
+                sessionStorage.setItem('trackerAuth', tok);
+            }
+            return tok;
+        }
+
+        function setTrackerToken(token, persist) {
+            sessionStorage.setItem('trackerAuth', token);
+            if (persist) {
+                localStorage.setItem('trackerAuthPersistent', token);
+            } else {
+                localStorage.removeItem('trackerAuthPersistent');
+            }
+        }
+
+        function logoutTracker() {
+            sessionStorage.removeItem('trackerAuth');
+            localStorage.removeItem('trackerAuthPersistent');
+            memoryPatients = [];
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+        }
+
         // Restore active portal session on reload if token is valid
         document.addEventListener('DOMContentLoaded', () => {
-            const savedToken = sessionStorage.getItem('trackerAuth');
+            const savedToken = getTrackerToken();
             if (savedToken) {
                 document.getElementById('login-view').classList.add('hidden');
                 document.getElementById('dashboard-view').classList.remove('hidden');
@@ -933,6 +966,7 @@
             e.preventDefault();
             const u = document.getElementById('userid').value;
             const p = document.getElementById('password').value;
+            const persist = Boolean(document.getElementById('remember-session')?.checked);
             const loginErrEl = document.getElementById('login-error');
             loginErrEl.style.display = 'none';
             document.querySelector('#tracker-login-form button').innerText = "Authenticating...";
@@ -948,7 +982,7 @@
                 const data = await res.json().catch(() => ({}));
                 
                 if(res.ok && data.token) {
-                    sessionStorage.setItem('trackerAuth', data.token); 
+                    setTrackerToken(data.token, persist);
                     document.getElementById('login-view').classList.add('hidden');
                     document.getElementById('dashboard-view').classList.remove('hidden');
                     document.getElementById('auth-name').innerText = data.user;
@@ -1054,9 +1088,7 @@
                     renderFeedbackStatusDashboard();
                     applyFiltersAndSort();
                 } else if (res.status === 401) {
-                    sessionStorage.removeItem('trackerAuth');
-                    document.getElementById('dashboard-view').classList.add('hidden');
-                    document.getElementById('login-view').classList.remove('hidden');
+                    logoutTracker();
                 } else {
                     document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Error validating token.</td></tr>';
                 }
