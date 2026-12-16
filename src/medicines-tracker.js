@@ -296,20 +296,20 @@
             <span class="med-status-badge ${statusMeta.cls}">${statusMeta.label}</span>
           </div>
           <span class="card-name">${escapeHtml(m.name)} ${brandBadge}</span>
-          <div class="card-meta" style="flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-            <span><i class="fas fa-prescription-bottle-alt"></i> ${escapeHtml(m.category)}</span>
-            <span><i class="fas fa-archive"></i> ${escapeHtml(m.rack || 'Main')}</span>
+          <div class="card-meta" style="flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+            <span class="nhc-meta-chip">${escapeHtml(m.category)}</span>
+            <span class="nhc-meta-chip">${escapeHtml(m.rack || 'Main')}</span>
           </div>
-          ${m.notes ? `<div style="font-size:0.85rem; color:var(--slate); margin-bottom:10px;">${escapeHtml(m.notes)}</div>` : ''}
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid #f1f5f9; padding-top:12px;">
+          ${m.notes ? `<div style="font-size:0.84rem; color:#475569; margin-bottom:10px; line-height:1.4;">${escapeHtml(m.notes)}</div>` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid #f1f5f9; padding-top:11px;">
             <div class="med-qty-stepper">
               <button type="button" class="med-step-btn" onclick="MedicineTracker.adjustStock('${escapeHtml(m.id)}', -1)" ${busy || m.quantity <= 0 ? 'disabled' : ''}>-</button>
               <span class="med-qty-val">${Number(m.quantity) || 0}</span>
               <button type="button" class="med-step-btn" onclick="MedicineTracker.adjustStock('${escapeHtml(m.id)}', 1)" ${busy ? 'disabled' : ''}>+</button>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-action btn-edit" onclick="MedicineTracker.openEditModal('${escapeHtml(m.id)}')" title="Edit"><i class="fas fa-edit"></i></button>
-              <button type="button" class="btn-action btn-delete" onclick="MedicineTracker.deleteMedicine('${escapeHtml(m.id)}')" title="Delete"><i class="fas fa-trash"></i></button>
+              <button type="button" class="btn-action btn-edit" onclick="MedicineTracker.openEditModal('${escapeHtml(m.id)}')" title="Edit" aria-label="Edit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+              <button type="button" class="btn-action btn-delete" onclick="MedicineTracker.deleteMedicine('${escapeHtml(m.id)}')" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
           </div>
         </div>
@@ -336,7 +336,10 @@
       return;
     }
 
-    const token = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
+    let token = null;
+    try {
+      token = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
+    } catch (_) {}
     if (!token) return;
 
     state.loading = true;
@@ -345,12 +348,13 @@
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 30px;"><i class="fas fa-spinner fa-spin"></i> Loading homeopathy medicine inventory...</td></tr>';
     }
 
+    const doFetch = window.nhcSafeFetch || fetch;
     try {
-      const res = await fetch(API_URL, { headers: getAuthHeaders() });
-      const data = await res.json();
+      const res = await doFetch(API_URL, { headers: getAuthHeaders() }, 15000);
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed to load medicines');
 
-      state.medicines = Array.isArray(data.medicines) ? data.medicines : [];
+      state.medicines = Array.isArray(data.medicines) ? data.medicines.filter(m => m && m.id && m.name) : [];
       state.loaded = true;
       try {
         localStorage.setItem('nhc_cache_medicines', JSON.stringify({ ts: Date.now(), medicines: state.medicines }));
@@ -367,7 +371,7 @@
       try {
         const cached = JSON.parse(localStorage.getItem('nhc_cache_medicines') || 'null');
         if (cached && Array.isArray(cached.medicines) && cached.medicines.length) {
-          state.medicines = cached.medicines;
+          state.medicines = cached.medicines.filter(m => m && m.id && m.name);
           state.loaded = true;
           populateDropdowns();
           updateKPIs();
@@ -376,10 +380,11 @@
           showToast('Offline cache loaded — changes disabled until online.', true);
         }
       } catch (e) {}
+      const msg = (err && err.name === 'AbortError') ? 'Request timed out. Check connection.' : (err?.message || 'Unable to load medicines');
       if (!restoredOffline && tbody) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#dc2626; padding: 30px;">${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#fda4af; padding: 30px;">${escapeHtml(msg)}</td></tr>`;
       }
-      if (!restoredOffline) showToast(err.message, true);
+      if (!restoredOffline) showToast(msg, true);
     } finally {
       state.loading = false;
     }
@@ -399,17 +404,18 @@
     updateKPIs();
     renderList();
 
+    const doFetch = window.nhcSafeFetch || fetch;
     try {
-      const res = await fetch(API_URL, {
+      const res = await doFetch(API_URL, {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify({ id, delta })
-      });
-      const data = await res.json();
+      }, 15000);
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed to update stock');
 
       if (Array.isArray(data.medicines)) {
-        state.medicines = data.medicines;
+        state.medicines = data.medicines.filter(m => m && m.id && m.name);
       }
       updateKPIs();
       applyFiltersAndSort();
@@ -418,7 +424,7 @@
       med.quantity = prevQty;
       updateKPIs();
       renderList();
-      showToast(err.message, true);
+      showToast((err && err.name === 'AbortError') ? 'Request timed out' : (err?.message || 'Update failed'), true);
     } finally {
       state.pendingIds.delete(id);
       renderList();
@@ -522,17 +528,18 @@
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving to Cloud...';
 
+    const doFetch = window.nhcSafeFetch || fetch;
     try {
-      const res = await fetch(API_URL, {
+      const res = await doFetch(API_URL, {
         method: isEdit ? 'PUT' : 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(payload)
-      });
-      const data = await res.json();
+      }, 15000);
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed to save medicine');
 
       if (Array.isArray(data.medicines)) {
-        state.medicines = data.medicines;
+        state.medicines = data.medicines.filter(m => m && m.id && m.name);
       }
       populateDropdowns();
       updateKPIs();
@@ -540,7 +547,7 @@
       closeModal();
       showToast(isEdit ? `Updated ${payload.name} (${payload.potency}).` : `Added ${payload.name} (${payload.potency}) to stock.`);
     } catch (err) {
-      showToast(err.message, true);
+      showToast((err && err.name === 'AbortError') ? 'Save timed out. Check connection.' : (err?.message || 'Save failed'), true);
     } finally {
       saveBtn.disabled = false;
       saveBtn.textContent = isEdit ? 'Save Medicine Changes' : 'Add Medicine to Stock';
@@ -562,24 +569,25 @@
       return;
     }
 
+    const doFetch = window.nhcSafeFetch || fetch;
     try {
-      const res = await fetch(API_URL, {
+      const res = await doFetch(API_URL, {
         method: 'DELETE',
         headers: getAuthHeaders(),
         body: JSON.stringify({ id })
-      });
-      const data = await res.json();
+      }, 15000);
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Delete failed');
 
       state.medicines = Array.isArray(data.medicines)
-        ? data.medicines
+        ? data.medicines.filter(m => m && m.id && m.name)
         : state.medicines.filter(m => m.id !== id);
       populateDropdowns();
       updateKPIs();
       applyFiltersAndSort();
       showToast(`Deleted ${med.name} (${med.potency}).`);
     } catch (err) {
-      showToast(err.message, true);
+      showToast((err && err.name === 'AbortError') ? 'Delete timed out' : (err?.message || 'Delete failed'), true);
     }
   }
 
@@ -605,17 +613,33 @@
       ].map(escapeCsv).join(','));
     }
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateStr = new Date().toISOString().split('T')[0];
-    a.href = url;
-    a.download = `nhc_medicines_${dateStr}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(`Exported ${rowsToExport.length} medicines to CSV.`);
+    const csvContent = lines.join('\n');
+    try {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `nhc_medicines_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (window.NHC_IS_MOBILE_APP && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csvContent).catch(() => {});
+        showToast(`Exported & copied ${rowsToExport.length} medicines CSV.`);
+      } else {
+        showToast(`Exported ${rowsToExport.length} medicines to CSV.`);
+      }
+    } catch (err) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csvContent).then(() => {
+          showToast(`Copied ${rowsToExport.length} medicines CSV to clipboard.`);
+        }).catch(() => showToast('Unable to export CSV on this device.', true));
+      } else {
+        showToast('Unable to export CSV on this device.', true);
+      }
+    }
   }
 
   function resetFilters() {

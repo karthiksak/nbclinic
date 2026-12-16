@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,6 +12,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -26,27 +28,54 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        try {
+            EdgeToEdge.enable(this);
+        } catch (Throwable ignored) {}
 
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            WebView webView = this.bridge.getWebView();
-            webView.addJavascriptInterface(new AndroidJsBridge(), "NHCAndroidBridge");
-            webView.setWebViewClient(new BridgeWebViewClient(this.bridge) {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    Uri url = request.getUrl();
-                    if (handleExternalOrIntentUrl(url)) {
+        try {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                WebView webView = this.bridge.getWebView();
+                webView.setVerticalScrollBarEnabled(false);
+                webView.setHorizontalScrollBarEnabled(false);
+                webView.addJavascriptInterface(new AndroidJsBridge(), "NHCAndroidBridge");
+                webView.setWebViewClient(new BridgeWebViewClient(this.bridge) {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                        try {
+                            Uri url = request != null ? request.getUrl() : null;
+                            if (handleExternalOrIntentUrl(url)) {
+                                return true;
+                            }
+                        } catch (Throwable ignored) {}
+                        return super.shouldOverrideUrlLoading(view, request);
+                    }
+
+                    @Override
+                    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                        // Recover gracefully if Android kills the WebView renderer process under low memory
+                        if (!isFinishing() && !isDestroyed()) {
+                            new Handler(Looper.getMainLooper()).post(() -> {
+                                try {
+                                    recreate();
+                                } catch (Throwable ignored) {}
+                            });
+                        }
                         return true;
                     }
-                    return super.shouldOverrideUrlLoading(view, request);
+                });
+                handleShortcutIntent(getIntent());
+                String initialRoute = getIntent() != null ? getIntent().getStringExtra("nhc_route") : null;
+                if (initialRoute == null || initialRoute.trim().isEmpty()) {
+                    webView.post(() -> {
+                        try {
+                            if (!isFinishing() && !isDestroyed()) {
+                                webView.loadUrl("https://localhost/tracker/");
+                            }
+                        } catch (Throwable ignored) {}
+                    });
                 }
-            });
-            handleShortcutIntent(getIntent());
-            String initialRoute = getIntent() != null ? getIntent().getStringExtra("nhc_route") : null;
-            if (initialRoute == null || initialRoute.trim().isEmpty()) {
-                webView.post(() -> webView.loadUrl("https://localhost/tracker/"));
             }
-        }
+        } catch (Throwable ignored) {}
     }
 
     @Override
@@ -56,13 +85,32 @@ public class MainActivity extends BridgeActivity {
         handleShortcutIntent(intent);
     }
 
+    @Override
+    public void onDestroy() {
+        try {
+            if (activePrintWebView != null) {
+                activePrintWebView.destroy();
+                activePrintWebView = null;
+            }
+        } catch (Throwable ignored) {}
+        super.onDestroy();
+    }
+
     private void handleShortcutIntent(Intent intent) {
-        if (intent == null || this.bridge == null || this.bridge.getWebView() == null) return;
-        String route = intent.getStringExtra("nhc_route");
-        if (route != null && route.startsWith("/")) {
-            WebView webView = this.bridge.getWebView();
-            webView.postDelayed(() -> webView.loadUrl("https://localhost" + route), 150);
-        }
+        try {
+            if (intent == null || this.bridge == null || this.bridge.getWebView() == null) return;
+            String route = intent.getStringExtra("nhc_route");
+            if (route != null && route.startsWith("/") && route.length() < 256) {
+                WebView webView = this.bridge.getWebView();
+                webView.postDelayed(() -> {
+                    try {
+                        if (!isFinishing() && !isDestroyed()) {
+                            webView.loadUrl("https://localhost" + route);
+                        }
+                    } catch (Throwable ignored) {}
+                }, 150);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private boolean handleExternalOrIntentUrl(Uri url) {
@@ -113,7 +161,7 @@ public class MainActivity extends BridgeActivity {
             try {
                 Intent viewIntent = new Intent(Intent.ACTION_VIEW, url);
                 startActivity(viewIntent);
-            } catch (ActivityNotFoundException ex) {
+            } catch (Throwable ex) {
                 Toast.makeText(MainActivity.this, "Required app is not installed on this device.", Toast.LENGTH_SHORT).show();
             }
             return true;
@@ -130,10 +178,13 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void openExternalUrl(final String url) {
+            if (url == null || url.trim().isEmpty()) return;
             new Handler(Looper.getMainLooper()).post(() -> {
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception ex) {
+                    if (!isFinishing() && !isDestroyed()) {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    }
+                } catch (Throwable ex) {
                     Toast.makeText(MainActivity.this, "Cannot open link on this device.", Toast.LENGTH_SHORT).show();
                 }
             });
@@ -141,27 +192,41 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void doWebViewPrint(String htmlContent, String jobName) {
-        WebView printView = new WebView(MainActivity.this);
-        printView.getSettings().setJavaScriptEnabled(false);
-        printView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
-                if (printManager == null) {
-                    Toast.makeText(MainActivity.this, "Print service unavailable.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                String safeJob = (jobName != null && !jobName.trim().isEmpty())
-                        ? jobName.trim()
-                        : "Noble_Homoeopathy_Guide";
-                PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(safeJob);
-                PrintAttributes attrs = new PrintAttributes.Builder()
-                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                        .build();
-                printManager.print(safeJob, adapter, attrs);
+        if (htmlContent == null || isFinishing() || isDestroyed()) return;
+        try {
+            if (activePrintWebView != null) {
+                try { activePrintWebView.destroy(); } catch (Throwable ignored) {}
+                activePrintWebView = null;
             }
-        });
-        activePrintWebView = printView;
-        printView.loadDataWithBaseURL("about:blank", htmlContent, "text/html", "UTF-8", null);
+            WebView printView = new WebView(MainActivity.this);
+            printView.getSettings().setJavaScriptEnabled(false);
+            printView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                        if (printManager == null) {
+                            Toast.makeText(MainActivity.this, "Print service unavailable.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        String safeJob = (jobName != null && !jobName.trim().isEmpty())
+                                ? jobName.trim()
+                                : "Noble_Homoeopathy_Guide";
+                        PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(safeJob);
+                        PrintAttributes attrs = new PrintAttributes.Builder()
+                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                .build();
+                        printManager.print(safeJob, adapter, attrs);
+                    } catch (Throwable err) {
+                        Toast.makeText(MainActivity.this, "Unable to open print preview.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+            activePrintWebView = printView;
+            printView.loadDataWithBaseURL("about:blank", htmlContent, "text/html", "UTF-8", null);
+        } catch (Throwable t) {
+            Toast.makeText(MainActivity.this, "Print unavailable on this device.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

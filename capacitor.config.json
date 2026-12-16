@@ -14,13 +14,13 @@
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#0a1628",
+      "backgroundColor": "#f4f8fc",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
     },
     "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#0a1628",
+      "style": "LIGHT",
+      "backgroundColor": "#f4f8fc",
       "overlaysWebView": false
     }
   },

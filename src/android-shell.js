@@ -163,26 +163,78 @@
 
     const nav = document.getElementById('nhc-doc-bnav');
     if (!nav) return;
+    let activeBtn = null;
     nav.querySelectorAll('.nhc-doc-bnav-btn').forEach((btn) => {
       const target = btn.getAttribute('data-tab');
       const isMoreActive = target === 'more' && (screenId === 'stats' || screenId === 'analytics');
-      btn.classList.toggle('active', target === screenId || isMoreActive);
+      const isAct = target === screenId || isMoreActive;
+      btn.classList.toggle('active', isAct);
+      if (isAct) activeBtn = btn;
     });
+
+    const liquid = document.getElementById('nhc-bnav-liquid-pill');
+    if (liquid && activeBtn) {
+      const pill = activeBtn.querySelector('.nhc-doc-bnav-pill') || activeBtn;
+      const navRect = nav.getBoundingClientRect();
+      const pillRect = pill.getBoundingClientRect();
+      if (navRect.width > 0 && pillRect.width > 0) {
+        const left = pillRect.left - navRect.left;
+        const top = pillRect.top - navRect.top;
+        liquid.style.width = `${pillRect.width}px`;
+        liquid.style.height = `${pillRect.height}px`;
+        liquid.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+        liquid.style.opacity = '1';
+      }
+    }
+  }
+
+  function triggerScreenFlowAnimation(screenId) {
+    const el = document.getElementById(`screen-${screenId}`);
+    if (!el) return;
+    el.classList.remove('nhc-screen-flow');
+    void el.offsetWidth;
+    el.classList.add('nhc-screen-flow');
   }
 
   function enhanceLoginCard() {
     const header = document.querySelector('#login-view .tracker-header');
-    if (!header || header.querySelector('.nhc-login-logo')) return;
-    const badge = document.createElement('div');
-    badge.className = 'nhc-login-logo';
-    badge.innerHTML = `<img src="/images/logo.png" alt="Noble Homoeopathy Logo" width="60" height="60">`;
-    header.prepend(badge);
-    const oldIcon = header.querySelector('i.fa-user-md');
-    if (oldIcon) oldIcon.style.display = 'none';
+    if (header && !header.querySelector('.nhc-login-logo')) {
+      const badge = document.createElement('div');
+      badge.className = 'nhc-login-logo';
+      badge.innerHTML = `<img src="/images/logo.png" alt="Noble Homoeopathy Logo" width="60" height="60">`;
+      header.prepend(badge);
+      const clinicTag = document.createElement('div');
+      clinicTag.className = 'nhc-login-clinic-tag';
+      clinicTag.textContent = 'Noble Clinical OS • Doctor Portal';
+      badge.after(clinicTag);
+      const oldIcon = header.querySelector('i.fa-user-md');
+      if (oldIcon) oldIcon.style.display = 'none';
+    }
+
+    // Add Show/Hide eye toggle to Password field on mobile app
+    const pwdInput = document.getElementById('password');
+    if (pwdInput && !pwdInput.parentElement.classList.contains('nhc-pwd-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'nhc-pwd-wrap';
+      pwdInput.parentNode.insertBefore(wrap, pwdInput);
+      wrap.appendChild(pwdInput);
+
+      const eyeBtn = document.createElement('button');
+      eyeBtn.type = 'button';
+      eyeBtn.className = 'nhc-pwd-toggle';
+      eyeBtn.setAttribute('aria-label', 'Show password');
+      eyeBtn.textContent = 'Show';
+      eyeBtn.onclick = () => {
+        const hidden = pwdInput.type === 'password';
+        pwdInput.type = hidden ? 'text' : 'password';
+        eyeBtn.textContent = hidden ? 'Hide' : 'Show';
+      };
+      wrap.appendChild(eyeBtn);
+    }
   }
 
   function setupCollapsibleFilters() {
-    // 1. Patients DB collapsible filters
+    // 1. Patients DB collapsible filters + Quick Outcome Chips strip
     const dbBar = document.querySelector('#screen-db .controls-bar');
     if (dbBar && !dbBar.dataset.nhcEnhanced) {
       dbBar.dataset.nhcEnhanced = '1';
@@ -203,6 +255,32 @@
       toggleBtn.innerHTML = `${iconSvg('sliders', 'currentColor', 16)} <span>Filters</span>`;
       toggleBtn.onclick = () => dbBar.classList.toggle('is-expanded');
       row.appendChild(toggleBtn);
+
+      // Quick outcome filter bar + live match count pill right under search
+      const quickBar = document.createElement('div');
+      quickBar.className = 'nhc-db-quickbar';
+      quickBar.innerHTML = `
+        <span class="nhc-count-pill" id="nhc-db-count-pill">0 patients</span>
+        <div class="nhc-quick-chips">
+          <button type="button" class="nhc-qchip active" data-fb-q="all">All</button>
+          <button type="button" class="nhc-qchip" data-fb-q="Improved">Improved</button>
+          <button type="button" class="nhc-qchip" data-fb-q="Unknown">Pending</button>
+          <button type="button" class="nhc-qchip" data-fb-q="Not Improved">Review</button>
+        </div>
+      `;
+      dbBar.after(quickBar);
+
+      quickBar.querySelectorAll('.nhc-qchip').forEach((chip) => {
+        chip.onclick = () => {
+          const val = chip.getAttribute('data-fb-q');
+          const sel = document.getElementById('feedback-filter');
+          if (sel) {
+            sel.value = val;
+            if (typeof window.applyFiltersAndSort === 'function') window.applyFiltersAndSort();
+          }
+          quickBar.querySelectorAll('.nhc-qchip').forEach((c) => c.classList.toggle('active', c === chip));
+        };
+      });
     }
 
     // 2. Medicine Stock collapsible filters
@@ -227,6 +305,34 @@
       toggleBtn.onclick = () => medBar.classList.toggle('is-expanded');
       row.appendChild(toggleBtn);
     }
+
+    attachClearButton('patient-search');
+    attachClearButton('med-search');
+  }
+
+  function attachClearButton(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input || input.parentElement.classList.contains('nhc-search-box-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'nhc-search-box-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'nhc-search-clear';
+    clearBtn.setAttribute('aria-label', 'Clear search');
+    clearBtn.innerHTML = '&times;';
+    clearBtn.onclick = () => {
+      input.value = '';
+      clearBtn.classList.remove('visible');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    };
+    input.addEventListener('input', () => {
+      clearBtn.classList.toggle('visible', Boolean(input.value));
+    });
+    wrap.appendChild(clearBtn);
   }
 
   function buildDoctorChrome() {
@@ -249,10 +355,10 @@
         </div>
         <div class="nhc-doc-actions">
           <button type="button" class="nhc-doc-icon-btn" id="nhc-doc-sync-btn" title="Sync Data" aria-label="Sync Data">
-            ${iconSvg('sync', '#e2e8f0', 18)}
+            ${iconSvg('sync', 'currentColor', 18)}
           </button>
           <button type="button" class="nhc-doc-logout-btn" id="nhc-doc-logout-btn" aria-label="Logout">
-            ${iconSvg('logout', '#fecaca', 16)}
+            ${iconSvg('logout', 'currentColor', 16)}
             <span>Logout</span>
           </button>
         </div>
@@ -260,13 +366,14 @@
       document.body.prepend(topbar);
     }
 
-    // 2. Clean 5-Tab Doctor Bottom Bar (hidden on Login screen via body.nhc-doc-logged-in)
+    // 2. Clean 5-Tab Doctor Bottom Bar with Sliding Liquid Indicator
     if (!document.getElementById('nhc-doc-bnav')) {
       const bnav = document.createElement('nav');
       bnav.id = 'nhc-doc-bnav';
       bnav.className = 'nhc-doc-bnav';
       bnav.setAttribute('aria-label', 'Doctor Navigation');
       bnav.innerHTML = `
+        <div class="nhc-bnav-liquid-indicator" id="nhc-bnav-liquid-pill" aria-hidden="true"></div>
         <button type="button" class="nhc-doc-bnav-btn active" data-tab="db">
           <span class="nhc-doc-bnav-pill">${iconSvg('patients', 'currentColor', 20)}</span>
           <span class="nhc-doc-bnav-lbl">Patients</span>
@@ -383,11 +490,24 @@
     const dash = document.getElementById('dashboard-view');
     if (dash && !dash.classList.contains('hidden')) {
       document.body.classList.add('nhc-doc-logged-in');
-      syncActiveTabUI(window.currentTrackerScreen || 'db');
+      requestAnimationFrame(() => syncActiveTabUI(window.currentTrackerScreen || 'db'));
     }
+
+    window.addEventListener('resize', () => {
+      if (document.body.classList.contains('nhc-doc-logged-in')) {
+        syncActiveTabUI(window.currentTrackerScreen || 'db');
+      }
+    });
   }
 
   function triggerDoctorSync() {
+    const syncBtn = document.getElementById('nhc-doc-sync-btn');
+    if (syncBtn) {
+      syncBtn.classList.remove('is-spinning');
+      void syncBtn.offsetWidth;
+      syncBtn.classList.add('is-spinning');
+      setTimeout(() => syncBtn.classList.remove('is-spinning'), 750);
+    }
     showToast('Syncing cloud data...', 'info');
     if (typeof window.fetchPatientData === 'function') window.fetchPatientData();
     if (window.MedicineTracker && typeof window.MedicineTracker.loadMedicines === 'function') {
@@ -408,7 +528,10 @@
 
   window.addEventListener('nhc:tracker-tab', (e) => {
     const screenId = e?.detail?.screenId || 'db';
-    syncActiveTabUI(screenId);
+    requestAnimationFrame(() => {
+      syncActiveTabUI(screenId);
+      triggerScreenFlowAnimation(screenId);
+    });
   });
 
   if (document.readyState === 'loading') {

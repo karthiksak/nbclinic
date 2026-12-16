@@ -35,6 +35,50 @@
     return isCapacitorNativeOrLocalAssetHost() ? REMOTE_API_ORIGIN + normalized : normalized;
   };
 
+  // Safe storage wrapper (never crashes on quota/restricted WebView storage)
+  window.nhcStorage = {
+    get: function (store, key) {
+      try { return (store === 'session' ? window.sessionStorage : window.localStorage).getItem(key); } catch (_) { return null; }
+    },
+    set: function (store, key, val) {
+      try { (store === 'session' ? window.sessionStorage : window.localStorage).setItem(key, val); } catch (_) {}
+    },
+    remove: function (store, key) {
+      try { (store === 'session' ? window.sessionStorage : window.localStorage).removeItem(key); } catch (_) {}
+    }
+  };
+
+  // Timeout-guarded fetch so hung cellular sockets never lock buttons permanently
+  window.nhcSafeFetch = async function (url, options, timeoutMs) {
+    const ms = typeof timeoutMs === 'number' && timeoutMs > 0 ? timeoutMs : 15000;
+    if (typeof AbortController === 'undefined') {
+      return fetch(url, options);
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      try { controller.abort(); } catch (_) {}
+    }, ms);
+    const merged = Object.assign({}, options || {}, { signal: controller.signal });
+    try {
+      return await fetch(url, merged);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  // Global JS safety net — prevent uncaught promise rejections or unexpected errors from crashing UI
+  if (typeof window !== 'undefined') {
+    window.addEventListener('error', function (ev) {
+      try { console.warn('[NHC Guarded Error]', ev && ev.message ? ev.message : ev); } catch (_) {}
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      try {
+        console.warn('[NHC Guarded Rejection]', ev && ev.reason ? (ev.reason.message || ev.reason) : ev);
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      } catch (_) {}
+    });
+  }
+
   function closeOpenOverlayIfAny() {
     const activeSelectors = [
       '#nhc-material-dialog.active',
@@ -66,8 +110,8 @@
 
     if (plugins.StatusBar) {
       try {
-        plugins.StatusBar.setBackgroundColor({ color: '#0a1628' }).catch(() => {});
-        plugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
+        plugins.StatusBar.setBackgroundColor({ color: '#f4f8fc' }).catch(() => {});
+        plugins.StatusBar.setStyle({ style: 'LIGHT' }).catch(() => {});
       } catch (e) {}
     }
 

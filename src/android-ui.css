@@ -1,9 +1,117 @@
-/* =========================================================
-   Noble Homoeopathy Clinic — Doctor-Only Android Material UI
-   Activates ONLY on /tracker/ under body.nhc-android-app
-   ========================================================= */
+/* =====================================================================
+   Noble Homoeopathy Clinic — Light Aurora Frost Liquid Android UI
+   Airy, Effortless, Futuristic Frosted Glass + 60fps Spring Physics
+   Activates ONLY inside APK / ?app=1 under html.nhc-android-root & body.nhc-android-app
+   ===================================================================== */
 
-/* Global Material Snackbar & Dialog (safe on desktop web too) */
+@keyframes nhcPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.35); }
+  50% { box-shadow: 0 0 0 7px rgba(14, 165, 233, 0); }
+}
+
+@keyframes nhcBeacon {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+@keyframes nhcScreenFlow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nhcSpinOnce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Native 60fps Smooth Scroll & Liquid Tap Ergonomics */
+html.nhc-android-root,
+body.nhc-android-app {
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.nhc-android-app *,
+body.nhc-android-app button,
+body.nhc-android-app a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Desktop defaults for progressive disclosure helpers */
+.nhc-mobile-only-card,
+.nhc-more-fees-btn,
+.nhc-outcome-seg {
+  display: none;
+}
+
+/* Spring Tactile Press Physics */
+body.nhc-android-app .btn,
+body.nhc-android-app .btn-action,
+body.nhc-android-app .med-kpi-card,
+body.nhc-android-app .stat-card,
+body.nhc-android-app .nhc-doc-bnav-btn,
+body.nhc-android-app .nhc-doc-sheet-item,
+body.nhc-android-app .nhc-doc-icon-btn,
+body.nhc-android-app .nhc-doc-logout-btn,
+body.nhc-android-app .nhc-filter-pill-btn,
+body.nhc-android-app .nhc-qchip,
+body.nhc-android-app .nhc-alpha-btn,
+body.nhc-android-app .fb-chip,
+body.nhc-android-app .fb-quick-btn,
+body.nhc-android-app .med-step-btn,
+body.nhc-android-app .nhc-seg-btn,
+body.nhc-android-app .nhc-more-fees-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease,
+              opacity 0.18s ease !important;
+}
+
+body.nhc-android-app .btn:active,
+body.nhc-android-app .btn-action:active,
+body.nhc-android-app .med-kpi-card:active,
+body.nhc-android-app .stat-card:active,
+body.nhc-android-app .nhc-doc-sheet-item:active,
+body.nhc-android-app .nhc-doc-icon-btn:active,
+body.nhc-android-app .nhc-doc-logout-btn:active,
+body.nhc-android-app .nhc-filter-pill-btn:active,
+body.nhc-android-app .nhc-qchip:active,
+body.nhc-android-app .nhc-alpha-btn:active,
+body.nhc-android-app .fb-chip:active,
+body.nhc-android-app .fb-quick-btn:active,
+body.nhc-android-app .med-step-btn:active,
+body.nhc-android-app .nhc-seg-btn:active,
+body.nhc-android-app .nhc-more-fees-btn:active {
+  transform: scale(0.95) translateZ(0) !important;
+}
+
+body.nhc-android-app .nhc-doc-bnav-btn:active {
+  transform: scale(0.91) translateZ(0) !important;
+}
+
+.nhc-screen-flow {
+  animation: nhcScreenFlow 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+body.nhc-android-app .nhc-collapsible-bar.is-expanded > .filter-item {
+  animation: nhcScreenFlow 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nhc-doc-icon-btn.is-spinning svg {
+  animation: nhcSpinOnce 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Global Material / Aurora Snackbar & Dialog */
 .nhc-snackbar {
   position: fixed;
   left: 16px;
@@ -11,13 +119,15 @@
   bottom: 24px;
   max-width: 440px;
   margin: 0 auto;
-  background: #0f172a;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  backdrop-filter: blur(14px);
   color: #ffffff;
   padding: 12px 16px;
-  border-radius: 14px;
+  border-radius: 16px;
   font-size: 0.88rem;
   font-weight: 600;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
   z-index: 9999;
   opacity: 0;
   transform: translateY(20px);
@@ -31,44 +141,57 @@
   pointer-events: auto;
 }
 
-.nhc-snackbar--success { background: #14532d; }
-.nhc-snackbar--error { background: #991b1b; }
-.nhc-snackbar--info { background: #0c4a6e; }
+.nhc-snackbar--success { background: #14532d; border-color: #22c55e; }
+.nhc-snackbar--error { background: #991b1b; border-color: #f87171; }
+.nhc-snackbar--info { background: #0c4a6e; border-color: #38bdf8; }
 
 body.nhc-android-app.nhc-doc-logged-in .nhc-snackbar {
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
 }
 
 .nhc-dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 22, 40, 0.62);
-  backdrop-filter: blur(4px);
-  display: none;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
 }
 
 .nhc-dialog-overlay.active {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .nhc-dialog-card {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(226, 232, 240, 0.9);
   width: 100%;
   max-width: 380px;
-  border-radius: 22px;
+  border-radius: 26px;
   padding: 22px;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+  transform: translate3d(0, 16px, 0) scale(0.93);
+  transition: transform 0.3s cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+.nhc-dialog-overlay.active .nhc-dialog-card {
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .nhc-dialog-title {
   margin: 0 0 8px;
   font-size: 1.12rem;
   font-weight: 800;
-  color: #0a1628;
+  color: #0f172a;
 }
 
 .nhc-dialog-msg {
@@ -87,7 +210,7 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-snackbar {
 
 .nhc-dialog-btn {
   border: none;
-  border-radius: 12px;
+  border-radius: 13px;
   padding: 10px 18px;
   font-weight: 700;
   font-size: 0.9rem;
@@ -95,22 +218,47 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-snackbar {
 }
 
 .nhc-dialog-cancel { background: #f1f5f9; color: #334155; }
-.nhc-dialog-ok.is-primary { background: #0284c7; color: #ffffff; }
-.nhc-dialog-ok.is-danger { background: #dc2626; color: #ffffff; }
-
-.nhc-mobile-only-card {
-  display: none;
-}
+.nhc-dialog-ok.is-primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #ffffff; }
+.nhc-dialog-ok.is-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff; }
 
 body.nhc-android-app .nhc-mobile-only-card {
   display: block;
 }
 
+/* Primary & Secondary Action Buttons */
+html.nhc-android-root .btn-primary,
+body.nhc-android-app .btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 15px !important;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.25) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+}
+
+html.nhc-android-root .btn-secondary,
+body.nhc-android-app .btn-secondary {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
 /* =========================================================
-   DOCTOR LOGIN SCREEN (Logged-Out State — Clean & Focused)
+   LIGHT AURORA FROST CANVAS & LOGIN SCREEN
    ========================================================= */
+html.nhc-android-root body,
+body.nhc-android-app {
+  background-color: #f4f8fc !important;
+  background-image:
+    radial-gradient(circle at 88% 6%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 8% 88%, rgba(6, 182, 212, 0.10) 0%, transparent 45%) !important;
+  color: #0f172a !important;
+}
+
 body.nhc-android-app:not(.nhc-doc-logged-in) {
-  background: linear-gradient(155deg, #0a1628 0%, #0e294b 58%, #0284c7 100%) !important;
   min-height: 100vh !important;
   display: flex !important;
   align-items: center !important;
@@ -127,11 +275,13 @@ body.nhc-android-app #login-view {
   width: 100% !important;
   max-width: 390px !important;
   margin: 0 auto !important;
-  padding: 28px 22px !important;
-  border-radius: 24px !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
+  padding: 28px 22px 26px !important;
+  border-radius: 28px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 20px 50px rgba(14, 165, 233, 0.12), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
   min-height: auto !important;
-  background: #ffffff !important;
 }
 
 .nhc-login-logo {
@@ -142,23 +292,80 @@ body.nhc-android-app #login-view {
 
 .nhc-login-logo img {
   border-radius: 50%;
-  border: 2px solid #0284c7;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.2);
+  border: 2px solid #0ea5e9;
+  animation: nhcPulseGlow 2.8s infinite;
+  background: #ffffff;
+}
+
+.nhc-login-clinic-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #0284c7;
+  margin-bottom: 5px;
 }
 
 body.nhc-android-app #login-view .tracker-header h2 {
-  font-size: 1.45rem;
-  color: #0a1628;
+  font-size: 1.48rem;
+  color: #0f172a !important;
   margin: 0 0 4px;
 }
 
 body.nhc-android-app #login-view .tracker-header p {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
+  color: #64748b !important;
   margin: 0;
 }
 
+body.nhc-android-app .form-group label {
+  color: #475569 !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+}
+
+body.nhc-android-app .form-control,
+body.nhc-android-app input:not([type="checkbox"]),
+body.nhc-android-app select,
+body.nhc-android-app textarea {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 13px !important;
+  font-size: 16px !important;
+}
+
+body.nhc-android-app .form-control:focus {
+  background: #ffffff !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
+}
+
+.nhc-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nhc-pwd-wrap input {
+  padding-right: 68px !important;
+}
+
+.nhc-pwd-toggle {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
 /* =========================================================
-   DOCTOR LOGGED-IN APP SHELL (Single Header + 5-Tab Bar)
+   LIGHT FROSTED TOP BAR & FLOATING LIQUID CAPSULE DOCK
    ========================================================= */
 .nhc-doc-topbar,
 .nhc-doc-bnav {
@@ -166,9 +373,8 @@ body.nhc-android-app #login-view .tracker-header p {
 }
 
 body.nhc-android-app.nhc-doc-logged-in {
-  background: #f1f5f9 !important;
-  padding-top: calc(60px + env(safe-area-inset-top, 0px)) !important;
-  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
   display: block !important;
@@ -181,14 +387,16 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
   left: 0;
   right: 0;
   z-index: 1200;
-  background: #0a1628;
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  color: #0f172a;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  box-shadow: 0 2px 12px rgba(10, 22, 40, 0.22);
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
 }
 
 .nhc-doc-brand {
@@ -201,7 +409,8 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
 
 .nhc-doc-brand img {
   border-radius: 50%;
-  border: 1.5px solid #38bdf8;
+  border: 1.5px solid #0ea5e9;
+  background: #ffffff;
   flex-shrink: 0;
 }
 
@@ -212,7 +421,7 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
 .nhc-doc-title {
   font-size: 0.98rem;
   font-weight: 800;
-  color: #ffffff;
+  color: #0f172a;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -223,16 +432,17 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.72rem;
-  color: #94a3b8;
-  font-weight: 600;
+  font-size: 0.71rem;
+  color: #0284c7;
+  font-weight: 700;
 }
 
 .nhc-doc-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
+  background: #10b981;
+  animation: nhcBeacon 2s infinite;
 }
 
 .nhc-doc-actions {
@@ -245,9 +455,10 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
 .nhc-doc-icon-btn {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -257,10 +468,10 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
 .nhc-doc-logout-btn {
   height: 36px;
   padding: 0 11px;
-  border-radius: 10px;
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background: rgba(220, 38, 38, 0.18);
-  color: #fecaca;
+  border-radius: 12px;
+  border: 1px solid #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
   font-size: 0.76rem;
   font-weight: 700;
   display: inline-flex;
@@ -269,23 +480,45 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-topbar {
   cursor: pointer;
 }
 
-/* Fixed 5-Tab Doctor Bottom Navigation */
+/* Floating Light Glass Dock + Sliding Capsule */
 body.nhc-android-app.nhc-doc-logged-in .nhc-doc-bnav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 1200;
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
-  padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 24px;
+  padding: 6px 4px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 2px;
-  box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(14, 165, 233, 0.08);
+}
+
+.nhc-bnav-liquid-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  will-change: transform, width;
+  transition: transform 0.38s cubic-bezier(0.34, 1.36, 0.64, 1),
+              width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
 }
 
 .nhc-doc-bnav-btn {
+  position: relative;
+  z-index: 1;
   border: none;
   background: transparent;
   display: flex;
@@ -293,9 +526,9 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-bnav {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 3px 2px;
+  padding: 4px 2px;
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -307,7 +540,7 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-bnav {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.16s ease, color 0.16s ease;
+  transition: color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nhc-doc-bnav-btn.active {
@@ -315,11 +548,11 @@ body.nhc-android-app.nhc-doc-logged-in .nhc-doc-bnav {
 }
 
 .nhc-doc-bnav-btn.active .nhc-doc-bnav-pill {
-  background: #e0f2fe;
   color: #0369a1;
+  transform: scale(1.06);
 }
 
-/* Hide redundant legacy desktop header & sidebar inside Android app */
+/* Hide redundant desktop chrome inside Android app */
 body.nhc-android-app #dashboard-view > div:first-child,
 body.nhc-android-app .sidebar {
   display: none !important;
@@ -345,23 +578,17 @@ body.nhc-android-app .main-content {
   overflow: visible !important;
 }
 
-/* Prevent iOS/Android input zoom */
-body.nhc-android-app input,
-body.nhc-android-app select,
-body.nhc-android-app textarea {
-  font-size: 16px !important;
-}
-
 /* =========================================================
-   COMPACT COLLAPSIBLE SEARCH & FILTER BARS
+   LIGHT SEARCH, COLLAPSIBLE FILTERS & QUICK OUTCOME BAR
    ========================================================= */
 body.nhc-android-app .controls-bar {
   background: #ffffff !important;
-  padding: 10px !important;
-  border-radius: 16px !important;
+  padding: 9px !important;
+  border-radius: 18px !important;
   border: 1px solid #e2e8f0 !important;
-  margin-bottom: 12px !important;
+  margin-bottom: 10px !important;
   gap: 8px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
 }
 
 .nhc-search-toggle-row {
@@ -382,18 +609,18 @@ body.nhc-android-app .nhc-collapsible-bar .nhc-search-grow label {
 }
 
 body.nhc-android-app .nhc-collapsible-bar .nhc-search-grow .form-control {
-  padding: 10px 12px !important;
+  padding: 9px 12px !important;
   border-radius: 12px !important;
 }
 
 .nhc-filter-pill-btn {
-  height: 44px;
+  height: 42px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #e2e8f0;
   background: #f8fafc;
-  color: #0f172a;
-  font-size: 0.82rem;
+  color: #334155;
+  font-size: 0.8rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -404,7 +631,7 @@ body.nhc-android-app .nhc-collapsible-bar .nhc-search-grow .form-control {
 
 body.nhc-android-app .nhc-collapsible-bar.is-expanded .nhc-filter-pill-btn {
   background: #e0f2fe;
-  border-color: #0284c7;
+  border-color: #38bdf8;
   color: #0369a1;
 }
 
@@ -417,7 +644,90 @@ body.nhc-android-app .nhc-collapsible-bar.is-expanded > .filter-item {
   min-width: 100% !important;
 }
 
-/* Compact 2x2 KPI Grids (Medicines, Outcomes, Clinical Stats) */
+.nhc-search-box-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nhc-search-box-wrap input {
+  padding-right: 34px !important;
+}
+
+.nhc-search-clear {
+  position: absolute;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nhc-search-clear.visible {
+  display: inline-flex;
+}
+
+.nhc-db-quickbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nhc-count-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.nhc-quick-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nhc-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.nhc-qchip {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.nhc-qchip.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+/* =========================================================
+   BREEZY KPI TILES & CHARTS
+   ========================================================= */
 body.nhc-android-app .med-kpi-grid,
 body.nhc-android-app .stats-grid {
   display: grid !important;
@@ -426,74 +736,169 @@ body.nhc-android-app .stats-grid {
   margin-bottom: 12px !important;
 }
 
+body.nhc-android-app .stats-grid .stat-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 body.nhc-android-app .med-kpi-card,
 body.nhc-android-app .stat-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
   padding: 11px 12px !important;
   gap: 10px !important;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
+  transform: translateZ(0);
 }
 
 body.nhc-android-app .med-kpi-icon,
 body.nhc-android-app .stat-icon {
   width: 36px !important;
   height: 36px !important;
-  font-size: 0.95rem !important;
-  border-radius: 10px !important;
+  margin: 0 !important;
+  border-radius: 11px !important;
 }
 
 body.nhc-android-app .med-kpi-label,
 body.nhc-android-app .stat-info h4 {
-  font-size: 0.66rem !important;
-  letter-spacing: 0.3px !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.04em !important;
+  color: #64748b !important;
 }
 
 body.nhc-android-app .med-kpi-val,
 body.nhc-android-app .stat-info .stat-value {
-  font-size: 1.15rem !important;
+  font-size: 1.18rem !important;
   margin-top: 2px !important;
+  color: #0f172a !important;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Clean Patient, Outcomes & Medicine Cards */
-body.nhc-android-app .patient-card {
-  border-radius: 16px !important;
-  padding: 14px !important;
+body.nhc-android-app .chart-box {
+  background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  border-left: 4px solid #0284c7 !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  border-radius: 18px !important;
+  padding: 15px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+}
+
+body.nhc-android-app .chart-box h3 {
+  font-size: 0.96rem !important;
+  margin-bottom: 12px !important;
+}
+
+/* =========================================================
+   LIGHT, COMPACT & EASY-TO-SCAN PATIENT & MEDICINE CARDS
+   ========================================================= */
+body.nhc-android-app .patient-card {
+  background: #ffffff !important;
+  border-radius: 18px !important;
+  padding: 13px 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 3.5px solid #0ea5e9 !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+.nhc-card-tap {
+  cursor: pointer;
+}
+
+body.nhc-android-app .patient-card .nhc-card-tap:active {
+  opacity: 0.85;
+}
+
+body.nhc-android-app .card-date {
+  font-size: 0.76rem !important;
+  color: #64748b !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.nhc-android-app .card-id {
+  font-size: 0.72rem !important;
+  color: #0369a1 !important;
+  background: #e0f2fe !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.nhc-fee-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nhc-meta-chip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 8px;
 }
 
 body.nhc-android-app .card-name {
-  font-size: 1.08rem !important;
-  margin-bottom: 4px !important;
+  font-size: 1.04rem !important;
+  margin-bottom: 3px !important;
+  color: #0f172a !important;
 }
 
 body.nhc-android-app .card-diagnosis {
-  font-size: 0.88rem !important;
-  margin-bottom: 10px !important;
-  color: #334155 !important;
+  font-size: 0.84rem !important;
+  margin-bottom: 8px !important;
+  color: #475569 !important;
 }
 
 body.nhc-android-app .card-meta {
-  gap: 8px !important;
-  margin-bottom: 12px !important;
-  font-size: 0.8rem !important;
+  gap: 6px !important;
+  margin-bottom: 10px !important;
+  font-size: 0.78rem !important;
 }
 
 body.nhc-android-app .card-actions {
-  padding-top: 10px !important;
+  border-top: 1px solid #f1f5f9 !important;
+  padding-top: 9px !important;
   gap: 8px !important;
 }
 
-body.nhc-android-app .card-actions .btn-action {
-  height: 40px !important;
-  font-size: 0.86rem !important;
+body.nhc-android-app .card-actions .btn-action,
+body.nhc-android-app .med-mobile-card .btn-action {
+  height: 35px !important;
+  font-size: 0.8rem !important;
   font-weight: 700 !important;
-  border-radius: 11px !important;
+  border-radius: 10px !important;
   gap: 5px;
+  box-shadow: none !important;
+}
+
+body.nhc-android-app .btn-view {
+  background: #f0f9ff !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+}
+
+body.nhc-android-app .btn-edit {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+
+body.nhc-android-app .btn-delete {
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1px solid #fecdd3 !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  margin-right: 0 !important;
 }
 
 body.nhc-android-app .med-header-bar {
-  margin-bottom: 12px !important;
+  margin-bottom: 10px !important;
 }
 
 body.nhc-android-app .med-header-bar h3,
@@ -509,17 +914,19 @@ body.nhc-android-app .med-header-actions {
 }
 
 body.nhc-android-app .med-header-actions .btn {
-  padding: 10px 12px !important;
+  padding: 9px 12px !important;
   font-size: 0.82rem !important;
-  min-height: 42px;
+  min-height: 40px;
   justify-content: center;
 }
 
 body.nhc-android-app .med-alpha-bar {
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
-  padding: 8px !important;
-  margin-bottom: 12px !important;
+  padding: 7px !important;
+  margin-bottom: 10px !important;
+  background: #ffffff !important;
+  border-radius: 14px !important;
   scrollbar-width: none;
 }
 
@@ -549,31 +956,171 @@ body.nhc-android-app .fb-chip {
   padding: 6px 12px !important;
 }
 
-/* Doctor More Bottom Sheet & Tools Card */
+/* =========================================================
+   LIGHT STREAMLINED ADD/EDIT FORM (+ COLLAPSIBLE FEES 4-12)
+   ========================================================= */
+.nhc-today-chip {
+  border: none;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+body.nhc-android-app .nhc-add-shell {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+body.nhc-android-app #form-screen-title {
+  display: none !important;
+}
+
+body.nhc-android-app .nhc-form-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+body.nhc-android-app .nhc-form-section-title {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  font-size: 0.82rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0284c7 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding-bottom: 8px !important;
+}
+
+body.nhc-android-app .nhc-pair-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+body.nhc-android-app .grid-2:not(.nhc-pair-row) {
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+
+body.nhc-android-app .nhc-span-full {
+  grid-column: 1 / -1;
+}
+
+body.nhc-android-app #add-feedback-status {
+  display: none !important;
+}
+
+body.nhc-android-app .nhc-outcome-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.nhc-seg-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 10px 4px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.nhc-seg-btn[data-val="Unknown"].active {
+  background: #334155;
+  border-color: #334155;
+  color: #ffffff;
+}
+
+.nhc-seg-btn[data-val="Improved"].active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+.nhc-seg-btn[data-val="Not Improved"].active {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+body.nhc-android-app .nhc-extra-fees {
+  display: none !important;
+  margin-top: 8px;
+}
+
+body.nhc-android-app .nhc-extra-fees.is-open {
+  display: grid !important;
+  animation: nhcScreenFlow 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.nhc-android-app .nhc-more-fees-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  color: #0284c7;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================================================
+   LIQUID SHEETS, TOOLS & MODALS (LIGHT FROSTED GLASS)
+   ========================================================= */
 .nhc-sheet-overlay {
   position: fixed;
   inset: 0;
   z-index: 2600;
-  background: rgba(10, 22, 40, 0.6);
-  backdrop-filter: blur(4px);
-  display: none;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  display: flex;
   align-items: flex-end;
   justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
 }
 
 .nhc-sheet-overlay.active {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .nhc-sheet-card {
   width: 100%;
   max-width: 520px;
-  background: #ffffff;
-  border-radius: 24px 24px 0 0;
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid #e2e8f0;
+  border-radius: 26px 26px 0 0;
   padding: 12px 16px calc(22px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.25);
-  max-height: 82vh;
+  box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.16);
+  max-height: 84vh;
   overflow-y: auto;
+  transform: translate3d(0, 100%, 0);
+  will-change: transform;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nhc-sheet-overlay.active .nhc-sheet-card {
+  transform: translate3d(0, 0, 0);
 }
 
 .nhc-sheet-handle {
@@ -594,7 +1141,7 @@ body.nhc-android-app .fb-chip {
 .nhc-sheet-header h3 {
   margin: 0;
   font-size: 1.12rem;
-  color: #0a1628;
+  color: #0f172a;
 }
 
 .nhc-sheet-header p {
@@ -617,7 +1164,7 @@ body.nhc-android-app .fb-chip {
 .nhc-doc-sheet-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .nhc-doc-sheet-item {
@@ -625,7 +1172,7 @@ body.nhc-android-app .fb-chip {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 14px;
+  padding: 12px 14px;
   border-radius: 16px;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
@@ -636,10 +1183,10 @@ body.nhc-android-app .fb-chip {
 .nhc-doc-sheet-item strong {
   display: block;
   font-size: 0.92rem;
-  color: #0a1628;
+  color: #0f172a;
 }
 
-.nhc-doc-sheet-item span {
+.nhc-doc-sheet-item > div span {
   display: block;
   font-size: 0.76rem;
   color: #64748b;
@@ -664,15 +1211,16 @@ body.nhc-android-app .fb-chip {
 .nhc-tracker-tools-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 16px;
   margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
 .nhc-tracker-tools-card h4 {
   margin: 0 0 10px;
   font-size: 0.95rem;
-  color: #0a1628;
+  color: #0f172a;
 }
 
 .nhc-offline-banner {
@@ -701,22 +1249,34 @@ body.nhc-android-app .fb-chip {
   cursor: pointer;
 }
 
-/* Modal Bottom-Sheet Styling in Android App */
+/* Modal Bottom-Sheet Styling with Smooth Liquid Glide */
 body.nhc-android-app .modal-overlay {
   align-items: flex-end !important;
   padding: 0 !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(8px);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 body.nhc-android-app .modal-card {
-  border-radius: 24px 24px 0 0 !important;
-  padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-top: 3px solid #0ea5e9 !important;
+  border-radius: 26px 26px 0 0 !important;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
   max-height: 90vh !important;
   width: 100% !important;
   max-width: 100% !important;
+  transform: translate3d(0, 100%, 0);
+  will-change: transform;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.nhc-android-app .modal-overlay.active .modal-card {
+  transform: translate3d(0, 0, 0);
 }
 
 body.nhc-android-app .modal-header h3 {
-  font-size: 1.35rem !important;
+  font-size: 1.32rem !important;
   padding-right: 44px;
 }
 
@@ -725,4 +1285,28 @@ body.nhc-android-app .modal-close {
   right: 16px !important;
   width: 38px !important;
   height: 38px !important;
+}
+
+body.nhc-android-app #details-modal .grid-3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+}
+
+body.nhc-android-app #details-modal .detail-group {
+  margin-bottom: 10px !important;
+}
+
+body.nhc-android-app #details-modal .detail-label {
+  font-size: 0.68rem !important;
+  margin-bottom: 4px !important;
+}
+
+body.nhc-android-app #details-modal .detail-value {
+  padding: 9px 11px !important;
+  min-height: 0 !important;
+  font-size: 0.88rem !important;
+  border-radius: 12px !important;
+  line-height: 1.45 !important;
 }

@@ -338,91 +338,113 @@
 
                 <!-- ADD/EDIT SCREEN -->
                 <div id="screen-add" class="hidden">
-                    <div style="background: rgba(0, 163, 204, 0.05); padding: 25px; border-radius: var(--radius-md); border: 1px solid var(--slate-light);">
+                    <div class="nhc-add-shell" style="background: rgba(0, 163, 204, 0.05); padding: 25px; border-radius: var(--radius-md); border: 1px solid var(--slate-light);">
                         <form id="patient-data-form">
                             <h3 id="form-screen-title" style="color: var(--primary-dark); margin-top:0; margin-bottom: 15px;"><i class="fas fa-user-plus"></i> Register New Patient</h3>
                             <!-- hidden flag for edit mode -->
                             <input type="hidden" id="edit-mode-flag" value="false">
 
-                            <h4 style="color: var(--navy); margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Primary Profile</h4>
-                            <div class="grid-4">
-                                <div class="form-group">
-                                    <label>Patient ID <span style="color:red">*</span></label>
-                                    <input type="text" id="add-id" class="form-control" required placeholder="e.g. 250101">
+                            <div class="nhc-form-card">
+                                <h4 class="nhc-form-section-title" style="color: var(--navy); margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Primary Profile</h4>
+                                <div class="grid-4 nhc-pair-row">
+                                    <div class="form-group">
+                                        <label style="display:flex; justify-content:space-between; align-items:center; white-space:nowrap;">
+                                            <span>Patient ID <span style="color:red">*</span></span>
+                                            <button type="button" id="btn-auto-pid" class="nhc-today-chip" onclick="fillNextPatientIdOnForm()">Auto</button>
+                                        </label>
+                                        <input type="text" id="add-id" class="form-control" required placeholder="e.g. 250101">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="display:flex; justify-content:space-between; align-items:center; white-space:nowrap;">
+                                            <span>Date</span>
+                                            <button type="button" class="nhc-today-chip" onclick="fillTodayDateOnForm()">Today</button>
+                                        </label>
+                                        <input type="text" id="add-date" class="form-control" placeholder="DD/MM/YY">
+                                    </div>
+                                    <div class="form-group nhc-span-full">
+                                        <label>Patient Full Name <span style="color:red">*</span></label>
+                                        <input type="text" id="add-name" class="form-control" required placeholder="Enter patient name">
+                                    </div>
+                                    <div class="form-group nhc-span-full">
+                                        <label>City / Location</label>
+                                        <input type="text" id="add-city" class="form-control" placeholder="e.g. Padur">
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Date (DD/MM/YY)</label>
-                                    <input type="text" id="add-date" class="form-control" placeholder="DD/MM/YY">
-                                </div>
-                                <div class="form-group">
-                                    <label>Patient Full Name <span style="color:red">*</span></label>
-                                    <input type="text" id="add-name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>City / Location</label>
-                                    <input type="text" id="add-city" class="form-control">
-                                </div>
-                            </div>
-                            
-                            <div class="grid-3">
-                                <div class="form-group">
-                                    <label>Age</label>
-                                    <input type="text" id="add-age" class="form-control">
-                                </div>
-                                <div class="form-group">
-                                    <label>Gender (M/F)</label>
-                                    <input type="text" id="add-gender" class="form-control">
-                                </div>
-                                <div class="form-group">
-                                    <label>Occupation</label>
-                                    <input type="text" id="add-occup" class="form-control">
-                                </div>
-                            </div>
-
-                            <h4 style="color: var(--navy); margin-top: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Clinical Data</h4>
-                            <div class="grid-2">
-                                <div class="form-group">
-                                    <label>Clinical Diagnosis / Symptoms <span style="color:red">*</span></label>
-                                    <input type="text" id="add-diagnosis" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Patient Feedback Status</label>
-                                    <select id="add-feedback-status" class="form-control">
-                                        <option value="Unknown">Unknown</option>
-                                        <option value="Improved">Improved</option>
-                                        <option value="Not Improved">Not Improved</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="grid-2">
-                                <div class="form-group">
-                                    <label>Treatment Notes & Prescriptions</label>
-                                    <textarea id="add-notes" class="form-control" rows="4"></textarea>
-                                </div>
-                                <div class="form-group">
-                                    <label>FollowUp Logging</label>
-                                    <textarea id="add-followup" class="form-control" rows="4"></textarea>
+                                
+                                <div class="grid-3 nhc-pair-row">
+                                    <div class="form-group">
+                                        <label>Age</label>
+                                        <input type="text" id="add-age" class="form-control" placeholder="e.g. 34">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Gender (M/F)</label>
+                                        <input type="text" id="add-gender" class="form-control" placeholder="M / F">
+                                    </div>
+                                    <div class="form-group nhc-span-full">
+                                        <label>Occupation</label>
+                                        <input type="text" id="add-occup" class="form-control" placeholder="Optional">
+                                    </div>
                                 </div>
                             </div>
 
-                            <h4 style="color: var(--navy); margin-top: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Payment Logs</h4>
-                            <div class="grid-4 fee-input-group">
-                                <div class="form-group"><label>Fee 1 (₹)</label><input type="number" id="add-fee1" class="form-control"></div>
-                                <div class="form-group"><label>Fee 2 (₹)</label><input type="number" id="add-fee2" class="form-control"></div>
-                                <div class="form-group"><label>Fee 3 (₹)</label><input type="number" id="add-fee3" class="form-control"></div>
-                                <div class="form-group"><label>Fee 4 (₹)</label><input type="number" id="add-fee4" class="form-control"></div>
-                                <div class="form-group"><label>Fee 5 (₹)</label><input type="number" id="add-fee5" class="form-control"></div>
-                                <div class="form-group"><label>Fee 6 (₹)</label><input type="number" id="add-fee6" class="form-control"></div>
-                                <div class="form-group"><label>Fee 7 (₹)</label><input type="number" id="add-fee7" class="form-control"></div>
-                                <div class="form-group"><label>Fee 8 (₹)</label><input type="number" id="add-fee8" class="form-control"></div>
-                                <div class="form-group"><label>Fee 9 (₹)</label><input type="number" id="add-fee9" class="form-control"></div>
-                                <div class="form-group"><label>Fee 10 (₹)</label><input type="number" id="add-fee10" class="form-control"></div>
-                                <div class="form-group"><label>Fee 11 (₹)</label><input type="number" id="add-fee11" class="form-control"></div>
-                                <div class="form-group"><label>Fee 12 (₹)</label><input type="number" id="add-fee12" class="form-control"></div>
+                            <div class="nhc-form-card">
+                                <h4 class="nhc-form-section-title" style="color: var(--navy); margin-top: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Clinical Data</h4>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label>Clinical Diagnosis / Symptoms <span style="color:red">*</span></label>
+                                        <input type="text" id="add-diagnosis" class="form-control" required placeholder="Primary diagnosis &amp; chief complaints">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Patient Feedback Status</label>
+                                        <select id="add-feedback-status" class="form-control" onchange="syncAddOutcomePills(this.value)">
+                                            <option value="Unknown">Unknown</option>
+                                            <option value="Improved">Improved</option>
+                                            <option value="Not Improved">Not Improved</option>
+                                        </select>
+                                        <div class="nhc-outcome-seg" id="nhc-add-outcome-seg" aria-label="Select patient feedback status">
+                                            <button type="button" class="nhc-seg-btn active" data-val="Unknown" onclick="pickAddOutcome('Unknown')">Unknown</button>
+                                            <button type="button" class="nhc-seg-btn" data-val="Improved" onclick="pickAddOutcome('Improved')">Improved</button>
+                                            <button type="button" class="nhc-seg-btn" data-val="Not Improved" onclick="pickAddOutcome('Not Improved')">Not Improved</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label>Treatment Notes &amp; Prescriptions</label>
+                                        <textarea id="add-notes" class="form-control" rows="3" placeholder="Remedies, potencies, dosage..."></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>FollowUp Logging</label>
+                                        <textarea id="add-followup" class="form-control" rows="3" placeholder="Follow-up observations..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nhc-form-card">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                                    <h4 class="nhc-form-section-title" style="color: var(--navy); margin:0; border-bottom: 1px solid var(--slate-light); padding-bottom: 8px; flex:1;">Payment Logs</h4>
+                                </div>
+                                <div class="grid-4 fee-input-group">
+                                    <div class="form-group"><label>Fee 1 (₹)</label><input type="number" id="add-fee1" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 2 (₹)</label><input type="number" id="add-fee2" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 3 (₹)</label><input type="number" id="add-fee3" class="form-control"></div>
+                                </div>
+                                <div class="grid-4 fee-input-group nhc-extra-fees" id="nhc-extra-fees-group">
+                                    <div class="form-group"><label>Fee 4 (₹)</label><input type="number" id="add-fee4" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 5 (₹)</label><input type="number" id="add-fee5" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 6 (₹)</label><input type="number" id="add-fee6" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 7 (₹)</label><input type="number" id="add-fee7" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 8 (₹)</label><input type="number" id="add-fee8" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 9 (₹)</label><input type="number" id="add-fee9" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 10 (₹)</label><input type="number" id="add-fee10" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 11 (₹)</label><input type="number" id="add-fee11" class="form-control"></div>
+                                    <div class="form-group"><label>Fee 12 (₹)</label><input type="number" id="add-fee12" class="form-control"></div>
+                                </div>
+                                <button type="button" id="nhc-toggle-extra-fees" class="nhc-more-fees-btn" onclick="toggleExtraFeesGroup()">+ More Fee Slots (4–12)</button>
                             </div>
                             
-                            <p id="save-status" style="display:none; text-align:center; font-weight:bold; margin-top: 20px; margin-bottom:15px; color: green; font-size: 1.1rem;"></p>
-                            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 15px;" id="btn-save-record">Commit Record to Database</button>
+                            <p id="save-status" style="display:none; text-align:center; font-weight:bold; margin-top: 16px; margin-bottom:12px; color: green; font-size: 1rem;"></p>
+                            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.05rem; padding: 14px;" id="btn-save-record">Commit Record to Database</button>
                         </form>
                     </div>
                 </div>
@@ -478,29 +500,29 @@
                 <!-- PATIENT FEEDBACK STATUS SCREEN -->
                 <div id="screen-feedback-status" class="hidden">
                     <div class="med-kpi-grid">
-                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('all')">
-                            <div class="med-kpi-icon" style="background: rgba(14, 165, 233, 0.12); color: #0284c7;"><i class="fas fa-users"></i></div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('all', true)">
+                            <div class="med-kpi-icon" style="background: #e0f2fe; color: #0284c7;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Total Patients</div>
                                 <div class="med-kpi-val" id="fb-kpi-total">0</div>
                             </div>
                         </div>
-                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Improved')">
-                            <div class="med-kpi-icon" style="background: #dcfce7; color: #15803d;"><i class="fas fa-face-smile"></i></div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Improved', true)">
+                            <div class="med-kpi-icon" style="background: #dcfce7; color: #15803d;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Improved</div>
                                 <div class="med-kpi-val" id="fb-kpi-improved" style="color:#15803d;">0</div>
                             </div>
                         </div>
-                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Not Improved')">
-                            <div class="med-kpi-icon" style="background: #fee2e2; color: #b91c1c;"><i class="fas fa-triangle-exclamation"></i></div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Not Improved', true)">
+                            <div class="med-kpi-icon" style="background: #fee2e2; color: #b91c1c;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Not Improved</div>
                                 <div class="med-kpi-val" id="fb-kpi-not-improved" style="color:#b91c1c;">0</div>
                             </div>
                         </div>
-                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Unknown')">
-                            <div class="med-kpi-icon" style="background: #f1f5f9; color: #475569;"><i class="fas fa-circle-question"></i></div>
+                        <div class="med-kpi-card" onclick="setFeedbackTabFilter('Unknown', true)">
+                            <div class="med-kpi-icon" style="background: #f1f5f9; color: #475569;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Unknown / Pending</div>
                                 <div class="med-kpi-val" id="fb-kpi-unknown" style="color:#475569;">0</div>
@@ -557,21 +579,21 @@
                 <div id="screen-stats" class="hidden">
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-icon" style="background: rgba(0, 163, 204, 0.1); color: var(--primary);"><i class="fas fa-users"></i></div>
+                            <div class="stat-icon" style="background: #e0f2fe; color: #0284c7;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
                             <div class="stat-info">
                                 <h4>Total Patients</h4>
                                 <p class="stat-value" id="stat-total-patients">0</p>
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;"><i class="fas fa-calendar-check"></i></div>
+                            <div class="stat-icon" style="background: #dcfce7; color: #15803d;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/></svg></div>
                             <div class="stat-info">
                                 <h4>New This Month</h4>
                                 <p class="stat-value" id="stat-new-month">0</p>
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i class="fas fa-rupee-sign"></i></div>
+                            <div class="stat-icon" style="background: #fef3c7; color: #b45309;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-9"/></svg></div>
                             <div class="stat-info">
                                 <h4>Total Revenue</h4>
                                 <p class="stat-value" id="stat-total-revenue">₹0</p>
@@ -611,13 +633,13 @@
                         </div>
                         <div class="med-header-actions">
                             <button type="button" class="btn btn-primary" onclick="MedicineTracker.openAddModal()" style="padding: 10px 18px; font-size: 0.92rem;">
-                                <i class="fas fa-plus"></i> Add Medicine
+                                + Add Medicine
                             </button>
                             <button type="button" class="btn btn-secondary" onclick="MedicineTracker.exportCSV()" style="padding: 10px 16px; font-size: 0.92rem; background: white; border: 1px solid var(--slate-light); color: var(--navy);">
-                                <i class="fas fa-file-csv"></i> Export CSV
+                                Export CSV
                             </button>
                             <button type="button" class="btn btn-secondary" onclick="MedicineTracker.loadMedicines(true)" title="Sync from Cloud" style="padding: 10px 14px; font-size: 0.92rem; background: white; border: 1px solid var(--slate-light); color: var(--slate);">
-                                <i class="fas fa-sync-alt"></i>
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
                             </button>
                         </div>
                     </div>
@@ -627,28 +649,28 @@
                     <!-- KPI Cards -->
                     <div class="med-kpi-grid">
                         <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('all')">
-                            <div class="med-kpi-icon" style="background: rgba(14, 165, 233, 0.12); color: var(--primary);"><i class="fas fa-mortar-pestle"></i></div>
+                            <div class="med-kpi-icon" style="background: #e0f2fe; color: #0284c7;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Total Remedies</div>
                                 <div class="med-kpi-val" id="med-kpi-total">0</div>
                             </div>
                         </div>
                         <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('all')">
-                            <div class="med-kpi-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;"><i class="fas fa-boxes"></i></div>
+                            <div class="med-kpi-icon" style="background: #dcfce7; color: #15803d;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Total Bottles / Units</div>
                                 <div class="med-kpi-val" id="med-kpi-bottles">0</div>
                             </div>
                         </div>
                         <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('low')">
-                            <div class="med-kpi-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="med-kpi-icon" style="background: #fef3c7; color: #b45309;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Low Stock</div>
                                 <div class="med-kpi-val" id="med-kpi-low">0</div>
                             </div>
                         </div>
                         <div class="med-kpi-card" onclick="MedicineTracker.filterByStatus('out')">
-                            <div class="med-kpi-icon" style="background: rgba(220, 38, 38, 0.12); color: #dc2626;"><i class="fas fa-times-circle"></i></div>
+                            <div class="med-kpi-icon" style="background: #fee2e2; color: #b91c1c;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
                             <div>
                                 <div class="med-kpi-label">Out of Stock</div>
                                 <div class="med-kpi-val" id="med-kpi-out">0</div>
@@ -752,13 +774,14 @@
     <!-- Patient Details Modal -->
     <div id="details-modal" class="modal-overlay">
         <div class="modal-card">
-            <button class="modal-close" onclick="closeDetailsModal()"><i class="fas fa-times"></i></button>
+            <div class="nhc-sheet-handle nhc-mobile-only-card"></div>
+            <button class="modal-close" onclick="closeDetailsModal()" aria-label="Close">&times;</button>
             <div class="modal-header">
                 <h3 id="modal-name">Patient Name</h3>
                 <p style="color: var(--slate); font-weight: 600;">ID: <span id="modal-id">---</span> | Date: <span id="modal-date">---</span></p>
             </div>
             <div class="modal-body">
-                <div class="grid-3" style="margin-bottom: 20px;">
+                <div class="grid-3" style="margin-bottom: 16px;">
                     <div class="detail-group"><div class="detail-label">Age/Gender</div><div class="detail-value" id="modal-age-gen"></div></div>
                     <div class="detail-group"><div class="detail-label">City</div><div class="detail-value" id="modal-city"></div></div>
                     <div class="detail-group"><div class="detail-label">Occupation</div><div class="detail-value" id="modal-occup"></div></div>
@@ -772,23 +795,28 @@
                     <div class="detail-group">
                         <div class="detail-label">Patient Feedback Status</div>
                         <div class="detail-value" id="modal-feedback-status"></div>
+                        <div id="modal-quick-outcomes" class="fb-quick-group" style="margin-top:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px;"></div>
                     </div>
                 </div>
                 
                 <div class="grid-2">
                     <div class="detail-group">
                         <div class="detail-label">Treatment Notes</div>
-                        <div class="detail-value" id="modal-notes" style="min-height: 100px;"></div>
+                        <div class="detail-value" id="modal-notes" style="min-height: 90px;"></div>
                     </div>
                     <div class="detail-group">
                         <div class="detail-label">Follow Up History</div>
-                        <div class="detail-value" id="modal-followup" style="min-height: 100px;"></div>
+                        <div class="detail-value" id="modal-followup" style="min-height: 90px;"></div>
                     </div>
                 </div>
 
-                <div class="detail-group" style="margin-top: 15px;">
+                <div class="detail-group" style="margin-top: 12px;">
                     <div class="detail-label">Fee History Tracking</div>
                     <div class="detail-value" style="background: #fdf2f8;" id="modal-fees"></div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button type="button" id="modal-btn-edit-patient" class="btn btn-primary" style="flex:1; justify-content:center; padding:12px;">Edit Patient Record</button>
                 </div>
             </div>
         </div>
@@ -797,7 +825,8 @@
     <!-- Add / Edit Medicine Modal -->
     <div id="medicine-modal" class="modal-overlay">
         <div class="modal-card" style="max-width: 660px;">
-            <button type="button" class="modal-close" onclick="MedicineTracker.closeModal()"><i class="fas fa-times"></i></button>
+            <div class="nhc-sheet-handle nhc-mobile-only-card"></div>
+            <button type="button" class="modal-close" onclick="MedicineTracker.closeModal()" aria-label="Close">&times;</button>
             <div class="modal-header">
                 <h3 id="med-modal-title"><i class="fas fa-plus-circle"></i> Add New Medicine</h3>
                 <p style="color: var(--slate); font-size: 0.92rem; margin: 0 0 18px;">Maintain accurate clinic stock levels, potency, and shelf location.</p>
@@ -982,13 +1011,66 @@
             } catch (_) {}
         }
 
-        // Add/Edit Form State
+        // Add/Edit Form State & Segmented Helpers
+        function fillNextPatientIdOnForm() {
+            let maxId = 0;
+            (memoryPatients || []).forEach(p => {
+                const n = parseInt(String(p['Patient ID'] || '').replace(/\D/g, ''), 10);
+                if (!Number.isNaN(n) && n > maxId && n < 99999999) maxId = n;
+            });
+            let nextId;
+            if (maxId > 0) {
+                nextId = String(maxId + 1);
+            } else {
+                const now = new Date();
+                nextId = String(now.getFullYear()).slice(-2) + String(now.getMonth() + 1).padStart(2, '0') + '01';
+            }
+            const input = document.getElementById('add-id');
+            if (input && !input.readOnly) input.value = nextId;
+        }
+
+        function fillTodayDateOnForm() {
+            const d = new Date();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yy = String(d.getFullYear()).slice(-2);
+            const input = document.getElementById('add-date');
+            if (input) input.value = `${dd}/${mm}/${yy}`;
+        }
+
+        function syncAddOutcomePills(val) {
+            const seg = document.getElementById('nhc-add-outcome-seg');
+            if (!seg) return;
+            seg.querySelectorAll('.nhc-seg-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-val') === val);
+            });
+        }
+
+        function pickAddOutcome(val) {
+            const sel = document.getElementById('add-feedback-status');
+            if (sel) sel.value = val;
+            syncAddOutcomePills(val);
+        }
+
+        function toggleExtraFeesGroup(forceOpen) {
+            const grp = document.getElementById('nhc-extra-fees-group');
+            const btn = document.getElementById('nhc-toggle-extra-fees');
+            if (!grp) return;
+            const open = typeof forceOpen === 'boolean' ? forceOpen : !grp.classList.contains('is-open');
+            grp.classList.toggle('is-open', open);
+            if (btn) btn.textContent = open ? 'Hide Extra Fee Slots (4–12)' : '+ More Fee Slots (4–12)';
+        }
+
         function resetFormForAdd() {
             document.getElementById('patient-data-form').reset();
             document.getElementById('edit-mode-flag').value = 'false';
             document.getElementById('form-screen-title').innerHTML = '<i class="fas fa-user-plus"></i> Register New Patient';
             document.getElementById('btn-save-record').innerText = 'Commit Record to Database';
             document.getElementById('add-id').readOnly = false;
+            syncAddOutcomePills('Unknown');
+            toggleExtraFeesGroup(false);
+            fillNextPatientIdOnForm();
+            fillTodayDateOnForm();
         }
 
         // HTML Escaping utility to prevent Stored XSS
@@ -1003,28 +1085,36 @@
 
         // Unified token storage (sessionStorage + optional persistent localStorage for Android app)
         function getTrackerToken() {
-            const tok = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
-            if (tok && !sessionStorage.getItem('trackerAuth')) {
-                sessionStorage.setItem('trackerAuth', tok);
+            try {
+                const tok = sessionStorage.getItem('trackerAuth') || localStorage.getItem('trackerAuthPersistent');
+                if (tok && !sessionStorage.getItem('trackerAuth')) {
+                    sessionStorage.setItem('trackerAuth', tok);
+                }
+                return tok;
+            } catch (_) {
+                return null;
             }
-            return tok;
         }
 
         function setTrackerToken(token, persist) {
-            sessionStorage.setItem('trackerAuth', token);
-            if (persist) {
-                localStorage.setItem('trackerAuthPersistent', token);
-            } else {
-                localStorage.removeItem('trackerAuthPersistent');
-            }
+            try {
+                sessionStorage.setItem('trackerAuth', token);
+                if (persist) {
+                    localStorage.setItem('trackerAuthPersistent', token);
+                } else {
+                    localStorage.removeItem('trackerAuthPersistent');
+                }
+            } catch (_) {}
         }
 
         function logoutTracker() {
-            sessionStorage.removeItem('trackerAuth');
-            localStorage.removeItem('trackerAuthPersistent');
+            try {
+                sessionStorage.removeItem('trackerAuth');
+                localStorage.removeItem('trackerAuthPersistent');
+            } catch (_) {}
             memoryPatients = [];
-            document.getElementById('dashboard-view').classList.add('hidden');
-            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('dashboard-view')?.classList.add('hidden');
+            document.getElementById('login-view')?.classList.remove('hidden');
             setDoctorLoggedInState(false);
         }
 
@@ -1049,6 +1139,7 @@
         });
 
         const trackerApi = (p) => (window.NHC_API_URL ? window.NHC_API_URL(p) : p);
+        const safeTrackerFetch = (url, opts, ms) => (window.nhcSafeFetch ? window.nhcSafeFetch(url, opts, ms) : fetch(url, opts));
 
         // Auth Logic
         document.getElementById('tracker-login-form').addEventListener('submit', async (e) => {
@@ -1057,24 +1148,28 @@
             const p = document.getElementById('password').value;
             const persist = Boolean(document.getElementById('remember-session')?.checked);
             const loginErrEl = document.getElementById('login-error');
-            loginErrEl.style.display = 'none';
-            document.querySelector('#tracker-login-form button').innerText = "Authenticating...";
+            const submitBtn = document.querySelector('#tracker-login-form button[type="submit"]');
+            if (loginErrEl) loginErrEl.style.display = 'none';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = "Authenticating...";
+            }
             
             try {
-                const res = await fetch(trackerApi('/api/tracker-login'), {
+                const res = await safeTrackerFetch(trackerApi('/api/tracker-login'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: u, password: p })
-                });
+                }, 15000);
                 
-                document.querySelector('#tracker-login-form button').innerText = "Authenticate";
                 const data = await res.json().catch(() => ({}));
                 
                 if(res.ok && data.token) {
                     setTrackerToken(data.token, persist);
-                    document.getElementById('login-view').classList.add('hidden');
-                    document.getElementById('dashboard-view').classList.remove('hidden');
-                    document.getElementById('auth-name').innerText = data.user;
+                    document.getElementById('login-view')?.classList.add('hidden');
+                    document.getElementById('dashboard-view')?.classList.remove('hidden');
+                    const authName = document.getElementById('auth-name');
+                    if (authName) authName.innerText = data.user || 'Dr. Kokhila';
                     setDoctorLoggedInState(true);
                     const requestedTab = getRequestedTrackerTab();
                     fetchPatientData().then(() => {
@@ -1084,14 +1179,22 @@
                         switchNav(requestedTab);
                     }
                 } else {
-                    loginErrEl.innerText = data.message || "Invalid Credentials";
-                    loginErrEl.style.display = 'block';
+                    if (loginErrEl) {
+                        loginErrEl.innerText = data.message || "Invalid Credentials";
+                        loginErrEl.style.display = 'block';
+                    }
                 }
             } catch(err) {
                 console.error(err);
-                document.querySelector('#tracker-login-form button').innerText = "Authenticate";
-                loginErrEl.innerText = "Connection Error";
-                loginErrEl.style.display = 'block';
+                if (loginErrEl) {
+                    loginErrEl.innerText = (err && err.name === 'AbortError') ? "Connection timed out. Please retry." : "Connection Error";
+                    loginErrEl.style.display = 'block';
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Authenticate";
+                }
             }
         });
 
@@ -1103,6 +1206,7 @@
             const statusLabel = document.getElementById('save-status');
             const isEdit = document.getElementById('edit-mode-flag').value === 'true';
             
+            btn.disabled = true;
             btn.innerText = "Transmitting to Cloud...";
             
             const pdata = {
@@ -1125,40 +1229,41 @@
             const endpoint = trackerApi(isEdit ? '/api/edit-patient' : '/api/add-patient');
 
             try {
-                const res = await fetch(endpoint, {
+                const res = await safeTrackerFetch(endpoint, {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${getTrackerToken()}`
                     },
                     body: JSON.stringify(pdata)
-                });
+                }, 15000);
                 
                 if(res.ok) {
-                    statusLabel.style.color = "green";
+                    statusLabel.style.color = "#10b981";
                     statusLabel.innerText = isEdit ? "Success: Record Updated." : "Success: Logged to database.";
                     statusLabel.style.display = "block";
-                    btn.innerText = isEdit ? "Update Patient Record" : "Commit Record to Database";
+                    uiTrackerToast(isEdit ? "Patient record updated!" : "New patient saved!");
                     
-                    if(!isEdit) document.getElementById('patient-data-form').reset();
+                    if(!isEdit) resetFormForAdd();
                     
                     setTimeout(() => {
                         statusLabel.style.display="none";
                         if(isEdit) {
                             switchNav('db'); // Auto return to DB view after edit
                         }
-                    }, 2000);
+                    }, 1500);
                 } else {
-                    const data = await res.json();
-                    statusLabel.style.color = "red";
+                    const data = await res.json().catch(() => ({}));
+                    statusLabel.style.color = "#f43f5e";
                     statusLabel.innerText = data.error || "Failed to save.";
                     statusLabel.style.display = "block";
-                    btn.innerText = isEdit ? "Update Patient Record" : "Commit Record to Database";
                 }
             } catch(err) {
-                statusLabel.style.color = "red";
-                statusLabel.innerText = "Network transmission failed!";
+                statusLabel.style.color = "#f43f5e";
+                statusLabel.innerText = (err && err.name === 'AbortError') ? "Save timed out! Check connection." : "Network transmission failed!";
                 statusLabel.style.display = "block";
+            } finally {
+                btn.disabled = false;
                 btn.innerText = isEdit ? "Update Patient Record" : "Commit Record to Database";
             }
         });
@@ -1175,16 +1280,17 @@
             const offlineBanner = document.getElementById('nhc-offline-patients-banner');
             const offlineText = document.getElementById('nhc-offline-patients-text');
             try {
-                const res = await fetch(trackerApi('/api/patients-data'), {
+                const res = await safeTrackerFetch(trackerApi('/api/patients-data'), {
                     headers: { 'Authorization': `Bearer ${token}` }
-                });
+                }, 15000);
                 if(res.ok) {
-                    const data = await res.json();
-                    memoryPatients = data;
+                    const data = await res.json().catch(() => null);
+                    if (!Array.isArray(data)) throw new Error('Invalid data response');
+                    memoryPatients = data.filter(p => p && typeof p === 'object');
                     try {
                         localStorage.setItem('nhc_cache_patients', JSON.stringify({
                             savedAt: new Date().toISOString(),
-                            patients: data
+                            patients: memoryPatients
                         }));
                     } catch (_) {}
                     if (offlineBanner) offlineBanner.style.display = 'none';
@@ -1195,7 +1301,8 @@
                 } else if (res.status === 401) {
                     logoutTracker();
                 } else {
-                    document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Error validating token.</td></tr>';
+                    const tbody = document.getElementById('patients-table-body');
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Error validating token.</td></tr>';
                 }
             } catch (err) {
                 console.error(err);
@@ -1204,8 +1311,8 @@
                     const cachedRaw = localStorage.getItem('nhc_cache_patients');
                     if (cachedRaw) {
                         const cached = JSON.parse(cachedRaw);
-                        if (Array.isArray(cached.patients)) {
-                            memoryPatients = cached.patients;
+                        if (cached && Array.isArray(cached.patients)) {
+                            memoryPatients = cached.patients.filter(p => p && typeof p === 'object');
                             populateFilters(memoryPatients);
                             calculateStats();
                             renderFeedbackStatusDashboard();
@@ -1220,7 +1327,8 @@
                     }
                 } catch (_) {}
                 if (!restored) {
-                    document.getElementById('patients-table-body').innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Connection lost to secure server.</td></tr>';
+                    const tbody = document.getElementById('patients-table-body');
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="color:red; text-align: center;">Connection lost to secure server.</td></tr>';
                 }
             }
         }
@@ -1423,35 +1531,52 @@
                 const th = document.getElementById(id);
                 if(th) {
                     th.classList.remove('active-sort');
-                    th.querySelector('i').className = 'fas fa-sort';
+                    const ic = th.querySelector('i');
+                    if (ic) ic.className = 'fas fa-sort';
                 }
             });
 
             const activeTh = document.getElementById(keys[currentSortField]);
             if (activeTh) {
                 activeTh.classList.add('active-sort');
-                activeTh.querySelector('i').className = currentSortOrder === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+                const ic = activeTh.querySelector('i');
+                if (ic) ic.className = currentSortOrder === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
             }
         }
 
         // Render Combined Table & Cards
+        function getPatientFeeTotal(p) {
+            let sum = 0;
+            for (let f = 1; f <= 12; f++) {
+                const v = parseFloat(p[`Fees${f}`]);
+                if (!Number.isNaN(v) && v > 0) sum += v;
+            }
+            return sum;
+        }
+
         function renderTable(dataArray) {
             const tbody = document.getElementById('patients-table-body');
             const cardContainer = document.getElementById('patients-cards-view');
+            const countPill = document.getElementById('nhc-db-count-pill');
+            if (countPill) {
+                countPill.textContent = `${dataArray.length} patient${dataArray.length === 1 ? '' : 's'}`;
+            }
             
             tbody.innerHTML = '';
             cardContainer.innerHTML = '';
             
             if(dataArray.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No patient records found.</td></tr>';
-                cardContainer.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--slate);">No records match your filters.</div>';
+                cardContainer.innerHTML = '<div style="text-align:center; padding: 32px 16px; color: var(--slate); background:white; border-radius:16px; border:1px solid #e2e8f0;">No patient records match your filter.</div>';
                 return;
             }
 
-            dataArray.forEach((p, idx) => {
+            dataArray.forEach((p) => {
                 // Real data index in memoryPatients for callbacks
                 const trueIdx = memoryPatients.indexOf(p);
                 const fbBadge = getFeedbackBadgeHtml(p['Feedback Status']);
+                const totalFee = getPatientFeeTotal(p);
+                const ageSex = [p['Age'] ? `${p['Age']}y` : '', p['Gender'] || ''].filter(Boolean).join(' • ') || '—';
 
                 // Table Row (Desktop)
                 const tr = document.createElement('tr');
@@ -1474,21 +1599,26 @@
                 const card = document.createElement('div');
                 card.className = 'patient-card';
                 card.innerHTML = `
-                    <div class="card-header">
-                        <span class="card-date">${escapeTrackerHtml(p['Date'] || '')}</span>
-                        <span class="card-id">#${escapeTrackerHtml(p['Patient ID'] || '')}</span>
-                    </div>
-                    <span class="card-name">${escapeTrackerHtml(p['Patient Name'] || '')}</span>
-                    <div class="card-diagnosis">${escapeTrackerHtml(p['Diagnosis'] || '')}</div>
-                    <div class="card-meta" style="flex-wrap:wrap; gap:8px;">
-                        <span><i class="fas fa-map-marker-alt"></i> ${escapeTrackerHtml(p['City'] || '-')}</span>
-                        <span><i class="fas fa-venus-mars"></i> ${escapeTrackerHtml(p['Gender'] || '-')}</span>
-                        <span>${fbBadge}</span>
+                    <div class="nhc-card-tap" onclick="openDetailsModal(${trueIdx})">
+                        <div class="card-header">
+                            <span class="card-date">${escapeTrackerHtml(p['Date'] || '')}</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                ${totalFee > 0 ? `<span class="nhc-fee-pill">₹${totalFee.toLocaleString('en-IN')}</span>` : ''}
+                                <span class="card-id">#${escapeTrackerHtml(p['Patient ID'] || '')}</span>
+                            </div>
+                        </div>
+                        <span class="card-name">${escapeTrackerHtml(p['Patient Name'] || '')}</span>
+                        <div class="card-diagnosis">${escapeTrackerHtml(p['Diagnosis'] || 'No diagnosis recorded')}</div>
+                        <div class="card-meta" style="flex-wrap:wrap; gap:6px;">
+                            <span class="nhc-meta-chip">${escapeTrackerHtml(ageSex)}</span>
+                            ${p['City'] ? `<span class="nhc-meta-chip">${escapeTrackerHtml(p['City'])}</span>` : ''}
+                            <span>${fbBadge}</span>
+                        </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})"><i class="fas fa-eye"></i> View</button>
-                        <button class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})"><i class="fas fa-edit"></i> Edit</button>
-                        <button class="btn-action btn-delete" onclick="triggerDeleteWorkflow(${trueIdx})"><i class="fas fa-trash"></i></button>
+                        <button type="button" class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})">View Details</button>
+                        <button type="button" class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})">Edit</button>
+                        <button type="button" class="btn-action btn-delete" onclick="triggerDeleteWorkflow(${trueIdx})" aria-label="Delete Patient" title="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                     </div>
                 `;
                 cardContainer.appendChild(card);
@@ -1520,20 +1650,55 @@
             document.getElementById('modal-city').innerText = p['City'] || 'N/A';
             document.getElementById('modal-occup').innerText = p['Occupation'] || 'N/A';
             
+            const st = normalizeFeedbackStatusUi(p['Feedback Status']);
             document.getElementById('modal-diagnosis').innerText = p['Diagnosis'] || 'N/A';
-            document.getElementById('modal-feedback-status').innerHTML = getFeedbackBadgeHtml(p['Feedback Status']);
+            document.getElementById('modal-feedback-status').innerHTML = getFeedbackBadgeHtml(st);
+            const modalQuick = document.getElementById('modal-quick-outcomes');
+            if (modalQuick) {
+                modalQuick.innerHTML = ['Improved', 'Not Improved', 'Unknown'].map(opt => {
+                    const cls = opt === 'Improved' ? 'is-improved' : opt === 'Not Improved' ? 'is-not-improved' : 'is-unknown';
+                    return `<button type="button" class="fb-quick-btn ${cls} ${st === opt ? 'active' : ''}" onclick="quickUpdateFromDetailsModal(${trueIdx}, '${opt}')" style="padding:7px 4px; font-size:0.74rem;">${opt}</button>`;
+                }).join('');
+            }
+            const editBtn = document.getElementById('modal-btn-edit-patient');
+            if (editBtn) {
+                editBtn.onclick = () => {
+                    closeDetailsModal();
+                    triggerEditWorkflow(trueIdx);
+                };
+            }
             document.getElementById('modal-notes').innerText = p['Treatment Notes'] || 'None';
             document.getElementById('modal-followup').innerText = p['FollowUp Notes'] || 'None';
             
             // Format fees nicely (Fees1–Fees12)
             const feeKeys = Array.from({ length: 12 }, (_, i) => `Fees${i + 1}`);
             let feeString = [];
+            let feeSum = 0;
             feeKeys.forEach((fk, i) => {
-                if(p[fk]) feeString.push(`Fee ${i+1}: ₹${p[fk]}`);
+                if(p[fk]) {
+                    feeString.push(`Fee ${i+1}: ₹${p[fk]}`);
+                    const n = parseFloat(p[fk]);
+                    if (!Number.isNaN(n)) feeSum += n;
+                }
             });
-            document.getElementById('modal-fees').innerText = feeString.length > 0 ? feeString.join(' | ') : 'No fees logged.';
+            document.getElementById('modal-fees').innerText = feeString.length > 0 ? `${feeString.join(' | ')} (Total: ₹${feeSum.toLocaleString('en-IN')})` : 'No fees logged.';
 
             document.getElementById('details-modal').classList.add('active');
+        }
+
+        async function quickUpdateFromDetailsModal(trueIdx, newStatus) {
+            await quickUpdateFeedbackStatus(trueIdx, newStatus);
+            const p = memoryPatients[trueIdx];
+            if (!p) return;
+            const st = normalizeFeedbackStatusUi(p['Feedback Status']);
+            document.getElementById('modal-feedback-status').innerHTML = getFeedbackBadgeHtml(st);
+            const modalQuick = document.getElementById('modal-quick-outcomes');
+            if (modalQuick) {
+                modalQuick.innerHTML = ['Improved', 'Not Improved', 'Unknown'].map(opt => {
+                    const cls = opt === 'Improved' ? 'is-improved' : opt === 'Not Improved' ? 'is-not-improved' : 'is-unknown';
+                    return `<button type="button" class="fb-quick-btn ${cls} ${st === opt ? 'active' : ''}" onclick="quickUpdateFromDetailsModal(${trueIdx}, '${opt}')" style="padding:7px 4px; font-size:0.74rem;">${opt}</button>`;
+                }).join('');
+            }
         }
 
         function closeDetailsModal() {
@@ -1564,25 +1729,37 @@
             document.getElementById('add-occup').value = p['Occupation'] || '';
             document.getElementById('add-city').value = p['City'] || '';
             document.getElementById('add-diagnosis').value = p['Diagnosis'] || '';
-            document.getElementById('add-feedback-status').value = normalizeFeedbackStatusUi(p['Feedback Status']);
+            const normSt = normalizeFeedbackStatusUi(p['Feedback Status']);
+            document.getElementById('add-feedback-status').value = normSt;
+            syncAddOutcomePills(normSt);
             document.getElementById('add-notes').value = p['Treatment Notes'] || '';
             document.getElementById('add-followup').value = p['FollowUp Notes'] || '';
             
+            let hasExtraFees = false;
             for (let f = 1; f <= 12; f++) {
-                document.getElementById(`add-fee${f}`).value = p[`Fees${f}`] || '';
+                const v = p[`Fees${f}`] || '';
+                document.getElementById(`add-fee${f}`).value = v;
+                if (f >= 4 && v) hasExtraFees = true;
             }
+            toggleExtraFeesGroup(hasExtraFees);
         }
 
         // --- FEEDBACK STATUS ANALYTICS & INLINE UPDATE TAB ---
         let activeFeedbackTabFilter = 'all';
         const pendingFeedbackUpdates = new Set();
 
-        function setFeedbackTabFilter(status) {
+        function setFeedbackTabFilter(status, shouldScroll) {
             activeFeedbackTabFilter = status || 'all';
             document.querySelectorAll('#fb-chip-bar .fb-chip').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-fb-filter') === activeFeedbackTabFilter);
             });
             renderFeedbackQueue();
+            if (shouldScroll) {
+                const bar = document.getElementById('fb-chip-bar');
+                if (bar && bar.scrollIntoView) {
+                    bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
         }
 
         function showFeedbackToast(msg, isError = false) {
@@ -1761,14 +1938,14 @@
             }
 
             try {
-                const res = await fetch(trackerApi('/api/edit-patient'), {
+                const res = await safeTrackerFetch(trackerApi('/api/edit-patient'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify(payload)
-                });
+                }, 15000);
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                     p['Feedback Status'] = newStatus;
@@ -1814,16 +1991,16 @@
             if (statusEl) statusEl.style.display = 'none';
 
             try {
-                const res = await fetch(trackerApi('/api/send-report'), {
+                const res = await safeTrackerFetch(trackerApi('/api/send-report'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify({ reportType })
-                });
+                }, 30000);
 
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
                     if (statusEl) {
@@ -1867,20 +2044,20 @@
             const token = getTrackerToken();
             try {
                 // Show temporary overlay or disable table
-                const res = await fetch(trackerApi('/api/edit-patient'), {
+                const res = await safeTrackerFetch(trackerApi('/api/edit-patient'), {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify({ action: 'delete', id: p['Patient ID'], name: p['Patient Name'] })
-                });
+                }, 15000);
 
                 if(res.ok) {
                     uiTrackerToast("Patient record deleted from cloud.");
                     fetchPatientData(); // Refresh table
                 } else {
-                    const data = await res.json();
+                    const data = await res.json().catch(() => ({}));
                     await uiTrackerAlert("Delete Failed: " + (data.error || "Server issue."), "Delete Error");
                 }
             } catch(err) {
@@ -1910,15 +2087,15 @@
             if (statusEl) statusEl.style.display = 'none';
 
             try {
-                const res = await fetch(trackerApi('/api/repair-db'), {
+                const res = await safeTrackerFetch(trackerApi('/api/repair-db'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     }
-                });
+                }, 30000);
 
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
                     if (statusEl) {
