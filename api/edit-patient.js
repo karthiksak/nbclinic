@@ -1,5 +1,5 @@
 import { applyCors, requirePortalAuth } from '../lib/auth.js';
-import { buildPatientCsvRow, ensurePatientFeeHeaders, mutatePatientsCsvWithRetry } from '../lib/github-db.js';
+import { ensurePatientFeeHeaders, mergePatientCsvRowByHeader, mutatePatientsCsvWithRetry } from '../lib/github-db.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
           };
         }
 
-        const updatedRow = buildPatientCsvRow(targetId, body);
+        const updatedRow = mergePatientCsvRowByHeader(header, bodyRows[matchIdx], targetId, body);
         const nextBody = [...bodyRows];
         nextBody[matchIdx] = updatedRow;
         return {

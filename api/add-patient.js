@@ -1,5 +1,5 @@
 import { applyCors, requirePortalAuth } from '../lib/auth.js';
-import { buildPatientCsvRow, ensurePatientFeeHeaders, mutatePatientsCsvWithRetry } from '../lib/github-db.js';
+import { ensurePatientFeeHeaders, mergePatientCsvRowByHeader, mutatePatientsCsvWithRetry } from '../lib/github-db.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -20,8 +20,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Missing critical fields' });
   }
 
-  const newRow = buildPatientCsvRow(cleanId, body);
-
   try {
     const result = await mutatePatientsCsvWithRetry(
       token,
@@ -34,6 +32,7 @@ export default async function handler(req, res) {
         if (duplicate) {
           return { error: `Patient ID "${cleanId}" already exists. Use Edit instead.`, status: 409 };
         }
+        const newRow = mergePatientCsvRowByHeader(upgradedRows[0], [], cleanId, body);
         return { rows: [...upgradedRows, newRow], patientName: cleanName };
       },
       (o) => `Admin: Added patient ${o.patientName} via Tracker Module`

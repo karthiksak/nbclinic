@@ -6,6 +6,7 @@ import {
   normalizeFeedbackStatus,
   ensurePatientFeeHeaders,
   buildPatientCsvRow,
+  mergePatientCsvRowByHeader,
   PATIENT_FEE_COUNT
 } from '../../lib/github-db.js';
 
@@ -70,4 +71,26 @@ test('buildPatientCsvRow emits 28 aligned columns with fee slots 1-12 and metada
   assert.equal(row[11], '500');
   assert.equal(row[22], 'Improved');
   assert.equal(row[23], '9876543210');
+});
+
+test('mergePatientCsvRowByHeader preserves omitted clinical fields and respects non-standard column order', () => {
+  const customHeader = [
+    'Patient ID', 'Date', 'Patient Name', 'Age', 'Gender', 'Occupation', 'City',
+    'Diagnosis', 'Treatment Notes', 'FollowUp Notes',
+    'Fees1', 'Fees2', 'Feedback Status', 'Fees9', 'Phone', 'Next Follow-Up', 'Dispatch Info', 'Payment Modes', 'Constitutional'
+  ];
+  const existingRow = [
+    '261201', '16/12/26', 'Mrs. Kavitha R', '32', 'F', 'Teacher', 'Padur',
+    'PCOD', 'Puls 200', '[16/12/26] Visit',
+    '700', '500', 'Unknown', '', '9876543210', '23/12/26', '{"mode":"courier"}', '1:UPI|2:Cash', '{"thermal":"Hot"}'
+  ];
+  // Partial payload only changing Feedback Status
+  const merged = mergePatientCsvRowByHeader(customHeader, existingRow, '261201', { feedbackStatus: 'Improved' });
+  assert.equal(merged[12], 'Improved');
+  assert.equal(merged[10], '700');
+  assert.equal(merged[14], '9876543210');
+  assert.equal(merged[15], '23/12/26');
+  assert.equal(merged[16], '{"mode":"courier"}');
+  assert.equal(merged[17], '1:UPI|2:Cash');
+  assert.equal(merged[18], '{"thermal":"Hot"}');
 });

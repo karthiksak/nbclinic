@@ -2418,7 +2418,12 @@
                 diagnosis: p['Diagnosis'] || '',
                 notes: p['Treatment Notes'] || '',
                 followUp: p['FollowUp Notes'] || '',
-                feedbackStatus: newStatus
+                feedbackStatus: newStatus,
+                phone: p['Phone'] || '',
+                nextFollowUp: p['Next Follow-Up'] || '',
+                dispatchInfo: p['Dispatch Info'] || '',
+                paymentModes: p['Payment Modes'] || '',
+                constitutional: p['Constitutional'] || ''
             };
             for (let f = 1; f <= 12; f++) {
                 payload[`fees${f}`] = p[`Fees${f}`] || '';

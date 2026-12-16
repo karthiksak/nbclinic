@@ -400,6 +400,49 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const queueText = await cdp.eval(`document.getElementById('offline-queue-list').innerText`);
     if (!queueText.includes('Offline Test')) throw new Error('Offline Queue render failed');
 
+    // Core screens: Patients DB -> Feedback Status -> Quick Update (preserving Phone) -> Analytics -> Medicines -> Edit
+    await cdp.eval(`(() => { switchNav('db'); })()`);
+    await wait(350);
+    const dbCards = await cdp.eval(`document.querySelectorAll('#patients-cards-view .patient-card').length`);
+    if (dbCards < 2) throw new Error(`Expected >=2 patient cards in DB view, got ${dbCards}`);
+    await checkOverflow('Patients DB');
+
+    await cdp.eval(`(() => { switchNav('feedback-status'); })()`);
+    await wait(350);
+    await checkOverflow('Feedback Status Tab');
+    await cdp.eval(`(() => quickUpdateFeedbackStatus(1, 'Improved'))()`);
+    await wait(450);
+    const afterFbCheck = await cdp.eval(`({
+      st: getMemoryPatients()[1]['Feedback Status'],
+      phone: getMemoryPatients()[1]['Phone']
+    })`);
+    if (afterFbCheck.st !== 'Improved' || afterFbCheck.phone !== '9988776655') {
+      throw new Error(`Feedback update failed or wiped phone: ${JSON.stringify(afterFbCheck)}`);
+    }
+
+    await cdp.eval(`(() => { switchNav('analytics'); })()`);
+    await wait(350);
+    await checkOverflow('Analytics Tab');
+
+    await cdp.eval(`(() => { switchNav('medicines'); })()`);
+    await wait(400);
+    const medCards = await cdp.eval(`document.querySelectorAll('#med-cards-view .patient-card').length`);
+    if (medCards < 1) throw new Error(`Expected medicine cards to render, got ${medCards}`);
+    await checkOverflow('Medicines Tracker');
+
+    await cdp.eval(`(() => { triggerEditWorkflow(0); })()`);
+    await wait(300);
+    const editFields = await cdp.eval(`({
+      mode: document.getElementById('edit-mode-flag').value,
+      phone: document.getElementById('add-phone')?.value || '',
+      nextFu: document.getElementById('add-next-followup')?.value || '',
+      fee1: document.getElementById('add-fee1').value
+    })`);
+    if (editFields.mode !== 'true' || editFields.phone !== '9876543210' || editFields.fee1 !== '700') {
+      throw new Error(`Edit workflow population failed: ${JSON.stringify(editFields)}`);
+    }
+    await checkOverflow('Edit Patient');
+
     if (missingAssets.length > 0) {
       throw new Error(`Missing 404 assets in _android_web: ${missingAssets.join(', ')}`);
     }
@@ -408,7 +451,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       throw new Error(`Runtime JS exceptions: ${JSON.stringify(runtimeErrors)}`);
     }
 
-    console.log('[verify-clinical-ui] ALL 15 CLINICAL FEATURES, HERO, & BUNDLE ASSETS VERIFIED CLEANLY (0 overflow, 0 404s, 0 runtime errors).');
+    console.log('[verify-clinical-ui] ALL 15 CLINICAL FEATURES, CORE TABS, EDIT/FEEDBACK ROUND-TRIP & BUNDLE ASSETS VERIFIED CLEANLY (0 overflow, 0 404s, 0 runtime errors).');
     cdp.close();
   } finally {
     cleanup();
