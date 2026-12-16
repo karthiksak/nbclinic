@@ -558,6 +558,18 @@
         syncActiveTabUI(window.currentTrackerScreen || 'db');
       }
     });
+
+    // Smooth keyboard-safe scroll into view on iOS/Android input focus
+    document.addEventListener('focusin', (ev) => {
+      const el = ev && ev.target;
+      if (!el || !el.matches || !el.matches('input, textarea, select')) return;
+      if (el.id === 'patient-search' || el.id === 'med-search') return;
+      setTimeout(() => {
+        try {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (_) {}
+      }, 260);
+    });
   }
 
   function triggerDoctorSync() {

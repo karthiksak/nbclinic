@@ -257,6 +257,7 @@ body.nhc-android-app .btn-secondary {
 html.nhc-android-root,
 html.nhc-android-root body,
 body.nhc-android-app {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif !important;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-overflow-scrolling: touch;
@@ -265,6 +266,11 @@ body.nhc-android-app {
     radial-gradient(circle at 88% 6%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
     radial-gradient(circle at 8% 88%, rgba(6, 182, 212, 0.10) 0%, transparent 45%) !important;
   color: #0f172a !important;
+}
+
+body.nhc-android-app .form-control:focus {
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3.5px rgba(14, 165, 233, 0.16) !important;
 }
 
 @media (max-width: 992px) {
@@ -974,12 +980,17 @@ body.nhc-android-app .fb-chip {
    LIGHT STREAMLINED ADD/EDIT FORM (+ COLLAPSIBLE FEES 4-12)
    ========================================================= */
 .nhc-today-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: none;
   background: #e0f2fe;
   color: #0369a1;
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 5px 11px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -1693,10 +1704,53 @@ body.nhc-android-app .nhc-qf-grid .nhc-qf-full {
 }
 
 body.nhc-android-app .card-actions .nhc-mini-ico.is-wa {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 35px;
+  border-radius: 10px;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.nhc-opd-hero {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+}
+body.nhc-android-app .nhc-opd-hero .nhc-opd-hero-title {
+  font-size: 1.04rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: #ffffff !important;
+}
+body.nhc-android-app .nhc-opd-hero .nhc-opd-hero-sub {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.92) !important;
+  margin: 3px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nhc-opd-hero-cta {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
   border-radius: 12px;
-  font-size: 1.15rem;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#cb-today-total, #cb-yesterday-total, #cb-month-total, #cb-today-count, #upi-qr-display-amt, .nhc-tl-date {
+  font-variant-numeric: tabular-nums;
 }
 
 .nhc-login-ver {

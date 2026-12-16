@@ -85,6 +85,17 @@
     const root = document.getElementById('screen-today');
     if (!root || !C()) return;
 
+    const greetEl = document.getElementById('today-opd-greeting');
+    const dateEl = document.getElementById('today-opd-date');
+    if (greetEl && dateEl) {
+      const now = new Date();
+      const hr = now.getHours();
+      const greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+      greetEl.textContent = `${greet}, Dr. Kokhila`;
+      const netLabel = navigator.onLine ? 'Online Sync' : 'Offline Mode';
+      dateEl.textContent = `${now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} • ${netLabel}`;
+    }
+
     const patients = getPatients();
     const cash = C().computeCashbook(patients);
     const tokState = getTodayTokenState();
