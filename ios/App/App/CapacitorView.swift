@@ -29,7 +29,7 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
     private var activePrintWebView: WKWebView?
     private var pendingPrintJobName: String = "Noble_Clinic_Document"
 
-    override open func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+    override public func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
         let config = super.webViewConfiguration(for: instanceConfiguration)
         let bioSupported = canEvaluateBiometrics()
 
@@ -61,7 +61,7 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
         return config
     }
 
-    override open func capacitorDidLoad() {
+    override public func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.isOpaque = false
         let auroraBg = UIColor(red: 244.0 / 255.0, green: 248.0 / 255.0, blue: 252.0 / 255.0, alpha: 1.0)
@@ -215,7 +215,7 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
             pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
             pop.permittedArrowDirections = []
         }
-        present(activity, animated: true, completionHandler: nil)
+        present(activity, animated: true, completion: nil)
     }
 
     private func beginVoiceDictation(targetId: String) {
@@ -285,7 +285,7 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
             self?.stopSpeechRecognition(deliverResult: true)
         })
         activeSpeechAlert = alert
-        present(alert, animated: true, completionHandler: nil)
+        present(alert, animated: true, completion: nil)
 
         speechInterruptionObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
