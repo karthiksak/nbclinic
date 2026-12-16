@@ -59,6 +59,12 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
 
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
+        webView?.isOpaque = false
+        let auroraBg = UIColor(red: 244.0 / 255.0, green: 248.0 / 255.0, blue: 252.0 / 255.0, alpha: 1.0)
+        webView?.backgroundColor = auroraBg
+        webView?.scrollView.backgroundColor = auroraBg
+        webView?.scrollView.bounces = false
+        webView?.scrollView.contentInsetAdjustmentBehavior = .never
         webView?.scrollView.showsVerticalScrollIndicator = false
         webView?.scrollView.showsHorizontalScrollIndicator = false
     }

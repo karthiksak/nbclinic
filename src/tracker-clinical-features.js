@@ -604,15 +604,15 @@
     const extraBadges = document.getElementById('modal-clinical-badges');
     if (extraBadges) {
       const chips = [];
-      if (p['Phone']) chips.push(`<span class="nhc-meta-chip">Ph: ${C().esc(p['Phone'])}</span>`);
-      if (p['Next Follow-Up']) chips.push(`<span class="nhc-meta-chip">Next Visit: ${C().esc(p['Next Follow-Up'])}</span>`);
+      if (p['Phone']) chips.push(`<span class="nhc-meta-chip" style="background:#dcfce7;color:#15803d;">Ph: ${C().esc(p['Phone'])}</span>`);
+      if (p['Next Follow-Up']) chips.push(`<span class="nhc-meta-chip" style="background:#e0e7ff;color:#3730a3;">Next Visit: ${C().esc(p['Next Follow-Up'])}</span>`);
       const d = C().parseDispatchInfo(p['Dispatch Info']);
       if (d.mode === 'courier') {
         chips.push(`<span class="nhc-meta-chip" style="background:#fef3c7;color:#92400e;">Courier: ${C().esc(d.status)}${d.awb ? ' (' + C().esc(d.awb) + ')' : ''}</span>`);
       }
       const cons = C().parseConstitutional(p['Constitutional']);
-      if (cons.thermal) chips.push(`<span class="nhc-meta-chip">Thermal: ${C().esc(cons.thermal)}</span>`);
-      if (cons.miasm) chips.push(`<span class="nhc-meta-chip">Miasm: ${C().esc(cons.miasm)}</span>`);
+      if (cons.thermal) chips.push(`<span class="nhc-meta-chip" style="background:#ffedd5;color:#9a3412;">Thermal: ${C().esc(cons.thermal)}</span>`);
+      if (cons.miasm) chips.push(`<span class="nhc-meta-chip" style="background:#f3e8ff;color:#6b21a8;">Miasm: ${C().esc(cons.miasm)}</span>`);
       if (cons.cravings) chips.push(`<span class="nhc-meta-chip">Cravings: ${C().esc(cons.cravings)}</span>`);
       if (cons.modalities) chips.push(`<span class="nhc-meta-chip">Modalities: ${C().esc(cons.modalities)}</span>`);
       extraBadges.innerHTML = chips.join('');

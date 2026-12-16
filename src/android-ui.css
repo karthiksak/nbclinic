@@ -117,21 +117,23 @@ body.nhc-android-app .nhc-collapsible-bar.is-expanded > .filter-item {
   left: 16px;
   right: 16px;
   bottom: 24px;
-  max-width: 440px;
+  width: fit-content;
+  max-width: min(420px, calc(100vw - 32px));
   margin: 0 auto;
   background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(56, 189, 248, 0.3);
   color: #ffffff;
-  padding: 12px 16px;
-  border-radius: 16px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
   z-index: 9999;
   opacity: 0;
   transform: translateY(20px);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nhc-snackbar.active {
@@ -145,7 +147,12 @@ body.nhc-android-app .nhc-collapsible-bar.is-expanded > .filter-item {
 .nhc-snackbar--info { background: #0c4a6e; border-color: #38bdf8; }
 
 body.nhc-android-app.nhc-doc-logged-in .nhc-snackbar {
-  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  transform: translateY(-14px);
+}
+body.nhc-android-app.nhc-doc-logged-in .nhc-snackbar.active {
+  transform: translateY(0);
 }
 
 .nhc-dialog-overlay {
@@ -247,13 +254,25 @@ body.nhc-android-app .btn-secondary {
 /* =========================================================
    LIGHT AURORA FROST CANVAS & LOGIN SCREEN
    ========================================================= */
+html.nhc-android-root,
 html.nhc-android-root body,
 body.nhc-android-app {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-overflow-scrolling: touch;
   background-color: #f4f8fc !important;
   background-image:
     radial-gradient(circle at 88% 6%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
     radial-gradient(circle at 8% 88%, rgba(6, 182, 212, 0.10) 0%, transparent 45%) !important;
   color: #0f172a !important;
+}
+
+@media (max-width: 992px) {
+  body.nhc-android-app input.form-control,
+  body.nhc-android-app select.form-control,
+  body.nhc-android-app textarea.form-control {
+    font-size: 16px !important;
+  }
 }
 
 body.nhc-android-app:not(.nhc-doc-logged-in) {
@@ -557,7 +576,7 @@ body.nhc-android-app #dashboard-view {
   background: transparent !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  padding: 10px 12px 24px !important;
+  padding: 10px 12px calc(98px + env(safe-area-inset-bottom, 0px)) !important;
   margin-top: 0 !important;
   width: 100% !important;
   min-height: auto !important;
@@ -1629,4 +1648,62 @@ body.nhc-android-app .nhc-doc-sheet-list {
 
 body.nhc-android-app #login-view > a[href="/"] {
   display: none !important;
+}
+
+/* Tactile Micro-Press & Cross-Platform iOS/Android Visual Refinements */
+body.nhc-android-app .btn:active,
+body.nhc-android-app .nhc-tool-pill:active,
+body.nhc-android-app .nhc-qchip:active,
+body.nhc-android-app .nhc-today-chip:active,
+body.nhc-android-app .nhc-doc-sheet-item:active,
+body.nhc-android-app .nhc-doc-bnav-btn:active,
+body.nhc-android-app .med-kpi-card:active {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
+}
+
+body.nhc-android-app .nhc-details-summary {
+  justify-content: space-between;
+  padding: 2px 0;
+}
+body.nhc-android-app .nhc-details-summary::-webkit-details-marker {
+  display: none;
+}
+body.nhc-android-app .nhc-details-summary::after {
+  content: '›';
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #64748b;
+  transform: rotate(90deg);
+  transition: transform 0.2s ease;
+  line-height: 1;
+}
+body.nhc-android-app details[open] > .nhc-details-summary::after {
+  transform: rotate(270deg);
+  color: #0284c7;
+}
+
+body.nhc-android-app .nhc-qf-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+}
+body.nhc-android-app .nhc-qf-grid .nhc-qf-full {
+  grid-column: 1 / -1;
+}
+
+body.nhc-android-app .card-actions .nhc-mini-ico.is-wa {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 1.15rem;
+}
+
+.nhc-login-ver {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.04em;
 }

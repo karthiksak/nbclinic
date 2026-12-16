@@ -60,6 +60,8 @@ public class MainActivity extends BridgeActivity {
         try {
             if (this.bridge != null && this.bridge.getWebView() != null) {
                 WebView webView = this.bridge.getWebView();
+                webView.setBackgroundColor(0xFFF4F8FC);
+                webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
                 webView.setVerticalScrollBarEnabled(false);
                 webView.setHorizontalScrollBarEnabled(false);
                 webView.addJavascriptInterface(new AndroidJsBridge(), "NHCAndroidBridge");

@@ -239,6 +239,14 @@
       };
       wrap.appendChild(eyeBtn);
     }
+
+    const loginForm = document.getElementById('tracker-login-form');
+    if (loginForm && !loginForm.querySelector('.nhc-login-ver')) {
+      const ver = document.createElement('div');
+      ver.className = 'nhc-login-ver';
+      ver.textContent = 'Noble Clinical OS • v2.0 • Private Portal';
+      loginForm.appendChild(ver);
+    }
   }
 
   function setupCollapsibleFilters() {
