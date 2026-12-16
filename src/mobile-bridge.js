@@ -304,9 +304,152 @@
     });
   }
 
+  // ---- Over-The-Air Self-Hosted Bundle Updater (CapacitorUpdater 9) ----
+  function parseCoreSemver(raw) {
+    const clean = String(raw || '').split(/[+-]/)[0].trim();
+    const parts = clean.split('.').map((n) => parseInt(n, 10));
+    if (parts.length < 3 || parts.some(Number.isNaN)) return null;
+    return [parts[0], parts[1], parts[2]];
+  }
+
+  function compareCoreSemver(a, b) {
+    const pa = parseCoreSemver(a);
+    const pb = parseCoreSemver(b);
+    if (!pa || !pb) return 0;
+    for (let i = 0; i < 3; i++) {
+      if (pa[i] > pb[i]) return 1;
+      if (pa[i] < pb[i]) return -1;
+    }
+    return 0;
+  }
+
+  let otaCheckInFlight = null;
+  window.nhcUpdater = {
+    VERSION_URL: REMOTE_API_ORIGIN + '/ota/version.json',
+    parseCoreSemver: parseCoreSemver,
+    compareCoreSemver: compareCoreSemver,
+    getBuiltinVersion: function () {
+      const meta = typeof document !== 'undefined' ? document.querySelector('meta[name="nhc-builtin-ota"]') : null;
+      return (meta && meta.getAttribute('content')) || 'builtin';
+    },
+    getPlugin: function () {
+      return (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater) || null;
+    },
+    getStatus: async function () {
+      const builtin = this.getBuiltinVersion();
+      const plugin = this.getPlugin();
+      if (!plugin || !window.NHC_IS_MOBILE_APP) {
+        return { supported: false, builtinVersion: builtin, activeVersion: builtin };
+      }
+      try {
+        const cur = await plugin.current();
+        const active = (cur && cur.bundle && cur.bundle.version && cur.bundle.version !== 'builtin')
+          ? cur.bundle.version
+          : builtin;
+        return {
+          supported: true,
+          builtinVersion: builtin,
+          activeVersion: active,
+          nativeVersion: (cur && cur.native) || (builtin.split('+')[0] || '2.2.0')
+        };
+      } catch (_) {
+        return { supported: true, builtinVersion: builtin, activeVersion: builtin, nativeVersion: builtin.split('+')[0] || '2.2.0' };
+      }
+    },
+    checkAndUpdate: async function (opts) {
+      const manual = Boolean(opts && opts.manual);
+      if (otaCheckInFlight) return otaCheckInFlight;
+
+      const run = async () => {
+        const plugin = this.getPlugin();
+        const info = await this.getStatus();
+        if (!plugin || !info.supported) {
+          return { status: 'unsupported', message: 'Live OTA updates run inside the installed Android/iOS app.' };
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          return { status: 'offline', message: 'Offline — using local clinic bundle.' };
+        }
+
+        let remote;
+        try {
+          const res = await window.nhcSafeFetch(this.VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' }, 9000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          remote = await res.json();
+        } catch (err) {
+          return {
+            status: 'error',
+            message: manual ? 'Unable to check for updates. Check internet connection.' : ''
+          };
+        }
+
+        if (!remote || !remote.version || !remote.url || !String(remote.url).startsWith(REMOTE_API_ORIGIN + '/ota/')) {
+          return { status: 'error', message: manual ? 'Invalid update manifest received.' : '' };
+        }
+
+        const nativeVer = info.nativeVersion || '2.2.0';
+        if (remote.minNativeVersion && compareCoreSemver(nativeVer, remote.minNativeVersion) < 0) {
+          return {
+            status: 'native-required',
+            remoteVersion: remote.version,
+            minNativeVersion: remote.minNativeVersion,
+            message: 'A newer Android/iOS native installer (v' + remote.minNativeVersion + ') is required for this update.'
+          };
+        }
+        if (compareCoreSemver(remote.version, nativeVer) < 0) {
+          return { status: 'up-to-date', version: info.activeVersion };
+        }
+        if (remote.version === info.activeVersion || (remote.webHash && info.activeVersion.endsWith('+' + remote.webHash))) {
+          return { status: 'up-to-date', version: info.activeVersion };
+        }
+
+        try {
+          const bundle = await plugin.download({
+            url: remote.url,
+            version: remote.version,
+            checksum: remote.checksum || undefined
+          });
+          if (bundle && bundle.id) {
+            await plugin.next({ id: bundle.id });
+            window.dispatchEvent(new CustomEvent('nhc:ota-ready', {
+              detail: { version: remote.version, bundleId: bundle.id }
+            }));
+            return { status: 'ready', version: remote.version, bundleId: bundle.id };
+          }
+          return { status: 'error', message: manual ? 'Download did not return a valid bundle.' : '' };
+        } catch (dlErr) {
+          return {
+            status: 'error',
+            message: manual ? ('Update download failed: ' + (dlErr && dlErr.message ? dlErr.message : 'Network error')) : ''
+          };
+        }
+      };
+
+      otaCheckInFlight = run().finally(() => { otaCheckInFlight = null; });
+      return otaCheckInFlight;
+    },
+    applyUpdateNow: async function (bundleId) {
+      const plugin = this.getPlugin();
+      if (!plugin || !bundleId) return false;
+      await plugin.set({ id: bundleId });
+      return true;
+    }
+  };
+
   function initCapacitorEnhancements() {
     if (typeof window === 'undefined' || !window.Capacitor || !window.Capacitor.Plugins) return;
     const plugins = window.Capacitor.Plugins;
+
+    // Must be called immediately on startup so CapacitorUpdater commits active OTA bundles
+    if (plugins.CapacitorUpdater && typeof plugins.CapacitorUpdater.notifyAppReady === 'function') {
+      try {
+        plugins.CapacitorUpdater.notifyAppReady().catch(() => {});
+      } catch (_) {}
+      setTimeout(() => {
+        if (window.nhcUpdater) {
+          window.nhcUpdater.checkAndUpdate({ manual: false }).catch(() => {});
+        }
+      }, 4500);
+    }
 
     if (plugins.StatusBar) {
       try {

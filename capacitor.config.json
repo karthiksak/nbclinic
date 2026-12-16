@@ -22,6 +22,15 @@
       "style": "LIGHT",
       "backgroundColor": "#f4f8fc",
       "overlaysWebView": false
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": "off",
+      "statsUrl": "",
+      "resetWhenUpdate": true,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true,
+      "appReadyTimeout": 15000,
+      "responseTimeout": 20
     }
   },
   "android": {

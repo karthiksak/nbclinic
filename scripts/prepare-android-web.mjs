@@ -14,7 +14,7 @@ fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 // Skip customer-only web routes & raw unbundled scripts (mobile uses hashed /assets/doctor-bundle.*)
-const SKIP_TOP_DIRS = new Set(['admin', 'diet-plans', 'feedback']);
+const SKIP_TOP_DIRS = new Set(['admin', 'diet-plans', 'feedback', 'ota']);
 const SKIP_TOP_FILES = new Set([
   'android-shell.js',
   'android-ui.css',

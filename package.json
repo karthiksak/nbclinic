@@ -1,18 +1,18 @@
 {
   "name": "files",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "",
   "main": "script.js",
   "scripts": {
-    "build": "node scripts/build-assets.mjs && npx @11ty/eleventy",
+    "build": "node scripts/build-assets.mjs && npx @11ty/eleventy && node scripts/prepare-android-web.mjs && node scripts/build-ota-bundle.mjs",
     "dev": "node scripts/build-assets.mjs && npx @11ty/eleventy --serve --port 8080",
     "test": "node --test tests/unit/*.test.mjs",
     "verify:ui": "node tests/e2e/verify-clinical-ui.mjs",
-    "verify": "npm run build && node scripts/prepare-android-web.mjs && npm test && npm run verify:ui",
+    "verify": "npm run build && npm test && npm run verify:ui",
     "version:bump": "node scripts/bump-version.mjs",
-    "android:sync": "npm run build && node scripts/prepare-android-web.mjs && npx cap sync android",
-    "ios:sync": "npm run build && node scripts/prepare-android-web.mjs && npx cap sync ios",
-    "ios:copy": "npm run build && node scripts/prepare-android-web.mjs && npx cap copy ios",
+    "android:sync": "npm run build && npx cap sync android",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "ios:copy": "npm run build && npx cap copy ios",
     "android:open": "npx cap open android",
     "android:debug": "npm run android:sync && node scripts/run-gradle.mjs assembleDebug",
     "android:release-apk": "npm run android:sync && node scripts/run-gradle.mjs assembleRelease",
@@ -37,6 +37,7 @@
     "@capacitor/core": "^9.2.0",
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-updater": "^9.1.4",
     "nodemailer": "^8.0.5",
     "qrcode-generator": "^2.0.4",
     "simple-oauth2": "^5.1.0"
@@ -46,6 +47,7 @@
     "@capacitor/cli": "^9.2.0",
     "@capacitor/ios": "^9.2.0",
     "@fortawesome/fontawesome-free": "^7.3.1",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "jszip": "^3.10.2"
   }
 }

@@ -244,7 +244,7 @@
     if (loginForm && !loginForm.querySelector('.nhc-login-ver')) {
       const ver = document.createElement('div');
       ver.className = 'nhc-login-ver';
-      ver.textContent = 'Noble Clinical OS • v2.1.0 • Private Portal';
+      ver.textContent = 'Noble Clinical OS • v2.2.0 • Private Portal';
       loginForm.appendChild(ver);
     }
   }
@@ -512,6 +512,13 @@
                 <span>Refresh patients &amp; medicine stock now</span>
               </div>
             </button>
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="check-ota">
+              <span class="nhc-sheet-ico is-amber">${iconSvg('sliders', '#0369a1', 20)}</span>
+              <div>
+                <strong>Check for App Update</strong>
+                <span id="nhc-ota-version-sub">Update UI &amp; tools Over-The-Air</span>
+              </div>
+            </button>
             <button type="button" class="nhc-doc-sheet-item" data-doc-action="logout">
               <span class="nhc-sheet-ico is-slate">${iconSvg('logout', '#dc2626', 20)}</span>
               <div>
@@ -523,6 +530,14 @@
         </div>
       `;
       document.body.appendChild(sheet);
+      if (window.nhcUpdater && typeof window.nhcUpdater.getStatus === 'function') {
+        window.nhcUpdater.getStatus().then((st) => {
+          const sub = document.getElementById('nhc-ota-version-sub');
+          if (sub && st && st.activeVersion && st.activeVersion !== 'builtin') {
+            sub.textContent = `Current: ${st.activeVersion}`;
+          }
+        }).catch(() => {});
+      }
 
       sheet.onclick = (e) => {
         if (e.target === sheet) closeMoreSheet();
@@ -539,6 +554,8 @@
             if (typeof window.switchNav === 'function') window.switchNav(act);
           } else if (act === 'sync') {
             triggerDoctorSync();
+          } else if (act === 'check-ota') {
+            triggerOtaUpdateCheck();
           } else if (act === 'logout') {
             confirmDoctorLogout();
           }
@@ -600,6 +617,32 @@
       window.logoutTracker();
     }
   }
+
+  async function triggerOtaUpdateCheck() {
+    if (!window.nhcUpdater) return;
+    showToast('Checking for app update...', 'info');
+    const res = await window.nhcUpdater.checkAndUpdate({ manual: true });
+    if (res.status === 'ready') {
+      const ok = await window.NHC_UI.confirm(
+        `App update v${res.version} has been downloaded & verified cleanly. Reload now to apply it?`,
+        { title: 'Update Ready', confirmText: 'Reload Now', cancelText: 'Next Launch' }
+      );
+      if (ok) await window.nhcUpdater.applyUpdateNow(res.bundleId);
+    } else if (res.status === 'up-to-date') {
+      showToast(`App is up to date (${res.version})`, 'success');
+    } else if (res.status === 'native-required') {
+      await window.NHC_UI.alert(res.message, 'New App Installer Needed');
+    } else if (res.message) {
+      showToast(res.message, res.status === 'error' ? 'error' : 'info');
+    }
+  }
+
+  window.addEventListener('nhc:ota-ready', (ev) => {
+    const ver = ev?.detail?.version || '';
+    const sub = document.getElementById('nhc-ota-version-sub');
+    if (sub && ver) sub.textContent = `Update ready (${ver}) — applies on next launch`;
+    showToast(`Update v${ver} ready — tap More → Update to apply now`, 'success');
+  });
 
   window.addEventListener('nhc:tracker-tab', (e) => {
     const screenId = e?.detail?.screenId || 'db';
