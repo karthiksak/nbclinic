@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.noblehomoeopathy.clinic"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
-        versionName "2.0.0"
+        versionCode 3
+        versionName "2.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -32,6 +32,11 @@ android {
                 storePassword props['storePassword']
                 keyAlias props['keyAlias']
                 keyPassword props['keyPassword']
+            } else if (System.getenv('ANDROID_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
             }
         }
     }
@@ -40,7 +45,7 @@ android {
             minifyEnabled true
             shrinkResources true
             def ksPropsFile = rootProject.file('keystore.properties')
-            if (ksPropsFile.exists()) {
+            if (ksPropsFile.exists() || System.getenv('ANDROID_KEYSTORE_PATH')) {
                 signingConfig signingConfigs.release
             } else {
                 signingConfig signingConfigs.debug

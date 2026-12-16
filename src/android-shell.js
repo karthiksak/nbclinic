@@ -244,7 +244,7 @@
     if (loginForm && !loginForm.querySelector('.nhc-login-ver')) {
       const ver = document.createElement('div');
       ver.className = 'nhc-login-ver';
-      ver.textContent = 'Noble Clinical OS • v2.0 • Private Portal';
+      ver.textContent = 'Noble Clinical OS • v2.1.0 • Private Portal';
       loginForm.appendChild(ver);
     }
   }
@@ -422,6 +422,9 @@
           }
           if (tab === 'add' && typeof window.resetFormForAdd === 'function') {
             window.resetFormForAdd();
+          }
+          if (typeof window.nhcHaptic === 'function') {
+            window.nhcHaptic('light');
           }
           if (typeof window.switchNav === 'function') {
             window.switchNav(tab);

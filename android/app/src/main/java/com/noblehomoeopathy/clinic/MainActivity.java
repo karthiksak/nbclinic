@@ -12,6 +12,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.speech.RecognizerIntent;
+import android.view.HapticFeedbackConstants;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -294,6 +295,26 @@ public class MainActivity extends BridgeActivity {
                 } catch (Throwable ex) {
                     dispatchJsCallback("window.__nhcOnBiometricResult", "false", "Biometric lock unavailable on this device.");
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public void haptic(final String style) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    if (MainActivity.this.bridge == null || MainActivity.this.bridge.getWebView() == null) return;
+                    WebView webView = MainActivity.this.bridge.getWebView();
+                    String s = style != null ? style.toLowerCase() : "light";
+                    int flag = HapticFeedbackConstants.KEYBOARD_TAP;
+                    if ("error".equals(s) && Build.VERSION.SDK_INT >= 30) {
+                        flag = HapticFeedbackConstants.REJECT;
+                    } else if ("success".equals(s) && Build.VERSION.SDK_INT >= 30) {
+                        flag = HapticFeedbackConstants.CONFIRM;
+                    } else if ("medium".equals(s) || "heavy".equals(s)) {
+                        flag = HapticFeedbackConstants.CONTEXT_CLICK;
+                    }
+                    webView.performHapticFeedback(flag);
+                } catch (Throwable ignored) {}
             });
         }
     }

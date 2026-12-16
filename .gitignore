@@ -1,6 +1,8 @@
 node_modules
 _site
 _android_web
+_assets_dist
+src/_data/assetManifest.json
 .env
 
 ai-agent/

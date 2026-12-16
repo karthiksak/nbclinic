@@ -1,11 +1,15 @@
 {
   "name": "files",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "",
   "main": "script.js",
   "scripts": {
-    "build": "npx @11ty/eleventy",
-    "dev": "npx @11ty/eleventy --serve --port 8080",
+    "build": "node scripts/build-assets.mjs && npx @11ty/eleventy",
+    "dev": "node scripts/build-assets.mjs && npx @11ty/eleventy --serve --port 8080",
+    "test": "node --test tests/unit/*.test.mjs",
+    "verify:ui": "node tests/e2e/verify-clinical-ui.mjs",
+    "verify": "npm run build && node scripts/prepare-android-web.mjs && npm test && npm run verify:ui",
+    "version:bump": "node scripts/bump-version.mjs",
     "android:sync": "npm run build && node scripts/prepare-android-web.mjs && npx cap sync android",
     "ios:sync": "npm run build && node scripts/prepare-android-web.mjs && npx cap sync ios",
     "ios:copy": "npm run build && node scripts/prepare-android-web.mjs && npx cap copy ios",
@@ -40,6 +44,8 @@
   "devDependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^9.2.0",
-    "@capacitor/ios": "^9.2.0"
+    "@capacitor/ios": "^9.2.0",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "esbuild": "^0.28.2"
   }
 }

@@ -7,7 +7,9 @@ on:
     paths:
       - 'ios/**'
       - 'src/**'
-      - 'scripts/prepare-android-web.mjs'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'lib/**'
       - 'capacitor.config.json'
       - 'package.json'
       - '.github/workflows/ios-build.yml'
@@ -26,10 +28,19 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies & sync iOS bundle
+      - name: Cache SwiftPM dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('ios/App/CapApp-SPM/Package.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Install dependencies, sync iOS bundle & run unit/bundle tests
         run: |
           npm ci
           npm run ios:sync
+          npm test
 
       - name: Resolve Swift Package dependencies
         run: |

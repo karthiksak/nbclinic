@@ -18,13 +18,16 @@ private final class WeakNHCMessageHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
-public final class DoctorBridgeViewController: CAPBridgeViewController, WKScriptMessageHandler {
+public final class DoctorBridgeViewController: CAPBridgeViewController, WKScriptMessageHandler, WKNavigationDelegate {
     private var speechEngine: AVAudioEngine?
     private var speechRequest: SFSpeechAudioBufferRecognitionRequest?
     private var speechTask: SFSpeechRecognitionTask?
     private weak var activeSpeechAlert: UIAlertController?
     private var pendingSpeechTargetId: String = ""
     private var latestTranscript: String = ""
+    private var speechInterruptionObserver: NSObjectProtocol?
+    private var activePrintWebView: WKWebView?
+    private var pendingPrintJobName: String = "Noble_Clinic_Document"
 
     override open func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
         let config = super.webViewConfiguration(for: instanceConfiguration)
@@ -45,7 +48,8 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
             openExternalUrl: function(url) { post({ action: 'openExternalUrl', url: String(url || '') }); },
             startVoiceDictation: function(targetId) { post({ action: 'startVoiceDictation', targetId: String(targetId || '') }); },
             canUseBiometric: function() { return \(bioSupported ? "true" : "false"); },
-            authenticateBiometric: function(title, subtitle) { post({ action: 'authenticateBiometric', title: String(title || 'Unlock Noble Clinical OS'), subtitle: String(subtitle || 'Verify Face ID or Passcode') }); }
+            authenticateBiometric: function(title, subtitle) { post({ action: 'authenticateBiometric', title: String(title || 'Unlock Noble Clinical OS'), subtitle: String(subtitle || 'Verify Face ID or Passcode') }); },
+            haptic: function(style) { post({ action: 'haptic', style: String(style || 'light') }); }
           };
           window.NHCNativeBridge = bridgeObj;
           if (!window.NHCAndroidBridge) { window.NHCAndroidBridge = bridgeObj; }
@@ -107,6 +111,11 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
             let title = body["title"] as? String ?? "Unlock Noble Clinical OS"
             let subtitle = body["subtitle"] as? String ?? "Verify Face ID or Passcode"
             authenticateWithBiometrics(title: title, subtitle: subtitle)
+        case "haptic":
+            let style = body["style"] as? String ?? "light"
+            DispatchQueue.main.async { [weak self] in
+                self?.triggerHaptic(style: style)
+            }
         default:
             break
         }
@@ -132,16 +141,67 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
         }
     }
 
+    private func triggerHaptic(style: String) {
+        switch style.lowercased() {
+        case "success":
+            let gen = UINotificationFeedbackGenerator()
+            gen.prepare()
+            gen.notificationOccurred(.success)
+        case "warning":
+            let gen = UINotificationFeedbackGenerator()
+            gen.prepare()
+            gen.notificationOccurred(.warning)
+        case "error":
+            let gen = UINotificationFeedbackGenerator()
+            gen.prepare()
+            gen.notificationOccurred(.error)
+        case "heavy":
+            let gen = UIImpactFeedbackGenerator(style: .heavy)
+            gen.prepare()
+            gen.impactOccurred()
+        case "medium":
+            let gen = UIImpactFeedbackGenerator(style: .medium)
+            gen.prepare()
+            gen.impactOccurred()
+        default:
+            let gen = UIImpactFeedbackGenerator(style: .light)
+            gen.prepare()
+            gen.impactOccurred()
+        }
+    }
+
     private func presentPrintSheet(html: String, jobName: String) {
         guard !html.isEmpty else { return }
+        pendingPrintJobName = jobName.isEmpty ? "Noble_Clinic_Document" : jobName
+
+        let config = WKWebViewConfiguration()
+        let printView = WKWebView(frame: CGRect(x: 0, y: 0, width: 595, height: 842), configuration: config)
+        printView.navigationDelegate = self
+        activePrintWebView = printView
+        printView.loadHTMLString(html, baseURL: nil)
+    }
+
+    public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView === activePrintWebView else { return }
         let printInfo = UIPrintInfo(dictionary: nil)
         printInfo.outputType = .general
-        printInfo.jobName = jobName.isEmpty ? "Noble_Clinic_Document" : jobName
+        printInfo.jobName = pendingPrintJobName
+
+        let formatter = webView.viewPrintFormatter()
+        formatter.perPageContentInsets = UIEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
 
         let controller = UIPrintInteractionController.shared
         controller.printInfo = printInfo
-        controller.printFormatter = UIMarkupTextPrintFormatter(markupText: html)
-        controller.present(animated: true, completionHandler: nil)
+        controller.printFormatter = formatter
+        controller.present(animated: true) { [weak self] _, _, _ in
+            self?.activePrintWebView = nil
+        }
+    }
+
+    public func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if webView === activePrintWebView {
+            activePrintWebView = nil
+        }
     }
 
     private func presentShareSheet(title: String, text: String) {
@@ -227,6 +287,16 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
         activeSpeechAlert = alert
         present(alert, animated: true, completionHandler: nil)
 
+        speechInterruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self = self else { return }
+            self.activeSpeechAlert?.dismiss(animated: true, completion: nil)
+            self.stopSpeechRecognition(deliverResult: !self.latestTranscript.isEmpty)
+        }
+
         speechTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
             guard let self = self else { return }
             if let result = result {
@@ -265,6 +335,10 @@ public final class DoctorBridgeViewController: CAPBridgeViewController, WKScript
         speechTask?.cancel()
         speechTask = nil
         activeSpeechAlert = nil
+        if let observer = speechInterruptionObserver {
+            NotificationCenter.default.removeObserver(observer)
+            speechInterruptionObserver = nil
+        }
 
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
 

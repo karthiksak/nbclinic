@@ -1,4 +1,9 @@
 export default function(eleventyConfig) {
+  eleventyConfig.addPassthroughCopy({ "_assets_dist": "assets" });
+  eleventyConfig.addPassthroughCopy({
+    "node_modules/@fortawesome/fontawesome-free/css/all.min.css": "vendor/fontawesome/css/all.min.css",
+    "node_modules/@fortawesome/fontawesome-free/webfonts": "vendor/fontawesome/webfonts"
+  });
   eleventyConfig.addPassthroughCopy("src/style.css");
   eleventyConfig.addPassthroughCopy("src/android-ui.css");
   eleventyConfig.addPassthroughCopy("src/script.js");

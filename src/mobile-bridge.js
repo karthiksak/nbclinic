@@ -107,6 +107,15 @@
   // ---- Unified Printing, Sharing, Voice Dictation, Biometric Lock & Offline Queue (#4, #5, #8, #15) ----
   const getNativeBridge = () => (typeof window !== 'undefined' && (window.NHCNativeBridge || window.NHCAndroidBridge)) || null;
 
+  window.nhcHaptic = function (style) {
+    try {
+      const nb = getNativeBridge();
+      if (nb && typeof nb.haptic === 'function') {
+        nb.haptic(style || 'light');
+      }
+    } catch (_) {}
+  };
+
   window.nhcPrintHtml = function (html, jobName) {
     const nb = getNativeBridge();
     if (nb && typeof nb.printHtml === 'function') {

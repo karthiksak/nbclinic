@@ -78,6 +78,7 @@
     const cur = getTodayTokenState();
     const nextToken = delta === 0 ? 0 : Math.max(0, (Number(cur.token) || 0) + delta);
     saveTodayTokenState({ date: C().todayDDMMYY(), token: nextToken });
+    if (typeof window.nhcHaptic === 'function') window.nhcHaptic('medium');
     renderTodayDashboard();
   }
 
