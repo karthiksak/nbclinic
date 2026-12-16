@@ -917,8 +917,8 @@
     }
     if (hint) {
       hint.textContent = bioSupported
-        ? (bioEnabled ? 'Enabled — Fingerprint or device lock required when reopening Portal.' : 'Supported on this device — toggle on for 1-tap Fingerprint Unlock.')
-        : 'Biometric / device credential hardware is only available in the native Android APK with a screen lock set.';
+        ? (bioEnabled ? 'Enabled — Biometric / Device Lock required when reopening Portal.' : 'Supported on this device — toggle on for 1-tap Face ID / Fingerprint Unlock.')
+        : 'Biometric / device credential hardware is only available in the native Android / iOS app with a device lock set.';
     }
     renderOfflineQueueList();
   }

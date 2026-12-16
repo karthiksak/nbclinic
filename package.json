@@ -7,6 +7,8 @@
     "build": "npx @11ty/eleventy",
     "dev": "npx @11ty/eleventy --serve --port 8080",
     "android:sync": "npm run build && node scripts/prepare-android-web.mjs && npx cap sync android",
+    "ios:sync": "npm run build && node scripts/prepare-android-web.mjs && npx cap sync ios",
+    "ios:copy": "npm run build && node scripts/prepare-android-web.mjs && npx cap copy ios",
     "android:open": "npx cap open android",
     "android:debug": "npm run android:sync && node scripts/run-gradle.mjs assembleDebug",
     "android:release-apk": "npm run android:sync && node scripts/run-gradle.mjs assembleRelease",
@@ -37,6 +39,7 @@
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",
-    "@capacitor/cli": "^9.2.0"
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
   }
 }

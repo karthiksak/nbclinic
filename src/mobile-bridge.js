@@ -105,9 +105,12 @@
   }
 
   // ---- Unified Printing, Sharing, Voice Dictation, Biometric Lock & Offline Queue (#4, #5, #8, #15) ----
+  const getNativeBridge = () => (typeof window !== 'undefined' && (window.NHCNativeBridge || window.NHCAndroidBridge)) || null;
+
   window.nhcPrintHtml = function (html, jobName) {
-    if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.printHtml === 'function') {
-      window.NHCAndroidBridge.printHtml(html, jobName || 'Noble_Clinic_Document');
+    const nb = getNativeBridge();
+    if (nb && typeof nb.printHtml === 'function') {
+      nb.printHtml(html, jobName || 'Noble_Clinic_Document');
       return true;
     }
     const w = window.open('', '_blank', 'width=860,height=900');
@@ -124,15 +127,17 @@
     if (cleanPhone.length >= 10) {
       const fullPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
       const waUrl = 'https://wa.me/' + fullPhone + '?text=' + encodeURIComponent(text || '');
-      if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.openExternalUrl === 'function') {
-        window.NHCAndroidBridge.openExternalUrl(waUrl);
+      const nb = getNativeBridge();
+      if (nb && typeof nb.openExternalUrl === 'function') {
+        nb.openExternalUrl(waUrl);
       } else {
         window.open(waUrl, '_blank', 'noopener');
       }
       return;
     }
-    if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.shareText === 'function') {
-      window.NHCAndroidBridge.shareText(title || 'Noble Homoeopathy Clinic', text || '');
+    const nb = getNativeBridge();
+    if (nb && typeof nb.shareText === 'function') {
+      nb.shareText(title || 'Noble Homoeopathy Clinic', text || '');
     } else if (navigator.share) {
       navigator.share({ title: title || 'Noble Homoeopathy Clinic', text: text || '' }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -148,7 +153,8 @@
   };
 
   window.nhcStartVoice = function (targetId, onResult, onStatus) {
-    if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.startVoiceDictation === 'function') {
+    const nb = getNativeBridge();
+    if (nb && typeof nb.startVoiceDictation === 'function') {
       window.__nhcVoiceCallbacks[targetId] = function (text) {
         if (text === '__UNAVAILABLE__') {
           if (onStatus) onStatus('Voice dictation service unavailable on this device.', true);
@@ -157,7 +163,7 @@
         if (text && onResult) onResult(text);
       };
       if (onStatus) onStatus('Listening...', false);
-      window.NHCAndroidBridge.startVoiceDictation(targetId);
+      nb.startVoiceDictation(targetId);
       return true;
     }
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -192,8 +198,9 @@
   window.nhcBiometric = {
     isSupported: function () {
       try {
-        if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.canUseBiometric === 'function') {
-          return Boolean(window.NHCAndroidBridge.canUseBiometric());
+        const nb = getNativeBridge();
+        if (nb && typeof nb.canUseBiometric === 'function') {
+          return Boolean(nb.canUseBiometric());
         }
       } catch (_) {}
       return false;
@@ -207,9 +214,10 @@
     },
     authenticate: function (title, subtitle) {
       return new Promise((resolve) => {
-        if (window.NHCAndroidBridge && typeof window.NHCAndroidBridge.authenticateBiometric === 'function') {
+        const nb = getNativeBridge();
+        if (nb && typeof nb.authenticateBiometric === 'function') {
           window.__nhcBioPending = (ok, msg) => resolve({ ok, message: msg });
-          window.NHCAndroidBridge.authenticateBiometric(title || 'Unlock Noble Clinical OS', subtitle || 'Verify fingerprint or screen lock');
+          nb.authenticateBiometric(title || 'Unlock Noble Clinical OS', subtitle || 'Verify Face ID / Fingerprint / Passcode');
           return;
         }
         resolve({ ok: false, message: 'Biometric hardware not available here.' });
@@ -293,7 +301,10 @@
 
     if (plugins.StatusBar) {
       try {
-        plugins.StatusBar.setBackgroundColor({ color: '#f4f8fc' }).catch(() => {});
+        const platform = typeof window.Capacitor.getPlatform === 'function' ? window.Capacitor.getPlatform() : '';
+        if (platform === 'android' && typeof plugins.StatusBar.setBackgroundColor === 'function') {
+          plugins.StatusBar.setBackgroundColor({ color: '#f4f8fc' }).catch(() => {});
+        }
         plugins.StatusBar.setStyle({ style: 'LIGHT' }).catch(() => {});
       } catch (e) {}
     }

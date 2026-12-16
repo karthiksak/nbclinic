@@ -20,5 +20,8 @@ android/local.properties
 android/keystore.properties
 android/**/*.apk
 android/**/*.aab
+ios/App/build/
+ios/App/DerivedData/
+ios/App/CapApp-SPM/symlinks/
 *.keystore
 *.jks
