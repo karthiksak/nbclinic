@@ -4,6 +4,8 @@ export default function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/script.js");
   eleventyConfig.addPassthroughCopy("src/mobile-bridge.js");
   eleventyConfig.addPassthroughCopy("src/android-shell.js");
+  eleventyConfig.addPassthroughCopy("src/clinical-suite.js");
+  eleventyConfig.addPassthroughCopy("src/tracker-clinical-features.js");
   eleventyConfig.addPassthroughCopy("src/diet-plans.js");
   eleventyConfig.addPassthroughCopy("src/qrcode.js");
   eleventyConfig.addPassthroughCopy("src/medicines-tracker.js");

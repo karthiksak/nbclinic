@@ -4,6 +4,7 @@
   "webDir": "_site",
   "server": {
     "androidScheme": "https",
+    "appStartPath": "/tracker/index.html",
     "allowNavigation": [
       "noblehomeo.vercel.app",
       "*.razorpay.com",

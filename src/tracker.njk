@@ -7,7 +7,8 @@
     <title>Secure Patient Tracker - Noble Homoeopathy</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/android-ui.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <style>
         body { background: var(--gradient-hero); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 40px 0; overflow-y: auto;}
         
@@ -206,6 +207,23 @@
         <button class="lang-btn" id="lang-hi" data-lang="hi" onclick="switchLanguage('hi')">हिंदी</button>
     </div>
 
+    <!-- Biometric Lock Gate Overlay (#15) -->
+    <div id="nhc-bio-lock-gate" class="modal-overlay hidden" style="z-index: 3500; opacity: 1; pointer-events: auto; background: rgba(244, 248, 252, 0.98);">
+        <div class="modal-card" style="max-width: 390px; text-align: center; padding: 32px 24px;">
+            <div style="width:68px; height:68px; border-radius:50%; margin:0 auto 14px; background:linear-gradient(135deg,#0284c7,#0ea5e9); color:white; display:flex; align-items:center; justify-content:center; font-size:1.7rem; box-shadow:0 12px 28px rgba(2,132,199,0.28);">
+                <i class="fas fa-fingerprint"></i>
+            </div>
+            <h3 style="margin:0 0 6px; font-size:1.35rem; color:#0f172a;">Portal Locked</h3>
+            <p style="margin:0 0 22px; color:#64748b; font-size:0.9rem;">Verify your fingerprint or screen lock to open Dr. Kokhila's Clinical Workspace.</p>
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px;" onclick="NHCClinicalUI.unlockPortalWithBiometric()">
+                <i class="fas fa-fingerprint"></i> Unlock with Biometrics
+            </button>
+            <button type="button" class="btn btn-secondary" style="width:100%; justify-content:center; margin-top:10px; background:white; border:1px solid #cbd5e1; color:#475569;" onclick="document.getElementById('nhc-bio-lock-gate').classList.add('hidden'); logoutTracker();">
+                Use Password Instead
+            </button>
+        </div>
+    </div>
+
     <!-- Login View -->
     <div class="tracker-container" id="login-view" style="max-width: 500px; margin-top: 100px; min-height: auto;">
         <a href="/" style="position: absolute; top: 20px; left: 20px; color: var(--slate); font-size: 1.2rem;"><i class="fas fa-arrow-left"></i></a>
@@ -245,12 +263,14 @@
         <div class="dashboard-layout">
             <!-- Sidebar Navigation -->
             <div class="sidebar">
+                <button class="sidebar-btn" id="btn-nav-today" onclick="switchNav('today')"><i class="fas fa-calendar-day"></i> Today OPD</button>
                 <button class="sidebar-btn active" id="btn-nav-db" onclick="switchNav('db')"><i class="fas fa-table"></i> Patient Database</button>
                 <button class="sidebar-btn" id="btn-nav-add" onclick="switchNav('add')"><i class="fas fa-user-plus"></i> New Patient</button>
                 <button class="sidebar-btn" id="btn-nav-medicines" onclick="switchNav('medicines')"><i class="fas fa-pills"></i> Medicine Stock</button>
                 <button class="sidebar-btn" id="btn-nav-stats" onclick="switchNav('stats')"><i class="fas fa-chart-bar"></i> Clinical Statistics</button>
-                <button class="sidebar-btn" id="btn-nav-analytics" onclick="switchNav('analytics')"><i class="fas fa-chart-line"></i> Analytics Profile</button>
                 <button class="sidebar-btn" id="btn-nav-feedback-status" onclick="switchNav('feedback-status')"><i class="fas fa-comment-medical"></i> Feedback Status</button>
+                <button class="sidebar-btn" id="btn-nav-tools" onclick="switchNav('tools')"><i class="fas fa-toolbox"></i> Clinic Tools</button>
+                <button class="sidebar-btn" id="btn-nav-analytics" onclick="switchNav('analytics')"><i class="fas fa-chart-line"></i> Analytics &amp; Reports</button>
                 <hr style="border:none; border-top: 1px solid var(--slate-light); margin: 4px 0;">
                 <select id="report-type-select" class="form-control" style="padding: 9px 10px; font-size: 0.84rem; font-weight: 600;">
                     <option value="full">Full Report (All 3)</option>
@@ -269,7 +289,73 @@
 
             <!-- Main Content Area -->
             <div class="main-content">
-                
+                <div id="nhc-offline-queue-bar" class="nhc-offline-banner" style="display:none; background:#fffbeb; border-color:#fde68a; color:#92400e;">
+                    <span id="nhc-offline-queue-bar-text">0 offline changes waiting to sync</span>
+                    <button type="button" onclick="NHCClinicalUI.flushOfflineQueueNow()">Sync Now</button>
+                </div>
+
+                <!-- TODAY OPD SCREEN (#1 & #7) -->
+                <div id="screen-today" class="hidden">
+                    <div class="med-kpi-grid" style="margin-bottom: 14px;">
+                        <div class="med-kpi-card">
+                            <div class="med-kpi-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fas fa-user-check"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Seen Today</div>
+                                <div class="med-kpi-val" id="today-kpi-seen">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card" onclick="NHCClinicalUI.openToolsTab('cashbook')">
+                            <div class="med-kpi-icon" style="background:#dcfce7; color:#15803d;"><i class="fas fa-rupee-sign"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Today's Fees</div>
+                                <div class="med-kpi-val" id="today-kpi-fees" style="color:#15803d;">₹0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card">
+                            <div class="med-kpi-icon" style="background:#fef3c7; color:#b45309;"><i class="fas fa-bell"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Due / Overdue</div>
+                                <div class="med-kpi-val" id="today-kpi-due" style="color:#b45309;">0</div>
+                            </div>
+                        </div>
+                        <div class="med-kpi-card">
+                            <div class="med-kpi-icon" style="background:#eef2ff; color:#4f46e5;"><i class="fas fa-ticket-alt"></i></div>
+                            <div>
+                                <div class="med-kpi-label">Walk-In Token</div>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <div class="med-kpi-val" id="today-kpi-token">#0</div>
+                                    <button type="button" class="nhc-today-chip" onclick="event.stopPropagation(); NHCClinicalUI.bumpTodayToken(1)">+1</button>
+                                    <button type="button" class="nhc-today-chip" style="background:#f1f5f9;color:#475569;" onclick="event.stopPropagation(); NHCClinicalUI.bumpTodayToken(0)">0</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nhc-quick-tools-strip">
+                        <button type="button" class="nhc-tool-pill" onclick="resetFormForAdd(); switchNav('add');"><i class="fas fa-user-plus"></i> + New Patient</button>
+                        <button type="button" class="nhc-tool-pill" onclick="NHCClinicalUI.openToolsTab('upi')"><i class="fas fa-qrcode"></i> Desk UPI QR</button>
+                        <button type="button" class="nhc-tool-pill" onclick="NHCClinicalUI.openToolsTab('cashbook')"><i class="fas fa-book"></i> Cashbook</button>
+                        <button type="button" class="nhc-tool-pill" onclick="NHCClinicalUI.openToolsTab('materia')"><i class="fas fa-book-medical"></i> Materia Medica</button>
+                        <button type="button" class="nhc-tool-pill" onclick="NHCClinicalUI.openToolsTab('reorder')"><i class="fas fa-shopping-cart"></i> Reorder Cart</button>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="chart-box">
+                            <h3><i class="fas fa-calendar-check" style="color:#d97706;"></i> Follow-Ups Due Today / Overdue</h3>
+                            <div id="today-due-list" class="nhc-mini-list"></div>
+                        </div>
+                        <div class="chart-box">
+                            <h3><i class="fas fa-stethoscope" style="color:#0284c7;"></i> Consultations Logged Today</h3>
+                            <div id="today-seen-list" class="nhc-mini-list"></div>
+                        </div>
+                    </div>
+
+                    <div id="today-courier-card" class="chart-box" style="margin-top:14px; display:none;">
+                        <h3><i class="fas fa-shipping-fast" style="color:#9333ea;"></i> Pending Courier Dispatches</h3>
+                        <div id="today-courier-list" class="nhc-mini-list"></div>
+                    </div>
+                </div>
+
                 <!-- VIEW DB SCREEN -->
                 <div id="screen-db">
                     <div id="nhc-offline-patients-banner" class="nhc-offline-banner" style="display:none;">
@@ -380,7 +466,11 @@
                                         <label>Gender (M/F)</label>
                                         <input type="text" id="add-gender" class="form-control" placeholder="M / F">
                                     </div>
-                                    <div class="form-group nhc-span-full">
+                                    <div class="form-group">
+                                        <label>Phone / WhatsApp (#6)</label>
+                                        <input type="tel" id="add-phone" class="form-control" placeholder="10-digit mobile">
+                                    </div>
+                                    <div class="form-group">
                                         <label>Occupation</label>
                                         <input type="text" id="add-occup" class="form-control" placeholder="Optional">
                                     </div>
@@ -391,7 +481,10 @@
                                 <h4 class="nhc-form-section-title" style="color: var(--navy); margin-top: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--slate-light); padding-bottom: 10px;">Clinical Data</h4>
                                 <div class="grid-2">
                                     <div class="form-group">
-                                        <label>Clinical Diagnosis / Symptoms <span style="color:red">*</span></label>
+                                        <label style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span>Clinical Diagnosis / Symptoms <span style="color:red">*</span></span>
+                                            <button type="button" class="nhc-mic-btn" onclick="NHCClinicalUI.dictateInto('add-diagnosis')" title="Dictate Diagnosis"><i class="fas fa-microphone"></i> Speak</button>
+                                        </label>
                                         <input type="text" id="add-diagnosis" class="form-control" required placeholder="Primary diagnosis &amp; chief complaints">
                                     </div>
                                     <div class="form-group">
@@ -408,24 +501,157 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- #2 Quick Rx Builder + Auto Stock Deduct -->
+                                <div class="nhc-rx-builder-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                        <strong style="font-size:0.84rem; color:#0369a1;"><i class="fas fa-prescription"></i> Quick Rx Builder (From Stock)</strong>
+                                        <label style="display:flex; align-items:center; gap:5px; font-size:0.76rem; color:#0f172a; font-weight:700; cursor:pointer;">
+                                            <input type="checkbox" id="rx-auto-deduct" checked> Deduct -1 bottle on save
+                                        </label>
+                                    </div>
+                                    <div class="nhc-rx-grid">
+                                        <div style="position:relative; flex:2;">
+                                            <input type="text" id="rx-remedy-search" class="form-control" placeholder="Search remedy (e.g. Ars Alb, Puls)..." oninput="NHCClinicalUI.renderRxSuggestions()">
+                                            <div id="rx-remedy-suggestions" class="rx-suggestions-dropdown"></div>
+                                        </div>
+                                        <select id="rx-potency" class="form-control">
+                                            <option value="30">30</option>
+                                            <option value="200">200</option>
+                                            <option value="1M">1M</option>
+                                            <option value="10M">10M</option>
+                                            <option value="Q">Q</option>
+                                            <option value="6C">6C</option>
+                                            <option value="3X">3X</option>
+                                            <option value="LM">LM</option>
+                                            <option value="Bios 6X">Bios 6X</option>
+                                            <option value="Bach">Bach</option>
+                                        </select>
+                                        <select id="rx-dosage" class="form-control">
+                                            <option value="4-0-4">4-0-4</option>
+                                            <option value="TDS">TDS</option>
+                                            <option value="BD">BD</option>
+                                            <option value="OD">OD</option>
+                                            <option value="SOS">SOS</option>
+                                            <option value="O/W">O/W</option>
+                                        </select>
+                                        <select id="rx-vehicle" class="form-control">
+                                            <option value="Pills">Pills</option>
+                                            <option value="Drops">Drops</option>
+                                            <option value="Disk">Diskettes</option>
+                                            <option value="Q">Mother Tinc</option>
+                                        </select>
+                                        <button type="button" class="btn btn-primary" style="padding:10px 14px; font-size:0.84rem; justify-content:center;" onclick="NHCClinicalUI.appendRxToForm()">+ Add Rx</button>
+                                    </div>
+                                    <div id="rx-deduct-queue" class="nhc-deduct-queue"></div>
+                                </div>
+
                                 <div class="grid-2">
                                     <div class="form-group">
-                                        <label>Treatment Notes &amp; Prescriptions</label>
+                                        <label style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span>Treatment Notes &amp; Prescriptions</span>
+                                            <button type="button" class="nhc-mic-btn" onclick="NHCClinicalUI.dictateInto('add-notes')" title="Dictate Rx"><i class="fas fa-microphone"></i> Speak</button>
+                                        </label>
                                         <textarea id="add-notes" class="form-control" rows="3" placeholder="Remedies, potencies, dosage..."></textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label>FollowUp Logging</label>
+                                        <label style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span>FollowUp Logging</span>
+                                            <button type="button" class="nhc-mic-btn" onclick="NHCClinicalUI.dictateInto('add-followup')" title="Dictate Follow-Up"><i class="fas fa-microphone"></i> Speak</button>
+                                        </label>
                                         <textarea id="add-followup" class="form-control" rows="3" placeholder="Follow-up observations..."></textarea>
                                     </div>
                                 </div>
+
+                                <!-- #7 Next Follow-Up Due Date -->
+                                <div class="form-group" style="margin-top:4px;">
+                                    <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                                        <span>Next Follow-Up Due Date (#7)</span>
+                                        <span style="display:flex; gap:6px;">
+                                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(7, 'add-next-followup')">+7d</button>
+                                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(15, 'add-next-followup')">+15d</button>
+                                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(30, 'add-next-followup')">+30d</button>
+                                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(45, 'add-next-followup')">+45d</button>
+                                        </span>
+                                    </label>
+                                    <input type="text" id="add-next-followup" class="form-control" placeholder="DD/MM/YY (e.g. 23/12/26)">
+                                </div>
                             </div>
+
+                            <!-- #9 Collapsible Homeopathic Constitutional Profile -->
+                            <details class="nhc-form-card nhc-collapsible-details">
+                                <summary class="nhc-details-summary"><i class="fas fa-dna" style="color:#0284c7;"></i> Constitutional Case Quick-Chips (Optional)</summary>
+                                <div style="padding-top:12px;">
+                                    <div class="form-group">
+                                        <label>Thermal State</label>
+                                        <div class="nhc-quick-chips">
+                                            <button type="button" class="nhc-qchip" data-cons-group="thermal" data-cons-val="Chilly" onclick="NHCClinicalUI.toggleConstitutionalChip('thermal','Chilly')">Chilly</button>
+                                            <button type="button" class="nhc-qchip" data-cons-group="thermal" data-cons-val="Hot" onclick="NHCClinicalUI.toggleConstitutionalChip('thermal','Hot')">Hot</button>
+                                            <button type="button" class="nhc-qchip" data-cons-group="thermal" data-cons-val="Ambithermal" onclick="NHCClinicalUI.toggleConstitutionalChip('thermal','Ambithermal')">Ambithermal</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Predominant Miasm</label>
+                                        <div class="nhc-quick-chips">
+                                            <button type="button" class="nhc-qchip" data-cons-group="miasm" data-cons-val="Psora" onclick="NHCClinicalUI.toggleConstitutionalChip('miasm','Psora')">Psora</button>
+                                            <button type="button" class="nhc-qchip" data-cons-group="miasm" data-cons-val="Sycosis" onclick="NHCClinicalUI.toggleConstitutionalChip('miasm','Sycosis')">Sycosis</button>
+                                            <button type="button" class="nhc-qchip" data-cons-group="miasm" data-cons-val="Syphilis" onclick="NHCClinicalUI.toggleConstitutionalChip('miasm','Syphilis')">Syphilis</button>
+                                            <button type="button" class="nhc-qchip" data-cons-group="miasm" data-cons-val="Tubercular" onclick="NHCClinicalUI.toggleConstitutionalChip('miasm','Tubercular')">Tubercular</button>
+                                        </div>
+                                    </div>
+                                    <div class="grid-3">
+                                        <div class="form-group"><label>Cravings / Aversions</label><input type="text" id="add-cons-cravings" class="form-control" placeholder="e.g. Sweets, Salt, Milk"></div>
+                                        <div class="form-group"><label>Modalities (&lt; / &gt;)</label><input type="text" id="add-cons-modalities" class="form-control" placeholder="e.g. < Night, > Warmth"></div>
+                                        <div class="form-group"><label>Mind / Sleep</label><input type="text" id="add-cons-mind" class="form-control" placeholder="e.g. Anxious, Light sleeper"></div>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- #8 Consultation Mode & Courier Dispatch -->
+                            <details class="nhc-form-card nhc-collapsible-details">
+                                <summary class="nhc-details-summary"><i class="fas fa-truck" style="color:#9333ea;"></i> Visit Mode &amp; Courier Dispatch Tracker (Optional)</summary>
+                                <div style="padding-top:12px;">
+                                    <input type="hidden" id="add-dispatch-mode" value="clinic">
+                                    <div class="nhc-outcome-seg" style="margin-bottom:12px;">
+                                        <button type="button" class="nhc-seg-btn active" data-dispatch-mode-btn="clinic" onclick="NHCClinicalUI.setDispatchMode('clinic')">Clinic Visit</button>
+                                        <button type="button" class="nhc-seg-btn" data-dispatch-mode-btn="courier" onclick="NHCClinicalUI.setDispatchMode('courier')">Courier Dispatch</button>
+                                    </div>
+                                    <div id="nhc-courier-fields" class="grid-3" style="display:none;">
+                                        <div class="form-group">
+                                            <label>Dispatch Status</label>
+                                            <select id="add-dispatch-status" class="form-control">
+                                                <option value="Pending">Pending Packing</option>
+                                                <option value="Packed">Packed</option>
+                                                <option value="Dispatched">Dispatched</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Courier / AWB Ref</label>
+                                            <input type="text" id="add-dispatch-awb" class="form-control" placeholder="DTDC / India Post #">
+                                        </div>
+                                        <div class="form-group nhc-span-full">
+                                            <label>Shipping Address &amp; PIN</label>
+                                            <textarea id="add-dispatch-address" class="form-control" rows="2" placeholder="Full delivery address for parcel label..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
 
                             <div class="nhc-form-card">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                                    <h4 class="nhc-form-section-title" style="color: var(--navy); margin:0; border-bottom: 1px solid var(--slate-light); padding-bottom: 8px; flex:1;">Payment Logs</h4>
+                                    <h4 class="nhc-form-section-title" style="color: var(--navy); margin:0; border-bottom: 1px solid var(--slate-light); padding-bottom: 8px; flex:1;">Payment Logs &amp; Mode</h4>
                                 </div>
                                 <div class="grid-4 fee-input-group">
-                                    <div class="form-group"><label>Fee 1 (₹)</label><input type="number" id="add-fee1" class="form-control"></div>
+                                    <div class="form-group">
+                                        <label>Fee 1 (₹)</label>
+                                        <input type="number" id="add-fee1" class="form-control">
+                                        <select id="add-paymode-1" class="form-control" style="margin-top:5px; padding:6px 8px; font-size:0.78rem;">
+                                            <option value="">Mode</option>
+                                            <option value="UPI">UPI</option>
+                                            <option value="Cash">Cash</option>
+                                            <option value="Card">Card</option>
+                                        </select>
+                                    </div>
                                     <div class="form-group"><label>Fee 2 (₹)</label><input type="number" id="add-fee2" class="form-control"></div>
                                     <div class="form-group"><label>Fee 3 (₹)</label><input type="number" id="add-fee3" class="form-control"></div>
                                 </div>
@@ -573,6 +799,105 @@
                         </table>
                     </div>
                     <div class="cards-view" id="fb-cards-view"></div>
+                </div>
+
+                <!-- CLINIC TOOLS HUB (#10 Materia Medica, #12 Cashbook, #13 Reorder Cart, #14 UPI QR, #15 Security/Sync) -->
+                <div id="screen-tools" class="hidden">
+                    <div class="nhc-quick-tools-strip" style="margin-bottom:14px;">
+                        <button type="button" class="nhc-tool-pill active" data-tools-tab="cashbook" onclick="NHCClinicalUI.setToolsSubtab('cashbook')"><i class="fas fa-book"></i> Cashbook</button>
+                        <button type="button" class="nhc-tool-pill" data-tools-tab="materia" onclick="NHCClinicalUI.setToolsSubtab('materia')"><i class="fas fa-book-medical"></i> Materia Medica</button>
+                        <button type="button" class="nhc-tool-pill" data-tools-tab="reorder" onclick="NHCClinicalUI.setToolsSubtab('reorder')"><i class="fas fa-shopping-cart"></i> Reorder Cart</button>
+                        <button type="button" class="nhc-tool-pill" data-tools-tab="upi" onclick="NHCClinicalUI.setToolsSubtab('upi')"><i class="fas fa-qrcode"></i> Desk UPI QR</button>
+                        <button type="button" class="nhc-tool-pill" data-tools-tab="security" onclick="NHCClinicalUI.setToolsSubtab('security')"><i class="fas fa-shield-alt"></i> Lock &amp; Sync</button>
+                    </div>
+
+                    <!-- #12 Daily Cashbook -->
+                    <div id="tools-panel-cashbook">
+                        <div class="med-kpi-grid">
+                            <div class="med-kpi-card"><div class="med-kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="fas fa-rupee-sign"></i></div><div><div class="med-kpi-label">Today</div><div class="med-kpi-val" id="cb-today-total">₹0</div></div></div>
+                            <div class="med-kpi-card"><div class="med-kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-history"></i></div><div><div class="med-kpi-label">Yesterday</div><div class="med-kpi-val" id="cb-yesterday-total">₹0</div></div></div>
+                            <div class="med-kpi-card"><div class="med-kpi-icon" style="background:#fef3c7;color:#b45309;"><i class="fas fa-calendar-alt"></i></div><div><div class="med-kpi-label">This Month</div><div class="med-kpi-val" id="cb-month-total">₹0</div></div></div>
+                            <div class="med-kpi-card"><div class="med-kpi-icon" style="background:#eef2ff;color:#4f46e5;"><i class="fas fa-users"></i></div><div><div class="med-kpi-label">Seen Today</div><div class="med-kpi-val" id="cb-today-count">0</div></div></div>
+                        </div>
+                        <div class="chart-box" style="margin-top:12px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                <h3 style="margin:0;">Payment Split Today</h3>
+                                <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.shareEndOfDayCashbook()"><i class="fas fa-share-alt"></i> Share EOD Summary</button>
+                            </div>
+                            <div class="nhc-split-row">
+                                <span>UPI: <strong id="cb-split-upi">₹0</strong></span>
+                                <span>Cash: <strong id="cb-split-cash">₹0</strong></span>
+                                <span>Card: <strong id="cb-split-card">₹0</strong></span>
+                                <span>Unspecified: <strong id="cb-split-other">₹0</strong></span>
+                            </div>
+                            <div id="cb-entries-list" class="nhc-mini-list" style="margin-top:12px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- #10 Offline Materia Medica -->
+                    <div id="tools-panel-materia" class="hidden">
+                        <div class="controls-bar" style="margin-bottom:14px;">
+                            <div class="filter-item" style="flex:1;">
+                                <label>Search Remedy / Symptom / Thermal / Modality</label>
+                                <input type="text" id="mm-search-input" class="form-control" placeholder="e.g. Ars Alb, worse midnight, chilly, vertigo..." oninput="NHCClinicalUI.renderMateriaMedicaPanel()">
+                            </div>
+                        </div>
+                        <div id="mm-cards-list" class="mm-cards-grid"></div>
+                    </div>
+
+                    <!-- #13 Smart Reorder Cart -->
+                    <div id="tools-panel-reorder" class="hidden">
+                        <div class="chart-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                                <div>
+                                    <h3 style="margin:0;">Low &amp; Out-of-Stock Reorder Cart</h3>
+                                    <p id="reorder-cart-summary" style="margin:4px 0 0; font-size:0.84rem; color:#64748b;">Checking inventory...</p>
+                                </div>
+                                <button type="button" class="btn btn-primary" style="padding:10px 16px; font-size:0.88rem;" onclick="NHCClinicalUI.shareReorderPurchaseOrder()"><i class="fab fa-whatsapp"></i> Send Purchase Order</button>
+                            </div>
+                            <div id="reorder-cart-list" class="nhc-mini-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- #14 Desk UPI QR Fee Collector -->
+                    <div id="tools-panel-upi" class="hidden">
+                        <div class="chart-box" style="max-width:460px; margin:0 auto; text-align:center;">
+                            <h3 style="justify-content:center;">Desk UPI QR Fee Collector</h3>
+                            <p style="font-size:0.86rem; color:#64748b; margin:0 0 12px;">Scan with GPay, PhonePe, Paytm, or BHIM (<strong>6383095276@upi</strong>)</p>
+                            <div class="nhc-quick-chips" style="justify-content:center; margin-bottom:12px;">
+                                <button type="button" class="nhc-qchip" onclick="NHCClinicalUI.updateDeskUpiQr(500)">₹500</button>
+                                <button type="button" class="nhc-qchip active" onclick="NHCClinicalUI.updateDeskUpiQr(700)">₹700</button>
+                                <button type="button" class="nhc-qchip" onclick="NHCClinicalUI.updateDeskUpiQr(1000)">₹1,000</button>
+                                <button type="button" class="nhc-qchip" onclick="NHCClinicalUI.updateDeskUpiQr(0)">Any Amt</button>
+                            </div>
+                            <div class="grid-2" style="margin-bottom:14px;">
+                                <input type="number" id="upi-qr-amount" class="form-control" value="700" min="0" oninput="NHCClinicalUI.updateDeskUpiQr()" placeholder="Amount ₹">
+                                <input type="text" id="upi-qr-note" class="form-control" value="Noble Homoeopathy Fee" oninput="NHCClinicalUI.updateDeskUpiQr()" placeholder="Note">
+                            </div>
+                            <div style="font-size:1.4rem; font-weight:800; color:#0284c7; margin-bottom:8px;" id="upi-qr-display-amt">₹700</div>
+                            <div id="upi-qr-canvas" style="width:210px; height:210px; margin:0 auto 14px; background:white; padding:10px; border-radius:16px; border:1px solid #e2e8f0;"></div>
+                            <a id="upi-qr-deeplink" href="upi://pay?pa=6383095276@upi&pn=Noble%20Homoeopathy%20Clinic&am=700.00&cu=INR" class="btn btn-primary" style="width:100%; justify-content:center;">Open UPI App</a>
+                        </div>
+                    </div>
+
+                    <!-- #15 Biometric Lock & Offline Queue -->
+                    <div id="tools-panel-security" class="hidden">
+                        <div class="chart-box" style="margin-bottom:14px;">
+                            <h3><i class="fas fa-fingerprint" style="color:#0284c7;"></i> Biometric / Fingerprint App Lock</h3>
+                            <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; padding:10px 0;">
+                                <span style="font-weight:700; color:#0f172a;">Require Fingerprint / Screen Lock when reopening Portal</span>
+                                <input type="checkbox" id="nhc-bio-lock-toggle" style="width:20px; height:20px;" onchange="NHCClinicalUI.toggleBiometricSetting(this.checked)">
+                            </label>
+                            <p id="nhc-bio-lock-hint" style="font-size:0.84rem; color:#64748b; margin:4px 0 0;"></p>
+                        </div>
+                        <div class="chart-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h3 style="margin:0;"><i class="fas fa-cloud-upload-alt" style="color:#0284c7;"></i> Offline Write Queue</h3>
+                                <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.flushOfflineQueueNow()">Sync Queue Now</button>
+                            </div>
+                            <div id="offline-queue-list" class="nhc-mini-list"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- CLINICAL STATISTICS SCREEN -->
@@ -779,6 +1104,66 @@
             <div class="modal-header">
                 <h3 id="modal-name">Patient Name</h3>
                 <p style="color: var(--slate); font-weight: 600;">ID: <span id="modal-id">---</span> | Date: <span id="modal-date">---</span></p>
+                <div id="modal-clinical-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                <div class="nhc-modal-quickbar" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                    <button type="button" id="modal-btn-call" class="nhc-today-chip" onclick="NHCClinicalUI.callPatient()"><i class="fas fa-phone-alt"></i> Call</button>
+                    <button type="button" id="modal-btn-wa" class="nhc-today-chip" style="background:#dcfce7; color:#15803d;" onclick="NHCClinicalUI.whatsappPatient()"><i class="fab fa-whatsapp"></i> WhatsApp Rx</button>
+                    <button type="button" id="modal-btn-quick-fu" class="nhc-today-chip" style="background:#dbeafe; color:#1d4ed8;" onclick="NHCClinicalUI.openQuickFollowupPanel()"><i class="fas fa-plus"></i> Log Follow-Up</button>
+                    <button type="button" id="modal-btn-print-rx" class="nhc-today-chip" style="background:#f3e8ff; color:#7e22ce;" onclick="NHCClinicalUI.printRx()"><i class="fas fa-print"></i> Print Rx/Receipt</button>
+                    <button type="button" id="modal-btn-parcel-label" class="nhc-today-chip" style="background:#fef3c7; color:#92400e; display:none;" onclick="NHCClinicalUI.printParcelLabel()"><i class="fas fa-shipping-fast"></i> Parcel Label</button>
+                </div>
+            </div>
+            <!-- #3 Inline Quick Follow-Up Panel -->
+            <div id="modal-quick-followup-panel" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:14px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <strong style="color:#0369a1; font-size:0.92rem;"><i class="fas fa-calendar-plus"></i> Quick Follow-Up Visit</strong>
+                    <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.repeatPreviousRxIntoFollowup()"><i class="fas fa-redo"></i> Repeat Prev Rx</button>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>Follow-Up Note &amp; Remedies</span>
+                        <button type="button" class="nhc-mic-btn" onclick="NHCClinicalUI.dictateInto('qf-note-text')"><i class="fas fa-microphone"></i> Speak</button>
+                    </label>
+                    <textarea id="qf-note-text" class="form-control" rows="2" placeholder="Observations / repeated or updated remedy..."></textarea>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label id="qf-fee-slot-label">Fee 2 (₹)</label>
+                        <input type="hidden" id="qf-fee-slot" value="2">
+                        <input type="number" id="qf-fee-amount" class="form-control" placeholder="e.g. 500">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Mode</label>
+                        <select id="qf-pay-mode" class="form-control">
+                            <option value="UPI">UPI</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Card">Card</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Feedback Status</label>
+                        <select id="qf-outcome" class="form-control">
+                            <option value="Unknown">Unknown</option>
+                            <option value="Improved">Improved</option>
+                            <option value="Not Improved">Not Improved</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span>Next Visit Due</span>
+                        <span style="display:flex; gap:6px;">
+                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(7, 'qf-next-visit')">+7d</button>
+                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(15, 'qf-next-visit')">+15d</button>
+                            <button type="button" class="nhc-today-chip" onclick="NHCClinicalUI.setNextFollowUpOffset(30, 'qf-next-visit')">+30d</button>
+                        </span>
+                    </label>
+                    <input type="text" id="qf-next-visit" class="form-control" placeholder="DD/MM/YY">
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-secondary" style="flex:1; justify-content:center; background:#fff; border:1px solid #cbd5e1; color:#475569;" onclick="document.getElementById('modal-quick-followup-panel').style.display='none'">Cancel</button>
+                    <button type="button" id="qf-save-btn" class="btn btn-primary" style="flex:2; justify-content:center;" onclick="NHCClinicalUI.saveQuickFollowup()">Save Follow-Up Visit</button>
+                </div>
             </div>
             <div class="modal-body">
                 <div class="grid-3" style="margin-bottom: 16px;">
@@ -814,6 +1199,12 @@
                     <div class="detail-label">Fee History Tracking</div>
                     <div class="detail-value" style="background: #fdf2f8;" id="modal-fees"></div>
                 </div>
+
+                <!-- #11 Visual Patient Visit Timeline -->
+                <details class="nhc-collapsible-details" style="margin-top:12px;">
+                    <summary class="nhc-details-summary"><i class="fas fa-stream" style="color:#0284c7;"></i> Chronological Visit &amp; Remedy Timeline (#11)</summary>
+                    <div id="modal-timeline-panel" class="nhc-timeline-list" style="margin-top:10px;"></div>
+                </details>
 
                 <div style="display:flex; gap:10px; margin-top:16px;">
                     <button type="button" id="modal-btn-edit-patient" class="btn btn-primary" style="flex:1; justify-content:center; padding:12px;">Edit Patient Record</button>
@@ -909,12 +1300,15 @@
     <script src="/mobile-bridge.js"></script>
     <script src="/android-shell.js"></script>
     <script src="/script.js"></script>
+    <script src="/qrcode.js"></script>
     <script src="/medicines-tracker.js"></script>
+    <script src="/clinical-suite.js"></script>
+    <script src="/tracker-clinical-features.js"></script>
 
     <script>
         let currentTrackerScreen = 'db';
         window.currentTrackerScreen = 'db';
-        const ALLOWED_TRACKER_TABS = new Set(['db', 'add', 'medicines', 'stats', 'analytics', 'feedback-status']);
+        const ALLOWED_TRACKER_TABS = new Set(['today', 'db', 'add', 'medicines', 'stats', 'analytics', 'feedback-status', 'tools']);
 
         function getRequestedTrackerTab() {
             try {
@@ -959,47 +1353,34 @@
             window.currentTrackerScreen = screenId;
 
             // Remove active status from all buttons
-            document.getElementById('btn-nav-db').classList.remove('active');
-            document.getElementById('btn-nav-add').classList.remove('active');
-            document.getElementById('btn-nav-medicines').classList.remove('active');
-            document.getElementById('btn-nav-stats').classList.remove('active');
-            document.getElementById('btn-nav-analytics').classList.remove('active');
-            document.getElementById('btn-nav-feedback-status').classList.remove('active');
-            
-            // Hide all screens
-            document.getElementById('screen-db').classList.add('hidden');
-            document.getElementById('screen-add').classList.add('hidden');
-            document.getElementById('screen-medicines').classList.add('hidden');
-            document.getElementById('screen-stats').classList.add('hidden');
-            document.getElementById('screen-analytics').classList.add('hidden');
-            document.getElementById('screen-feedback-status').classList.add('hidden');
+            ['today', 'db', 'add', 'medicines', 'stats', 'analytics', 'feedback-status', 'tools'].forEach(id => {
+                document.getElementById(`btn-nav-${id}`)?.classList.remove('active');
+                document.getElementById(`screen-${id}`)?.classList.add('hidden');
+            });
 
-            if(screenId === 'db') {
-                document.getElementById('btn-nav-db').classList.add('active');
-                document.getElementById('screen-db').classList.remove('hidden');
+            document.getElementById(`btn-nav-${screenId}`)?.classList.add('active');
+            document.getElementById(`screen-${screenId}`)?.classList.remove('hidden');
+
+            if (screenId === 'today') {
+                if (!memoryPatients.length) fetchPatientData();
+                if (window.NHCClinicalUI) window.NHCClinicalUI.renderTodayDashboard();
+            } else if(screenId === 'db') {
                 fetchPatientData(); // Refresh list just in case
             } else if(screenId === 'add') {
-                document.getElementById('btn-nav-add').classList.add('active');
-                document.getElementById('screen-add').classList.remove('hidden');
-                
+                if (window.MedicineTracker && !window.MedicineTracker.getMedicines().length) {
+                    window.MedicineTracker.loadMedicines();
+                }
                 if(typeof event !== 'undefined' && event && event.type === 'click' && event.currentTarget && event.currentTarget.id === 'btn-nav-add') {
                     resetFormForAdd();
                 }
             } else if(screenId === 'medicines') {
-                document.getElementById('btn-nav-medicines').classList.add('active');
-                document.getElementById('screen-medicines').classList.remove('hidden');
                 if (window.MedicineTracker) window.MedicineTracker.loadMedicines();
             } else if(screenId === 'stats') {
-                document.getElementById('btn-nav-stats').classList.add('active');
-                document.getElementById('screen-stats').classList.remove('hidden');
                 calculateStats();
-            } else if(screenId === 'analytics') {
-                document.getElementById('btn-nav-analytics').classList.add('active');
-                document.getElementById('screen-analytics').classList.remove('hidden');
             } else if(screenId === 'feedback-status') {
-                document.getElementById('btn-nav-feedback-status').classList.add('active');
-                document.getElementById('screen-feedback-status').classList.remove('hidden');
                 renderFeedbackStatusDashboard();
+            } else if(screenId === 'tools') {
+                if (window.NHCClinicalUI) window.NHCClinicalUI.setToolsSubtab();
             }
 
             window.dispatchEvent(new CustomEvent('nhc:tracker-tab', { detail: { screenId } }));
@@ -1069,6 +1450,13 @@
             document.getElementById('add-id').readOnly = false;
             syncAddOutcomePills('Unknown');
             toggleExtraFeesGroup(false);
+            if (window.NHCClinicalUI) {
+                window.NHCClinicalUI.setDispatchMode('clinic');
+                window.NHCClinicalUI.populateConstitutionalToForm('');
+                window.NHCClinicalUI.clearPendingDeductions();
+            }
+            const pm1 = document.getElementById('add-paymode-1');
+            if (pm1) pm1.value = '';
             fillNextPatientIdOnForm();
             fillTodayDateOnForm();
         }
@@ -1122,17 +1510,34 @@
         document.addEventListener('DOMContentLoaded', () => {
             const savedToken = getTrackerToken();
             const requestedTab = getRequestedTrackerTab();
+            if (window.NHCClinicalUI) window.NHCClinicalUI.renderOfflineQueueList();
             if (savedToken) {
                 document.getElementById('login-view').classList.add('hidden');
                 document.getElementById('dashboard-view').classList.remove('hidden');
                 document.getElementById('auth-name').innerText = 'Dr. Kokhila';
                 setDoctorLoggedInState(true);
-                fetchPatientData().then(() => {
-                    if (requestedTab) switchNav(requestedTab);
-                });
-                if (requestedTab && requestedTab !== 'db') {
-                    switchNav(requestedTab);
-                }
+                if (window.NHCClinicalUI) window.NHCClinicalUI.checkBiometricGateOnStartup(true);
+                // Yield first paint + FocusEvent to Android UI thread before hydrating patient list
+                requestAnimationFrame(() => setTimeout(() => {
+                    try {
+                        const cachedQuick = JSON.parse(localStorage.getItem('nhc_cache_patients') || 'null');
+                        if (cachedQuick && Array.isArray(cachedQuick.patients) && cachedQuick.patients.length) {
+                            const rawQuick = cachedQuick.patients.filter(p => p && typeof p === 'object');
+                            memoryPatients = window.NHCClinicalUI ? window.NHCClinicalUI.enrichPatientsWithLocalMeta(rawQuick) : rawQuick;
+                            populateFilters(memoryPatients);
+                            applyFiltersAndSort();
+                        }
+                    } catch (_) {}
+                    fetchPatientData().then(() => {
+                        if (requestedTab) switchNav(requestedTab);
+                        if (window.NHCClinicalUI && window.nhcOfflineQueue && window.nhcOfflineQueue.list().length > 0) {
+                            window.NHCClinicalUI.flushOfflineQueueNow();
+                        }
+                    });
+                    if (requestedTab && requestedTab !== 'db') {
+                        switchNav(requestedTab);
+                    }
+                }, 60));
             } else {
                 setDoctorLoggedInState(false);
             }
@@ -1209,6 +1614,12 @@
             btn.disabled = true;
             btn.innerText = "Transmitting to Cloud...";
             
+            const editMatch = memoryPatients.find(x => String(x['Patient ID'] || '').trim() === String(document.getElementById('add-id').value || '').trim());
+            const existingPayModes = (window.NHCClinical && editMatch) ? window.NHCClinical.parsePaymentModes(editMatch['Payment Modes']) : {};
+            const pm1Val = document.getElementById('add-paymode-1')?.value || '';
+            if (pm1Val) existingPayModes['1'] = pm1Val;
+            const serializedPayModes = window.NHCClinical ? window.NHCClinical.serializePaymentModes(existingPayModes) : '';
+
             const pdata = {
                 id: document.getElementById('add-id').value,
                 date: document.getElementById('add-date').value,
@@ -1220,10 +1631,24 @@
                 diagnosis: document.getElementById('add-diagnosis').value,
                 feedbackStatus: document.getElementById('add-feedback-status').value,
                 notes: document.getElementById('add-notes').value,
-                followUp: document.getElementById('add-followup').value
+                followUp: document.getElementById('add-followup').value,
+                phone: document.getElementById('add-phone')?.value || '',
+                nextFollowUp: document.getElementById('add-next-followup')?.value || '',
+                dispatchInfo: window.NHCClinicalUI ? window.NHCClinicalUI.collectDispatchFromForm() : '',
+                paymentModes: serializedPayModes,
+                constitutional: window.NHCClinicalUI ? window.NHCClinicalUI.collectConstitutionalFromForm() : ''
             };
             for (let f = 1; f <= 12; f++) {
                 pdata[`fees${f}`] = document.getElementById(`add-fee${f}`).value;
+            }
+            if (window.NHCClinicalUI) {
+                window.NHCClinicalUI.saveLocalPatientMeta(pdata.id, {
+                    'Phone': pdata.phone,
+                    'Next Follow-Up': pdata.nextFollowUp,
+                    'Dispatch Info': pdata.dispatchInfo,
+                    'Payment Modes': pdata.paymentModes,
+                    'Constitutional': pdata.constitutional
+                });
             }
             
             const endpoint = trackerApi(isEdit ? '/api/edit-patient' : '/api/add-patient');
@@ -1239,6 +1664,7 @@
                 }, 15000);
                 
                 if(res.ok) {
+                    if (window.NHCClinicalUI) await window.NHCClinicalUI.flushPendingRxStockDeductions();
                     statusLabel.style.color = "#10b981";
                     statusLabel.innerText = isEdit ? "Success: Record Updated." : "Success: Logged to database.";
                     statusLabel.style.display = "block";
@@ -1259,9 +1685,25 @@
                     statusLabel.style.display = "block";
                 }
             } catch(err) {
-                statusLabel.style.color = "#f43f5e";
-                statusLabel.innerText = (err && err.name === 'AbortError') ? "Save timed out! Check connection." : "Network transmission failed!";
-                statusLabel.style.display = "block";
+                if (window.nhcOfflineQueue) {
+                    window.nhcOfflineQueue.enqueue({
+                        type: isEdit ? 'edit-patient' : 'add-patient',
+                        patientId: pdata.id,
+                        endpoint: isEdit ? '/api/edit-patient' : '/api/add-patient',
+                        method: 'POST',
+                        payload: pdata,
+                        label: `${isEdit ? 'Edit' : 'New'}: ${pdata.name} (#${pdata.id})`
+                    });
+                    statusLabel.style.color = "#d97706";
+                    statusLabel.innerText = "Saved offline — queued for auto-sync when online.";
+                    statusLabel.style.display = "block";
+                    uiTrackerToast("Saved offline — queued for sync!");
+                    if(!isEdit) resetFormForAdd();
+                } else {
+                    statusLabel.style.color = "#f43f5e";
+                    statusLabel.innerText = (err && err.name === 'AbortError') ? "Save timed out! Check connection." : "Network transmission failed!";
+                    statusLabel.style.display = "block";
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerText = isEdit ? "Update Patient Record" : "Commit Record to Database";
@@ -1269,7 +1711,9 @@
         });
 
         // Load DB
-        let memoryPatients = []; 
+        let memoryPatients = [];
+        window.getMemoryPatients = () => memoryPatients;
+        window.getTrackerToken = getTrackerToken;
         let filteredPatients = [];
         let currentSortField = 'Date';
         let currentSortOrder = 'desc';
@@ -1286,7 +1730,8 @@
                 if(res.ok) {
                     const data = await res.json().catch(() => null);
                     if (!Array.isArray(data)) throw new Error('Invalid data response');
-                    memoryPatients = data.filter(p => p && typeof p === 'object');
+                    const rawList = data.filter(p => p && typeof p === 'object');
+                    memoryPatients = window.NHCClinicalUI ? window.NHCClinicalUI.enrichPatientsWithLocalMeta(rawList) : rawList;
                     try {
                         localStorage.setItem('nhc_cache_patients', JSON.stringify({
                             savedAt: new Date().toISOString(),
@@ -1295,9 +1740,10 @@
                     } catch (_) {}
                     if (offlineBanner) offlineBanner.style.display = 'none';
                     populateFilters(memoryPatients);
-                    calculateStats(); // Pre-calculate statistics
-                    renderFeedbackStatusDashboard();
                     applyFiltersAndSort();
+                    if (currentTrackerScreen === 'stats') calculateStats();
+                    if (currentTrackerScreen === 'feedback-status') renderFeedbackStatusDashboard();
+                    if (currentTrackerScreen === 'today' && window.NHCClinicalUI) window.NHCClinicalUI.renderTodayDashboard();
                 } else if (res.status === 401) {
                     logoutTracker();
                 } else {
@@ -1312,11 +1758,13 @@
                     if (cachedRaw) {
                         const cached = JSON.parse(cachedRaw);
                         if (cached && Array.isArray(cached.patients)) {
-                            memoryPatients = cached.patients.filter(p => p && typeof p === 'object');
+                            const rawCached = cached.patients.filter(p => p && typeof p === 'object');
+                            memoryPatients = window.NHCClinicalUI ? window.NHCClinicalUI.enrichPatientsWithLocalMeta(rawCached) : rawCached;
                             populateFilters(memoryPatients);
-                            calculateStats();
-                            renderFeedbackStatusDashboard();
                             applyFiltersAndSort();
+                            if (currentTrackerScreen === 'stats') calculateStats();
+                            if (currentTrackerScreen === 'feedback-status') renderFeedbackStatusDashboard();
+                            if (currentTrackerScreen === 'today' && window.NHCClinicalUI) window.NHCClinicalUI.renderTodayDashboard();
                             restored = true;
                             if (offlineBanner) {
                                 const timeLabel = cached.savedAt ? new Date(cached.savedAt).toLocaleString('en-IN') : 'earlier';
@@ -1571,58 +2019,80 @@
                 return;
             }
 
-            dataArray.forEach((p) => {
+            const isMobileViewport = window.innerWidth <= 992;
+            const tableFrag = document.createDocumentFragment();
+            const cardFrag = document.createDocumentFragment();
+            const cardLimit = window._nhcMobileCardLimit || 25;
+            const visibleSlice = isMobileViewport ? dataArray.slice(0, cardLimit) : dataArray;
+
+            visibleSlice.forEach((p) => {
                 // Real data index in memoryPatients for callbacks
                 const trueIdx = memoryPatients.indexOf(p);
                 const fbBadge = getFeedbackBadgeHtml(p['Feedback Status']);
                 const totalFee = getPatientFeeTotal(p);
                 const ageSex = [p['Age'] ? `${p['Age']}y` : '', p['Gender'] || ''].filter(Boolean).join(' • ') || '—';
 
-                // Table Row (Desktop)
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${escapeTrackerHtml(p['Date'] || '')}</td>
-                    <td style="font-weight: 700; color: var(--navy);">${escapeTrackerHtml(p['Patient ID'] || '')}</td>
-                    <td style="font-weight: 800; color: var(--primary-dark);">${escapeTrackerHtml(p['Patient Name'] || '')}</td>
-                    <td>${escapeTrackerHtml(p['City'] || '')}</td>
-                    <td><div style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeTrackerHtml(p['Diagnosis'] || '')}</div></td>
-                    <td>${fbBadge}</td>
-                    <td style="text-align:center; white-space:nowrap;">
-                        <button class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})" title="View Details"><i class="fas fa-eye"></i></button>
-                        <button class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})" title="Edit Patient"><i class="fas fa-edit"></i></button>
-                        <button class="btn-action btn-delete" onclick="triggerDeleteWorkflow(${trueIdx})" title="Delete Patient"><i class="fas fa-trash"></i></button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-
-                // Card View (Mobile)
-                const card = document.createElement('div');
-                card.className = 'patient-card';
-                card.innerHTML = `
-                    <div class="nhc-card-tap" onclick="openDetailsModal(${trueIdx})">
-                        <div class="card-header">
-                            <span class="card-date">${escapeTrackerHtml(p['Date'] || '')}</span>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                ${totalFee > 0 ? `<span class="nhc-fee-pill">₹${totalFee.toLocaleString('en-IN')}</span>` : ''}
-                                <span class="card-id">#${escapeTrackerHtml(p['Patient ID'] || '')}</span>
+                if (!isMobileViewport) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${escapeTrackerHtml(p['Date'] || '')}</td>
+                        <td style="font-weight: 700; color: var(--navy);">${escapeTrackerHtml(p['Patient ID'] || '')}</td>
+                        <td style="font-weight: 800; color: var(--primary-dark);">${escapeTrackerHtml(p['Patient Name'] || '')}</td>
+                        <td>${escapeTrackerHtml(p['City'] || '')}</td>
+                        <td><div style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeTrackerHtml(p['Diagnosis'] || '')}</div></td>
+                        <td>${fbBadge}</td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <button class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})" title="View Details"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})" title="Edit Patient"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-delete" onclick="triggerDeleteWorkflow(${trueIdx})" title="Delete Patient"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tableFrag.appendChild(tr);
+                } else {
+                    const card = document.createElement('div');
+                    card.className = 'patient-card';
+                    card.innerHTML = `
+                        <div class="nhc-card-tap" onclick="openDetailsModal(${trueIdx})">
+                            <div class="card-header">
+                                <span class="card-date">${escapeTrackerHtml(p['Date'] || '')}</span>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    ${totalFee > 0 ? `<span class="nhc-fee-pill">₹${totalFee.toLocaleString('en-IN')}</span>` : ''}
+                                    <span class="card-id">#${escapeTrackerHtml(p['Patient ID'] || '')}</span>
+                                </div>
+                            </div>
+                            <span class="card-name">${escapeTrackerHtml(p['Patient Name'] || '')}</span>
+                            <div class="card-diagnosis">${escapeTrackerHtml(p['Diagnosis'] || 'No diagnosis recorded')}</div>
+                            <div class="card-meta" style="flex-wrap:wrap; gap:6px;">
+                                <span class="nhc-meta-chip">${escapeTrackerHtml(ageSex)}</span>
+                                ${p['City'] ? `<span class="nhc-meta-chip">${escapeTrackerHtml(p['City'])}</span>` : ''}
+                                <span>${fbBadge}</span>
                             </div>
                         </div>
-                        <span class="card-name">${escapeTrackerHtml(p['Patient Name'] || '')}</span>
-                        <div class="card-diagnosis">${escapeTrackerHtml(p['Diagnosis'] || 'No diagnosis recorded')}</div>
-                        <div class="card-meta" style="flex-wrap:wrap; gap:6px;">
-                            <span class="nhc-meta-chip">${escapeTrackerHtml(ageSex)}</span>
-                            ${p['City'] ? `<span class="nhc-meta-chip">${escapeTrackerHtml(p['City'])}</span>` : ''}
-                            <span>${fbBadge}</span>
+                        <div class="card-actions">
+                            <button type="button" class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})">View Details</button>
+                            <button type="button" class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})">Edit</button>
+                            <button type="button" class="btn-action btn-delete" onclick="triggerDeleteWorkflow(${trueIdx})" aria-label="Delete Patient" title="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                         </div>
-                    </div>
-                    <div class="card-actions">
-                        <button type="button" class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})">View Details</button>
-                        <button type="button" class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})">Edit</button>
-                        <button type="button" class="btn-action btn-delete" onclick="triggerDeleteWorkflow(${trueIdx})" aria-label="Delete Patient" title="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                    </div>
-                `;
-                cardContainer.appendChild(card);
+                    `;
+                    cardFrag.appendChild(card);
+                }
             });
+
+            if (!isMobileViewport) tbody.appendChild(tableFrag);
+            else {
+                cardContainer.appendChild(cardFrag);
+                if (dataArray.length > visibleSlice.length) {
+                    const moreBtn = document.createElement('button');
+                    moreBtn.type = 'button';
+                    moreBtn.className = 'nhc-more-fees-btn';
+                    moreBtn.textContent = `Show More Patients (${visibleSlice.length} of ${dataArray.length})`;
+                    moreBtn.onclick = () => {
+                        window._nhcMobileCardLimit = (window._nhcMobileCardLimit || 25) + 30;
+                        renderTable(filteredPatients);
+                    };
+                    cardContainer.appendChild(moreBtn);
+                }
+            }
         }
 
         // Global Event Listeners
@@ -1682,6 +2152,7 @@
                 }
             });
             document.getElementById('modal-fees').innerText = feeString.length > 0 ? `${feeString.join(' | ')} (Total: ₹${feeSum.toLocaleString('en-IN')})` : 'No fees logged.';
+            if (window.NHCClinicalUI) window.NHCClinicalUI.renderDetailsExtras(trueIdx);
 
             document.getElementById('details-modal').classList.add('active');
         }
@@ -1734,6 +2205,18 @@
             syncAddOutcomePills(normSt);
             document.getElementById('add-notes').value = p['Treatment Notes'] || '';
             document.getElementById('add-followup').value = p['FollowUp Notes'] || '';
+            if (document.getElementById('add-phone')) document.getElementById('add-phone').value = p['Phone'] || '';
+            if (document.getElementById('add-next-followup')) document.getElementById('add-next-followup').value = p['Next Follow-Up'] || '';
+            const pm1El = document.getElementById('add-paymode-1');
+            if (pm1El && window.NHCClinical) {
+                const pmodes = window.NHCClinical.parsePaymentModes(p['Payment Modes']);
+                pm1El.value = pmodes['1'] || '';
+            }
+            if (window.NHCClinicalUI) {
+                window.NHCClinicalUI.populateDispatchToForm(p['Dispatch Info'] || '');
+                window.NHCClinicalUI.populateConstitutionalToForm(p['Constitutional'] || '');
+                window.NHCClinicalUI.clearPendingDeductions();
+            }
             
             let hasExtraFees = false;
             for (let f = 1; f <= 12; f++) {

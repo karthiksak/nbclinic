@@ -10,7 +10,7 @@
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.noblehomoeopathy.clinic"
             android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
-            <extra android:name="nhc_route" android:value="/tracker/?tab=db" />
+            <extra android:name="nhc_route" android:value="/tracker/index.html?tab=db" />
         </intent>
     </shortcut>
     <shortcut
@@ -23,7 +23,7 @@
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.noblehomoeopathy.clinic"
             android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
-            <extra android:name="nhc_route" android:value="/tracker/?tab=add" />
+            <extra android:name="nhc_route" android:value="/tracker/index.html?tab=add" />
         </intent>
     </shortcut>
     <shortcut
@@ -36,7 +36,7 @@
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.noblehomoeopathy.clinic"
             android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
-            <extra android:name="nhc_route" android:value="/tracker/?tab=medicines" />
+            <extra android:name="nhc_route" android:value="/tracker/index.html?tab=medicines" />
         </intent>
     </shortcut>
 </shortcuts>

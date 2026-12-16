@@ -16,7 +16,7 @@
 
   // Ensure native Android APK is strictly Doctor-only (never expose customer site)
   if (window.NHC_IS_MOBILE_APP && !window.location.pathname.startsWith('/tracker')) {
-    window.location.replace('/tracker/');
+    window.location.replace('/tracker/index.html');
     return;
   }
 
@@ -137,11 +137,13 @@
   }
 
   const SCREEN_TITLES = {
+    today: "Today's OPD",
     db: 'Patient Database',
     add: 'Register / Edit Patient',
     medicines: 'Medicine Stock',
     'feedback-status': 'Patient Outcomes',
     stats: 'Clinical Statistics',
+    tools: 'Clinic Tools Hub',
     analytics: 'Reports & Tools'
   };
 
@@ -166,7 +168,9 @@
     let activeBtn = null;
     nav.querySelectorAll('.nhc-doc-bnav-btn').forEach((btn) => {
       const target = btn.getAttribute('data-tab');
-      const isMoreActive = target === 'more' && (screenId === 'stats' || screenId === 'analytics');
+      const isMoreActive = target === 'more' && (
+        screenId === 'feedback-status' || screenId === 'stats' || screenId === 'analytics' || screenId === 'tools'
+      );
       const isAct = target === screenId || isMoreActive;
       btn.classList.toggle('active', isAct);
       if (isAct) activeBtn = btn;
@@ -374,6 +378,10 @@
       bnav.setAttribute('aria-label', 'Doctor Navigation');
       bnav.innerHTML = `
         <div class="nhc-bnav-liquid-indicator" id="nhc-bnav-liquid-pill" aria-hidden="true"></div>
+        <button type="button" class="nhc-doc-bnav-btn" data-tab="today">
+          <span class="nhc-doc-bnav-pill">${iconSvg('outcomes', 'currentColor', 20)}</span>
+          <span class="nhc-doc-bnav-lbl">Today</span>
+        </button>
         <button type="button" class="nhc-doc-bnav-btn active" data-tab="db">
           <span class="nhc-doc-bnav-pill">${iconSvg('patients', 'currentColor', 20)}</span>
           <span class="nhc-doc-bnav-lbl">Patients</span>
@@ -385,10 +393,6 @@
         <button type="button" class="nhc-doc-bnav-btn" data-tab="medicines">
           <span class="nhc-doc-bnav-pill">${iconSvg('medicines', 'currentColor', 20)}</span>
           <span class="nhc-doc-bnav-lbl">Medicines</span>
-        </button>
-        <button type="button" class="nhc-doc-bnav-btn" data-tab="feedback-status">
-          <span class="nhc-doc-bnav-pill">${iconSvg('outcomes', 'currentColor', 20)}</span>
-          <span class="nhc-doc-bnav-lbl">Outcomes</span>
         </button>
         <button type="button" class="nhc-doc-bnav-btn" data-tab="more">
           <span class="nhc-doc-bnav-pill">${iconSvg('more', 'currentColor', 20)}</span>
@@ -430,11 +434,53 @@
             <button type="button" class="nhc-sheet-close" id="nhc-close-more-sheet" aria-label="Close">&times;</button>
           </div>
           <div class="nhc-doc-sheet-list">
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="feedback-status">
+              <span class="nhc-sheet-ico is-blue">${iconSvg('outcomes', '#0284c7', 20)}</span>
+              <div>
+                <strong>Patient Outcomes</strong>
+                <span>Track Improved / Not Improved &amp; quick updates</span>
+              </div>
+            </button>
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="tool-cashbook">
+              <span class="nhc-sheet-ico is-amber">${iconSvg('chart', '#15803d', 20)}</span>
+              <div>
+                <strong>Daily Cashbook &amp; UPI Split</strong>
+                <span>Today / Month collections &amp; EOD summary</span>
+              </div>
+            </button>
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="tool-upi">
+              <span class="nhc-sheet-ico is-blue">${iconSvg('sliders', '#0284c7', 20)}</span>
+              <div>
+                <strong>Desk UPI QR Fee Collector</strong>
+                <span>Instant clinic QR for ₹500 / ₹700 / custom fee</span>
+              </div>
+            </button>
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="tool-materia">
+              <span class="nhc-sheet-ico is-rose">${iconSvg('medicines', '#7e22ce', 20)}</span>
+              <div>
+                <strong>Offline Materia Medica</strong>
+                <span>Keynotes, thermals &amp; live bottle stock lookup</span>
+              </div>
+            </button>
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="tool-reorder">
+              <span class="nhc-sheet-ico is-amber">${iconSvg('wrench', '#d97706', 20)}</span>
+              <div>
+                <strong>Low-Stock Reorder Cart</strong>
+                <span>One-tap WhatsApp / PO for Out &amp; Low remedies</span>
+              </div>
+            </button>
             <button type="button" class="nhc-doc-sheet-item" data-doc-action="stats">
               <span class="nhc-sheet-ico is-amber">${iconSvg('chart', '#d97706', 20)}</span>
               <div>
                 <strong>Clinical Statistics</strong>
                 <span>Patient counts, revenue, locations &amp; diagnoses</span>
+              </div>
+            </button>
+            <button type="button" class="nhc-doc-sheet-item" data-doc-action="tool-security">
+              <span class="nhc-sheet-ico is-slate">${iconSvg('sync', '#0f172a', 20)}</span>
+              <div>
+                <strong>Biometric Lock &amp; Offline Queue</strong>
+                <span>Fingerprint app lock &amp; offline pending writes</span>
               </div>
             </button>
             <button type="button" class="nhc-doc-sheet-item" data-doc-action="analytics">
@@ -472,7 +518,9 @@
         btn.onclick = () => {
           const act = btn.getAttribute('data-doc-action');
           closeMoreSheet();
-          if (act === 'stats' || act === 'analytics') {
+          if (act.startsWith('tool-') && window.NHCClinicalUI) {
+            window.NHCClinicalUI.openToolsTab(act.slice(5));
+          } else if (act === 'feedback-status' || act === 'stats' || act === 'analytics') {
             if (typeof window.switchNav === 'function') window.switchNav(act);
           } else if (act === 'sync') {
             triggerDoctorSync();

@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.speech.RecognizerIntent;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -18,15 +19,39 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import java.util.ArrayList;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
 
     private WebView activePrintWebView;
+    private String pendingSpeechTargetId = "";
+    private ActivityResultLauncher<Intent> speechLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        speechLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                String targetId = pendingSpeechTargetId != null ? pendingSpeechTargetId : "";
+                pendingSpeechTargetId = "";
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                    String spoken = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                    dispatchJsCallback("window.__nhcOnVoiceResult", targetId, spoken);
+                } else {
+                    dispatchJsCallback("window.__nhcOnVoiceResult", targetId, "");
+                }
+            }
+        );
         super.onCreate(savedInstanceState);
         try {
             EdgeToEdge.enable(this);
@@ -64,16 +89,6 @@ public class MainActivity extends BridgeActivity {
                     }
                 });
                 handleShortcutIntent(getIntent());
-                String initialRoute = getIntent() != null ? getIntent().getStringExtra("nhc_route") : null;
-                if (initialRoute == null || initialRoute.trim().isEmpty()) {
-                    webView.post(() -> {
-                        try {
-                            if (!isFinishing() && !isDestroyed()) {
-                                webView.loadUrl("https://localhost/tracker/");
-                            }
-                        } catch (Throwable ignored) {}
-                    });
-                }
             }
         } catch (Throwable ignored) {}
     }
@@ -189,6 +204,111 @@ public class MainActivity extends BridgeActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void shareText(final String title, final String text) {
+            if (text == null || text.trim().isEmpty()) return;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("text/plain");
+                    sendIntent.putExtra(Intent.EXTRA_TEXT, text);
+                    if (title != null && !title.trim().isEmpty()) {
+                        sendIntent.putExtra(Intent.EXTRA_SUBJECT, title);
+                    }
+                    startActivity(Intent.createChooser(sendIntent, title != null ? title : "Share"));
+                } catch (Throwable ex) {
+                    Toast.makeText(MainActivity.this, "No sharing app available.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void startVoiceDictation(final String targetId) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    if (isFinishing() || isDestroyed()) return;
+                    pendingSpeechTargetId = targetId != null ? targetId : "";
+                    Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN");
+                    intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak clinical notes...");
+                    speechLauncher.launch(intent);
+                } catch (ActivityNotFoundException ex) {
+                    Toast.makeText(MainActivity.this, "Voice typing service unavailable on this device.", Toast.LENGTH_SHORT).show();
+                    dispatchJsCallback("window.__nhcOnVoiceResult", targetId != null ? targetId : "", "__UNAVAILABLE__");
+                } catch (Throwable ex) {
+                    dispatchJsCallback("window.__nhcOnVoiceResult", targetId != null ? targetId : "", "");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean canUseBiometric() {
+            try {
+                BiometricManager bm = BiometricManager.from(MainActivity.this);
+                int authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK
+                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+                return bm.canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void authenticateBiometric(final String title, final String subtitle) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    if (isFinishing() || isDestroyed()) return;
+                    BiometricPrompt.AuthenticationCallback cb = new BiometricPrompt.AuthenticationCallback() {
+                        @Override
+                        public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                            dispatchJsCallback("window.__nhcOnBiometricResult", "true", "Unlocked");
+                        }
+
+                        @Override
+                        public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                            dispatchJsCallback("window.__nhcOnBiometricResult", "false", errString.toString());
+                        }
+
+                        @Override
+                        public void onAuthenticationFailed() {
+                            // Prompt stays open for retry
+                        }
+                    };
+                    BiometricPrompt prompt = new BiometricPrompt(
+                            MainActivity.this,
+                            ContextCompat.getMainExecutor(MainActivity.this),
+                            cb
+                    );
+                    BiometricPrompt.PromptInfo.Builder infoBuilder = new BiometricPrompt.PromptInfo.Builder()
+                            .setTitle(title != null && !title.isEmpty() ? title : "Unlock Noble Clinical OS")
+                            .setSubtitle(subtitle != null && !subtitle.isEmpty() ? subtitle : "Verify identity to open Doctor Portal")
+                            .setAllowedAuthenticators(
+                                BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                | BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                            );
+                    prompt.authenticate(infoBuilder.build());
+                } catch (Throwable ex) {
+                    dispatchJsCallback("window.__nhcOnBiometricResult", "false", "Biometric lock unavailable on this device.");
+                }
+            });
+        }
+    }
+
+    private void dispatchJsCallback(final String fnName, final String arg1, final String arg2) {
+        try {
+            if (this.bridge == null || this.bridge.getWebView() == null) return;
+            final WebView webView = this.bridge.getWebView();
+            final String js = "if (typeof " + fnName + " === 'function') { "
+                    + fnName + "(" + JSONObject.quote(arg1 != null ? arg1 : "") + ", "
+                    + JSONObject.quote(arg2 != null ? arg2 : "") + "); }";
+            webView.post(() -> {
+                try {
+                    webView.evaluateJavascript(js, null);
+                } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
     }
 
     private void doWebViewPrint(String htmlContent, String jobName) {

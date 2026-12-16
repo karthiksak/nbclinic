@@ -417,6 +417,9 @@
       if (Array.isArray(data.medicines)) {
         state.medicines = data.medicines.filter(m => m && m.id && m.name);
       }
+      try {
+        localStorage.setItem('nhc_cache_medicines', JSON.stringify({ ts: Date.now(), medicines: state.medicines }));
+      } catch (e) {}
       updateKPIs();
       applyFiltersAndSort();
       showToast(`${med.name} (${med.potency}) stock updated to ${nextQty}.`);
@@ -723,8 +726,20 @@
 
   document.addEventListener('DOMContentLoaded', init);
 
+  function getMedicines() {
+    if (Array.isArray(state.medicines) && state.medicines.length > 0) {
+      return state.medicines.slice();
+    }
+    try {
+      const cached = JSON.parse(localStorage.getItem('nhc_cache_medicines') || 'null');
+      if (cached && Array.isArray(cached.medicines)) return cached.medicines;
+    } catch (_) {}
+    return [];
+  }
+
   window.MedicineTracker = {
     loadMedicines,
+    getMedicines,
     openAddModal,
     openEditModal,
     closeModal,
