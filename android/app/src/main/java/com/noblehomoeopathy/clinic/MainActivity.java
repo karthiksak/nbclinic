@@ -42,6 +42,10 @@ public class MainActivity extends BridgeActivity {
                 }
             });
             handleShortcutIntent(getIntent());
+            String initialRoute = getIntent() != null ? getIntent().getStringExtra("nhc_route") : null;
+            if (initialRoute == null || initialRoute.trim().isEmpty()) {
+                webView.post(() -> webView.loadUrl("https://localhost/tracker/"));
+            }
         }
     }
 

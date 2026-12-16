@@ -550,6 +550,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="cards-view" id="fb-cards-view"></div>
                 </div>
 
                 <!-- CLINICAL STATISTICS SCREEN -->
@@ -746,7 +747,6 @@
 
             </div>
         </div>
-        <button type="button" id="nhc-tracker-fab" class="nhc-tracker-fab" onclick="handleTrackerFabClick()"><i class="fas fa-user-plus"></i> Add Patient</button>
     </div>
 
     <!-- Patient Details Modal -->
@@ -884,6 +884,7 @@
 
     <script>
         let currentTrackerScreen = 'db';
+        window.currentTrackerScreen = 'db';
         const ALLOWED_TRACKER_TABS = new Set(['db', 'add', 'medicines', 'stats', 'analytics', 'feedback-status']);
 
         function getRequestedTrackerTab() {
@@ -895,26 +896,10 @@
             return null;
         }
 
-        function updateTrackerFab(screenId) {
-            const fab = document.getElementById('nhc-tracker-fab');
-            if (!fab) return;
-            if (screenId === 'db' || screenId === 'feedback-status') {
-                fab.innerHTML = '<i class="fas fa-user-plus"></i> Add Patient';
-                fab.classList.add('visible');
-            } else if (screenId === 'medicines') {
-                fab.innerHTML = '<i class="fas fa-plus"></i> Add Medicine';
-                fab.classList.add('visible');
-            } else {
-                fab.classList.remove('visible');
-            }
-        }
-
-        function handleTrackerFabClick() {
-            if (currentTrackerScreen === 'medicines') {
-                if (window.MedicineTracker) window.MedicineTracker.openAddModal();
-            } else {
-                resetFormForAdd();
-                switchNav('add');
+        function setDoctorLoggedInState(isLoggedIn) {
+            document.body.classList.toggle('nhc-doc-logged-in', Boolean(isLoggedIn));
+            if (isLoggedIn) {
+                window.dispatchEvent(new CustomEvent('nhc:tracker-tab', { detail: { screenId: currentTrackerScreen || 'db' } }));
             }
         }
 
@@ -942,6 +927,7 @@
         function switchNav(screenId) {
             if (!ALLOWED_TRACKER_TABS.has(screenId)) screenId = 'db';
             currentTrackerScreen = screenId;
+            window.currentTrackerScreen = screenId;
 
             // Remove active status from all buttons
             document.getElementById('btn-nav-db').classList.remove('active');
@@ -987,7 +973,7 @@
                 renderFeedbackStatusDashboard();
             }
 
-            updateTrackerFab(screenId);
+            window.dispatchEvent(new CustomEvent('nhc:tracker-tab', { detail: { screenId } }));
             try {
                 const activeBtn = document.getElementById(`btn-nav-${screenId}`);
                 if (activeBtn && activeBtn.scrollIntoView) {
@@ -1039,7 +1025,7 @@
             memoryPatients = [];
             document.getElementById('dashboard-view').classList.add('hidden');
             document.getElementById('login-view').classList.remove('hidden');
-            updateTrackerFab('');
+            setDoctorLoggedInState(false);
         }
 
         // Restore active portal session on reload if token is valid
@@ -1050,15 +1036,15 @@
                 document.getElementById('login-view').classList.add('hidden');
                 document.getElementById('dashboard-view').classList.remove('hidden');
                 document.getElementById('auth-name').innerText = 'Dr. Kokhila';
+                setDoctorLoggedInState(true);
                 fetchPatientData().then(() => {
                     if (requestedTab) switchNav(requestedTab);
-                    else updateTrackerFab(currentTrackerScreen);
                 });
                 if (requestedTab && requestedTab !== 'db') {
                     switchNav(requestedTab);
-                } else {
-                    updateTrackerFab('db');
                 }
+            } else {
+                setDoctorLoggedInState(false);
             }
         });
 
@@ -1089,15 +1075,13 @@
                     document.getElementById('login-view').classList.add('hidden');
                     document.getElementById('dashboard-view').classList.remove('hidden');
                     document.getElementById('auth-name').innerText = data.user;
+                    setDoctorLoggedInState(true);
                     const requestedTab = getRequestedTrackerTab();
                     fetchPatientData().then(() => {
                         if (requestedTab) switchNav(requestedTab);
-                        else updateTrackerFab(currentTrackerScreen);
                     });
                     if (requestedTab && requestedTab !== 'db') {
                         switchNav(requestedTab);
-                    } else {
-                        updateTrackerFab('db');
                     }
                 } else {
                     loginErrEl.innerText = data.message || "Invalid Credentials";
@@ -1670,6 +1654,7 @@
 
         function renderFeedbackQueue() {
             const tbody = document.getElementById('fb-queue-body');
+            const cardsEl = document.getElementById('fb-cards-view');
             if (!tbody) return;
 
             const search = (document.getElementById('fb-search')?.value || '').trim().toLowerCase();
@@ -1682,6 +1667,7 @@
 
             if (rows.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 30px; color: var(--slate);">No patient records match this feedback filter.</td></tr>';
+                if (cardsEl) cardsEl.innerHTML = '<div style="text-align:center; padding:24px; color:var(--slate); background:white; border-radius:14px;">No patient records match this feedback filter.</div>';
                 return;
             }
 
@@ -1714,6 +1700,35 @@
                     </tr>
                 `;
             }).join('');
+
+            if (cardsEl) {
+                cardsEl.innerHTML = rows.map(p => {
+                    const trueIdx = memoryPatients.indexOf(p);
+                    const pid = String(p['Patient ID'] || '');
+                    const st = normalizeFeedbackStatusUi(p['Feedback Status']);
+                    const busy = pendingFeedbackUpdates.has(pid);
+                    return `
+                        <div class="patient-card">
+                            <div class="card-header">
+                                <span class="card-date">${escapeTrackerHtml(p['Date'] || '')}${p['City'] ? ' • ' + escapeTrackerHtml(p['City']) : ''}</span>
+                                <span class="card-id">#${escapeTrackerHtml(pid)}</span>
+                            </div>
+                            <span class="card-name">${escapeTrackerHtml(p['Patient Name'] || '')}</span>
+                            <div class="card-diagnosis">${escapeTrackerHtml(p['Diagnosis'] || 'No diagnosis')}</div>
+                            <div style="margin-bottom:10px;">${getFeedbackBadgeHtml(st)}</div>
+                            <div class="fb-quick-group" style="width:100%; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
+                                <button type="button" class="fb-quick-btn is-improved ${st === 'Improved' ? 'active' : ''}" ${busy ? 'disabled' : ''} onclick="quickUpdateFeedbackStatus(${trueIdx}, 'Improved')" style="padding:8px 4px; font-size:0.74rem;">Improved</button>
+                                <button type="button" class="fb-quick-btn is-not-improved ${st === 'Not Improved' ? 'active' : ''}" ${busy ? 'disabled' : ''} onclick="quickUpdateFeedbackStatus(${trueIdx}, 'Not Improved')" style="padding:8px 4px; font-size:0.72rem;">Not Improved</button>
+                                <button type="button" class="fb-quick-btn is-unknown ${st === 'Unknown' ? 'active' : ''}" ${busy ? 'disabled' : ''} onclick="quickUpdateFeedbackStatus(${trueIdx}, 'Unknown')" style="padding:8px 4px; font-size:0.74rem;">Unknown</button>
+                            </div>
+                            <div class="card-actions">
+                                <button type="button" class="btn-action btn-view" onclick="openDetailsModal(${trueIdx})"><i class="fas fa-eye"></i> View</button>
+                                <button type="button" class="btn-action btn-edit" onclick="triggerEditWorkflow(${trueIdx})"><i class="fas fa-edit"></i> Edit</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         async function quickUpdateFeedbackStatus(trueIdx, newStatus) {

@@ -4,10 +4,10 @@
     <string name="title_activity_main">Noble Homoeopathy</string>
     <string name="package_name">com.noblehomoeopathy.clinic</string>
     <string name="custom_url_scheme">com.noblehomoeopathy.clinic</string>
-    <string name="shortcut_diet_short">Diet Guide</string>
-    <string name="shortcut_diet_long">Hypertension Diet Guide</string>
-    <string name="shortcut_feedback_short">Feedback</string>
-    <string name="shortcut_feedback_long">Share Clinic Feedback</string>
-    <string name="shortcut_tracker_short">Doctor Portal</string>
-    <string name="shortcut_tracker_long">Clinic Tracker Portal</string>
+    <string name="shortcut_patients_short">Patients DB</string>
+    <string name="shortcut_patients_long">Patient Database</string>
+    <string name="shortcut_add_patient_short">New Patient</string>
+    <string name="shortcut_add_patient_long">Register New Patient</string>
+    <string name="shortcut_medicines_short">Medicines</string>
+    <string name="shortcut_medicines_long">Medicine Inventory Stock</string>
 </resources>

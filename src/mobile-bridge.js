@@ -19,6 +19,15 @@
 
   window.NHC_IS_MOBILE_APP = isCapacitorNativeOrLocalAssetHost();
 
+  // Android APK is strictly for the Doctor: never land on customer-facing pages inside native APK
+  if (window.NHC_IS_MOBILE_APP && typeof window !== 'undefined' && window.location) {
+    const p = window.location.pathname || '/';
+    if (!p.startsWith('/tracker')) {
+      window.location.replace('/tracker/');
+      return;
+    }
+  }
+
   window.NHC_API_URL = function (path) {
     if (!path) return path;
     if (/^https?:\/\//i.test(path)) return path;
@@ -29,6 +38,7 @@
   function closeOpenOverlayIfAny() {
     const activeSelectors = [
       '#nhc-material-dialog.active',
+      '#nhc-doc-more-sheet.active',
       '#nhc-quick-switcher.active',
       '.diet-modal-overlay.active',
       '.modal-overlay.active',
@@ -69,17 +79,16 @@
 
     if (plugins.App && typeof plugins.App.addListener === 'function') {
       try {
-        plugins.App.addListener('backButton', function (info) {
+        plugins.App.addListener('backButton', function () {
           if (closeOpenOverlayIfAny()) return;
-          const p = window.location.pathname;
-          const isRoot = p === '/' || p === '/index.html' || p === '';
-          if (!isRoot && (info.canGoBack || window.history.length > 1)) {
-            window.history.back();
-          } else if (!isRoot) {
-            window.location.href = '/';
-          } else {
-            plugins.App.exitApp();
+          if (typeof window.switchNav === 'function' && window.currentTrackerScreen && window.currentTrackerScreen !== 'db') {
+            const dash = document.getElementById('dashboard-view');
+            if (dash && !dash.classList.contains('hidden')) {
+              window.switchNav('db');
+              return;
+            }
           }
+          plugins.App.exitApp();
         });
       } catch (e) {}
     }

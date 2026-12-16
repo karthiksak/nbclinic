@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
-        android:shortcutId="diet_plans"
+        android:shortcutId="patients_db"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/shortcut_diet_short"
-        android:shortcutLongLabel="@string/shortcut_diet_long">
+        android:shortcutShortLabel="@string/shortcut_patients_short"
+        android:shortcutLongLabel="@string/shortcut_patients_long">
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.noblehomoeopathy.clinic"
             android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
-            <extra android:name="nhc_route" android:value="/diet-plans/" />
+            <extra android:name="nhc_route" android:value="/tracker/?tab=db" />
         </intent>
     </shortcut>
     <shortcut
-        android:shortcutId="feedback"
+        android:shortcutId="new_patient"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/shortcut_feedback_short"
-        android:shortcutLongLabel="@string/shortcut_feedback_long">
+        android:shortcutShortLabel="@string/shortcut_add_patient_short"
+        android:shortcutLongLabel="@string/shortcut_add_patient_long">
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.noblehomoeopathy.clinic"
             android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
-            <extra android:name="nhc_route" android:value="/feedback/" />
+            <extra android:name="nhc_route" android:value="/tracker/?tab=add" />
         </intent>
     </shortcut>
     <shortcut
-        android:shortcutId="doctor_portal"
+        android:shortcutId="medicine_stock"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/shortcut_tracker_short"
-        android:shortcutLongLabel="@string/shortcut_tracker_long">
+        android:shortcutShortLabel="@string/shortcut_medicines_short"
+        android:shortcutLongLabel="@string/shortcut_medicines_long">
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.noblehomoeopathy.clinic"
             android:targetClass="com.noblehomoeopathy.clinic.MainActivity">
-            <extra android:name="nhc_route" android:value="/tracker/" />
+            <extra android:name="nhc_route" android:value="/tracker/?tab=medicines" />
         </intent>
     </shortcut>
 </shortcuts>
