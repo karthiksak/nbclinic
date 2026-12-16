@@ -254,15 +254,23 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const chromeArgs = [
     '--headless=new',
     '--disable-gpu',
+    '--disable-dev-shm-usage',
     `--remote-debugging-port=${debugPort}`,
+    '--remote-debugging-address=127.0.0.1',
     `--user-data-dir=${profileDir}`,
     '--no-first-run',
     '--no-default-browser-check',
     baseUrl
   ];
-  if (process.platform === 'linux') chromeArgs.unshift('--no-sandbox');
+  if (process.platform === 'linux') {
+    chromeArgs.unshift('--no-sandbox', '--disable-setuid-sandbox');
+  }
 
-  const chrome = spawn(browserBin, chromeArgs, { stdio: 'ignore' });
+  let chromeStderr = '';
+  const chrome = spawn(browserBin, chromeArgs, { stdio: ['ignore', 'ignore', 'pipe'] });
+  chrome.stderr?.on('data', (chunk) => {
+    chromeStderr = (chromeStderr + chunk.toString()).slice(-2000);
+  });
   const cleanup = () => {
     try { chrome.kill(); } catch (_) {}
     try { server.close(); } catch (_) {}
@@ -271,7 +279,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   try {
     let targets = null;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 80; i++) {
       try {
         const r = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
         targets = await r.json();
@@ -280,7 +288,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       await wait(250);
     }
     if (!targets || !targets[0]?.webSocketDebuggerUrl) {
-      throw new Error('Failed to attach Chromium CDP');
+      throw new Error(`Failed to attach Chromium CDP (${browserBin}). stderr: ${chromeStderr}`);
     }
 
     const cdp = new CDP(targets[0].webSocketDebuggerUrl);
