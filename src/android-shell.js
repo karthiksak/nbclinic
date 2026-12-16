@@ -14,10 +14,13 @@
 
   const IS_APP_UI = Boolean(window.NHC_IS_MOBILE_APP) || sessionStorage.getItem('nhc_app_preview') === '1';
 
-  // Ensure native Android APK is strictly Doctor-only (never expose customer site)
-  if (window.NHC_IS_MOBILE_APP && !window.location.pathname.startsWith('/tracker')) {
-    window.location.replace('/tracker/index.html');
-    return;
+  // Ensure native Android APK is strictly Doctor-only
+  if (window.NHC_IS_MOBILE_APP) {
+    const p = window.location.pathname || '/';
+    if (p !== '/' && p !== '/index.html' && !p.startsWith('/tracker')) {
+      window.location.replace('/');
+      return;
+    }
   }
 
   // ---- Material Snackbar & Alert/Confirm Dialog (available everywhere) ----
@@ -111,7 +114,8 @@
     })
   };
 
-  if (!IS_APP_UI || !window.location.pathname.startsWith('/tracker')) return;
+  const isDoctorPortalDom = Boolean(document.getElementById('login-view') && document.getElementById('dashboard-view'));
+  if (!IS_APP_UI || (!window.location.pathname.startsWith('/tracker') && !isDoctorPortalDom)) return;
 
   document.documentElement.classList.add('nhc-android-root');
 

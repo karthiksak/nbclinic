@@ -1626,3 +1626,7 @@ body.nhc-android-app .nhc-doc-sheet-list {
   max-height: 60vh;
   overflow-y: auto;
 }
+
+body.nhc-android-app #login-view > a[href="/"] {
+  display: none !important;
+}

@@ -1,10 +1,9 @@
 {
   "appId": "com.noblehomoeopathy.clinic",
   "appName": "Noble Homoeopathy",
-  "webDir": "_site",
+  "webDir": "_android_web",
   "server": {
     "androidScheme": "https",
-    "appStartPath": "/tracker/index.html",
     "allowNavigation": [
       "noblehomeo.vercel.app",
       "*.razorpay.com",

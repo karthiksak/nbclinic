@@ -19,11 +19,11 @@
 
   window.NHC_IS_MOBILE_APP = isCapacitorNativeOrLocalAssetHost();
 
-  // Android APK is strictly for the Doctor: never land on customer-facing pages inside native APK
+  // Android APK is strictly for the Doctor: root index.html in _android_web already IS the Doctor Portal
   if (window.NHC_IS_MOBILE_APP && typeof window !== 'undefined' && window.location) {
     const p = window.location.pathname || '/';
-    if (!p.startsWith('/tracker')) {
-      window.location.replace('/tracker/index.html');
+    if (p !== '/' && p !== '/index.html' && !p.startsWith('/tracker')) {
+      window.location.replace('/');
       return;
     }
   }
