@@ -1,0 +1,1958 @@
+---
+permalink: /visitors/index.html
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Website Visitor Analytics — Noble Homoeopathy Clinic</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f3f7f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fbfb;
+      --border: #dce6e8;
+      --text: #102a2e;
+      --muted: #556e73;
+      --primary: #0d6e73;
+      --primary-dark: #094f53;
+      --primary-soft: #e6f4f4;
+      --accent: #1d8f8b;
+      --emerald: #0f766e;
+      --emerald-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --rose: #be123c;
+      --rose-bg: #ffe4e6;
+      --indigo: #3730a3;
+      --indigo-bg: #e0e7ff;
+      --shadow: 0 1px 3px rgba(16, 42, 46, 0.06), 0 4px 14px rgba(16, 42, 46, 0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #d9efef 0%, #f3f7f8 55%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(16, 42, 46, 0.1);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .login-brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: var(--primary-soft);
+      padding: 4px;
+    }
+    .login-brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .login-brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 110, 115, 0.12);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 18px;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface-alt); border-color: #b9cccf; }
+    .btn-danger-soft {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: #fecdd3;
+    }
+    .btn-danger-soft:hover { background: #fecdd3; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-block { width: 100%; padding: 10px 14px; }
+    .error-banner {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid #fecdd3;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .info-toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      max-width: 340px;
+    }
+
+    /* App Header */
+    .topbar {
+      background: linear-gradient(125deg, #0b3c40 0%, #0d6e73 100%);
+      color: #fff;
+      padding: 14px 20px;
+      box-shadow: 0 2px 10px rgba(9, 79, 83, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 3px;
+      object-fit: contain;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-top {
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-top:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-top.active { background: #fff; color: var(--primary-dark); }
+
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    /* Pulse Strip */
+    .pulse-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pulse-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .pulse-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .pulse-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pulse-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+    .pulse-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Filter Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .presets-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .preset-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .preset-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 9px;
+      align-items: end;
+    }
+    .filter-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .filter-actions {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Comparison / Context Banner */
+    .comp-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #bfe3e4;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .comp-metrics {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #b5c9cc; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(13, 110, 115, 0.22);
+    }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-num { font-size: 23px; font-weight: 800; margin: 4px 0 3px; color: var(--text); }
+    .kpi-note { font-size: 12px; color: var(--muted); }
+
+    /* Charts & Two-Col Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .chart-box {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid #ecf2f3;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-alt);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fcfc; }
+    tbody tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-green { background: var(--emerald-bg); color: var(--emerald); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-rose { background: var(--rose-bg); color: var(--rose); }
+    .pill-indigo { background: var(--indigo-bg); color: var(--indigo); }
+    .pill-teal { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill-slate { background: #eef3f4; color: #3d555a; }
+
+    /* Breakdown Bars */
+    .bar-list { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row {
+      cursor: pointer;
+      padding: 5px 7px;
+      border-radius: 8px;
+      transition: background 0.12s;
+    }
+    .bar-row:hover { background: var(--surface-alt); }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .bar-label {
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e8eff0;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    /* Empty / Disclosure */
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+    }
+    .empty-state i { font-size: 32px; color: #9cb4b8; margin-bottom: 10px; }
+    .disclosure {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px dashed #bdd1d4;
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 30, 34, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+    }
+    .detail-sec { margin-bottom: 16px; }
+    .detail-sec h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #ecf2f3;
+      padding-bottom: 4px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 14px;
+    }
+    .kv-item {
+      background: var(--surface-alt);
+      border: 1px solid #ebf1f2;
+      border-radius: 8px;
+      padding: 7px 10px;
+      min-width: 0;
+    }
+    .kv-k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kv-v {
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-word;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 1150px) {
+      .pulse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .container { padding: 14px 12px 36px; }
+    }
+    @media (max-width: 600px) {
+      .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/images/logo.png" alt="Noble Homoeopathy Clinic">
+        <div>
+          <h1>Visitor Analytics Portal</h1>
+          <p>Noble Homoeopathy Clinic — Doctor Sign In</p>
+        </div>
+      </div>
+
+      <div id="loginError" class="error-banner hidden"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" class="input" type="text" autocomplete="username" required placeholder="Doctor username">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" class="input" type="password" autocomplete="current-password" required placeholder="Password">
+        </div>
+        <label class="checkbox-row">
+          <input id="rememberDevice" type="checkbox">
+          <span>Keep me signed in on this device</span>
+        </label>
+        <button id="loginSubmitBtn" class="btn btn-primary btn-block" type="submit">
+          <i class="fa-solid fa-chart-line"></i> Open Visitor Analytics
+        </button>
+      </form>
+
+      <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);">
+        <a href="/tracker/"><i class="fa-solid fa-notes-medical"></i> Patient Tracker</a>
+        <a href="/"><i class="fa-solid fa-house"></i> Public Clinic Site</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard View -->
+  <section id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="/images/logo.png" alt="Noble Homoeopathy Clinic">
+          <div>
+            <div class="brand-title">Website Visitor Analytics</div>
+            <div id="headerMeta" class="brand-sub">Noble Homoeopathy Clinic • Edge Traffic Monitor (IST)</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-top btn-sm" type="button">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+          <button id="autoRefreshBtn" class="btn btn-top btn-sm" type="button" title="Toggle 60s auto-refresh">
+            <i class="fa-solid fa-clock"></i> Auto: Off
+          </button>
+          <button id="exportCsvBtn" class="btn btn-top btn-sm" type="button">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </button>
+          <button id="testPingBtn" class="btn btn-top btn-sm" type="button" title="Send a marked test visit to verify live persistence">
+            <i class="fa-solid fa-flask"></i> Test Track
+          </button>
+          <a href="/tracker/" class="btn btn-top btn-sm">
+            <i class="fa-solid fa-user-doctor"></i> Tracker
+          </a>
+          <a href="/" class="btn btn-top btn-sm">
+            <i class="fa-solid fa-globe"></i> Site
+          </a>
+          <button id="logoutBtn" class="btn btn-top btn-sm" type="button">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="appError" class="error-banner hidden"></div>
+
+      <!-- Live Pulse Strip -->
+      <section class="pulse-grid" aria-label="Live visit pulse">
+        <div class="pulse-card" data-quick-preset="today">
+          <div class="pulse-label"><span>Today (IST)</span><i class="fa-regular fa-sun"></i></div>
+          <div id="pulseTodayVal" class="pulse-val">—</div>
+          <div id="pulseTodaySub" class="pulse-sub">Loading...</div>
+        </div>
+        <div class="pulse-card" data-quick-preset="yesterday">
+          <div class="pulse-label"><span>Yesterday</span><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div id="pulseYesterdayVal" class="pulse-val">—</div>
+          <div id="pulseYesterdaySub" class="pulse-sub">—</div>
+        </div>
+        <div class="pulse-card" data-quick-preset="this_week">
+          <div class="pulse-label"><span>This Week</span><i class="fa-solid fa-calendar-week"></i></div>
+          <div id="pulseWeekVal" class="pulse-val">—</div>
+          <div id="pulseWeekSub" class="pulse-sub">—</div>
+        </div>
+        <div class="pulse-card" data-quick-preset="this_month">
+          <div class="pulse-label"><span>This Month</span><i class="fa-regular fa-calendar"></i></div>
+          <div id="pulseMonthVal" class="pulse-val">—</div>
+          <div id="pulseMonthSub" class="pulse-sub">—</div>
+        </div>
+        <div class="pulse-card" data-quick-preset="this_year">
+          <div class="pulse-label"><span>This Year</span><i class="fa-solid fa-calendar-days"></i></div>
+          <div id="pulseYearVal" class="pulse-val">—</div>
+          <div id="pulseYearSub" class="pulse-sub">—</div>
+        </div>
+        <div class="pulse-card" data-quick-preset="all">
+          <div class="pulse-label"><span>All-Time</span><i class="fa-solid fa-earth-asia"></i></div>
+          <div id="pulseAllVal" class="pulse-val">—</div>
+          <div id="pulseAllSub" class="pulse-sub">—</div>
+        </div>
+      </section>
+
+      <!-- Period & Segment Filters -->
+      <section class="panel" aria-label="Period and segment filters">
+        <div id="presetChips" class="presets-row">
+          <button type="button" class="preset-chip" data-preset="today">Today</button>
+          <button type="button" class="preset-chip" data-preset="yesterday">Yesterday</button>
+          <button type="button" class="preset-chip" data-preset="7d">7 Days</button>
+          <button type="button" class="preset-chip" data-preset="14d">14 Days</button>
+          <button type="button" class="preset-chip active" data-preset="30d">30 Days</button>
+          <button type="button" class="preset-chip" data-preset="90d">90 Days</button>
+          <button type="button" class="preset-chip" data-preset="this_week">This Week</button>
+          <button type="button" class="preset-chip" data-preset="last_week">Last Week</button>
+          <button type="button" class="preset-chip" data-preset="this_month">This Month</button>
+          <button type="button" class="preset-chip" data-preset="last_month">Last Month</button>
+          <button type="button" class="preset-chip" data-preset="this_year">This Year</button>
+          <button type="button" class="preset-chip" data-preset="last_year">Last Year</button>
+          <button type="button" class="preset-chip" data-preset="all">All Time</button>
+        </div>
+
+        <div class="filters-grid">
+          <div class="filter-item">
+            <label for="fromDate">Period From</label>
+            <input id="fromDate" class="input" type="date">
+          </div>
+          <div class="filter-item">
+            <label for="toDate">Period To</label>
+            <input id="toDate" class="input" type="date">
+          </div>
+          <div class="filter-item">
+            <label for="botFilter">Traffic Type</label>
+            <select id="botFilter" class="select">
+              <option value="exclude">Humans Only</option>
+              <option value="include">Humans + Bots</option>
+              <option value="only">Bots &amp; Crawlers Only</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="pageFilter">Page</label>
+            <select id="pageFilter" class="select"><option value="">All Pages</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="countryFilter">Country</label>
+            <select id="countryFilter" class="select"><option value="">All Countries</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="cityFilter">City</label>
+            <select id="cityFilter" class="select"><option value="">All Cities</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="sourceFilter">Source</label>
+            <select id="sourceFilter" class="select"><option value="">All Sources</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="deviceFilter">Device</label>
+            <select id="deviceFilter" class="select"><option value="">All Devices</option></select>
+          </div>
+          <div class="filter-item" style="grid-column: span 2;">
+            <label for="searchInput">Search Any Detail</label>
+            <input id="searchInput" class="input" type="search" placeholder="IP, city, UTM, visitor ID, OS, UA, path...">
+          </div>
+          <div class="filter-actions">
+            <button id="applyPeriodBtn" class="btn btn-primary btn-sm" type="button">Apply</button>
+            <button id="resetFiltersBtn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+            <button id="clearTestBtn" class="btn btn-danger-soft btn-sm hidden" type="button">
+              <i class="fa-solid fa-broom"></i> Clear Test
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Period Comparison Banner -->
+      <div id="comparisonBanner" class="comp-banner"></div>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs-bar" aria-label="Analytics views" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="overview">
+          <i class="fa-solid fa-chart-pie"></i> Overview &amp; Period-wise
+        </button>
+        <button type="button" class="tab-btn" data-tab="day">
+          <i class="fa-solid fa-calendar-day"></i> Day-wise
+        </button>
+        <button type="button" class="tab-btn" data-tab="week">
+          <i class="fa-solid fa-calendar-week"></i> Week-wise
+        </button>
+        <button type="button" class="tab-btn" data-tab="month">
+          <i class="fa-regular fa-calendar"></i> Month-wise
+        </button>
+        <button type="button" class="tab-btn" data-tab="year">
+          <i class="fa-solid fa-layer-group"></i> Year-wise
+        </button>
+        <button type="button" class="tab-btn" data-tab="visitors">
+          <i class="fa-solid fa-users-viewfinder"></i> Who Is Visiting
+        </button>
+        <button type="button" class="tab-btn" data-tab="geo">
+          <i class="fa-solid fa-map-location-dot"></i> From Where &amp; Tech
+        </button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <div id="tabContent"></div>
+
+      <div class="disclosure">
+        <strong><i class="fa-solid fa-shield-halved"></i> Zero-Impact Edge Tracking Note:</strong>
+        All visits to <code>/</code>, <code>/diet-plans/</code>, <code>/feedback/</code>, and <code>/tracker/</code> are logged passively at the Vercel edge via <code>middleware.js</code> into GitHub (<code>karthiksak/nbclinic-patients</code> under <code>visitors/</code>), without altering any existing site files or adding client-side slowdown.
+        Captured fields include hashed Visitor ID, IP, New vs Returning status, Human vs Bot/Crawler detection, full Vercel geolocation (country, state, city, lat/lon, postal code, timezone), device brand/type, OS, browser/in-app browser, language, referrer, UTM parameters, and edge POP.
+        Browser-only metrics (viewport size, scroll depth, session duration) are intentionally omitted since existing pages were kept untouched.
+      </div>
+    </main>
+  </section>
+
+  <!-- Visitor Full Details Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <strong id="modalTitle" style="font-size: 15px;">Visitor Details</strong>
+          <div id="modalSubtitle" style="font-size: 12px; color: var(--muted);"></div>
+        </div>
+        <button id="modalCloseBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close details">
+          <i class="fa-solid fa-xmark"></i> Close
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="info-toast hidden"></div>
+
+  <script>
+    (function () {
+      const STORAGE_SESSION = 'trackerAuth';
+      const STORAGE_PERSIST = 'trackerAuthPersistent';
+
+      const state = {
+        token: '',
+        data: null,
+        activeTab: 'overview',
+        whoMode: 'visits',
+        autoRefreshTimer: null,
+        autoRefreshOn: false,
+        loading: false,
+        filters: {
+          preset: '30d',
+          from: '',
+          to: '',
+          bots: 'exclude',
+          page: '',
+          country: '',
+          city: '',
+          source: '',
+          device: '',
+          search: ''
+        }
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtNum(n) {
+        return Number(n || 0).toLocaleString('en-IN');
+      }
+
+      function pctBadge(pct) {
+        if (pct === null || pct === undefined || Number.isNaN(pct)) {
+          return '<span class="pill pill-slate">—</span>';
+        }
+        if (pct > 0) return '<span class="pill pill-green">▲ ' + escapeHtml(pct) + '%</span>';
+        if (pct < 0) return '<span class="pill pill-rose">▼ ' + escapeHtml(Math.abs(pct)) + '%</span>';
+        return '<span class="pill pill-slate">0%</span>';
+      }
+
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(showToast._tid);
+        showToast._tid = setTimeout(() => t.classList.add('hidden'), 3200);
+      }
+
+      function getStoredToken() {
+        return (
+          sessionStorage.getItem(STORAGE_SESSION) ||
+          localStorage.getItem(STORAGE_PERSIST) ||
+          ''
+        );
+      }
+
+      function setStoredToken(token, persist) {
+        state.token = token;
+        if (!token) {
+          sessionStorage.removeItem(STORAGE_SESSION);
+          localStorage.removeItem(STORAGE_PERSIST);
+          return;
+        }
+        sessionStorage.setItem(STORAGE_SESSION, token);
+        if (persist) {
+          localStorage.setItem(STORAGE_PERSIST, token);
+        } else {
+          localStorage.removeItem(STORAGE_PERSIST);
+        }
+      }
+
+      function showLogin(errorMsg) {
+        el('appView').classList.add('hidden');
+        el('loginView').classList.remove('hidden');
+        const errEl = el('loginError');
+        if (errorMsg) {
+          errEl.textContent = errorMsg;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+
+      function showDashboard() {
+        el('loginView').classList.add('hidden');
+        el('appView').classList.remove('hidden');
+      }
+
+      function buildApiQuery() {
+        const q = new URLSearchParams();
+        const f = state.filters;
+        q.set('preset', f.preset || '30d');
+        if (f.preset === 'custom' && f.from && f.to) {
+          q.set('from', f.from);
+          q.set('to', f.to);
+        }
+        if (f.bots) q.set('bots', f.bots);
+        if (f.page) q.set('page', f.page);
+        if (f.country) q.set('country', f.country);
+        if (f.city) q.set('city', f.city);
+        if (f.source) q.set('source', f.source);
+        if (f.device) q.set('device', f.device);
+        if (f.search) q.set('search', f.search);
+        return q.toString();
+      }
+
+      async function fetchAnalytics(silent) {
+        if (!state.token) return showLogin();
+        state.loading = true;
+        if (!silent) {
+          el('refreshBtn').disabled = true;
+          el('refreshBtn').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading';
+        }
+        el('appError').classList.add('hidden');
+
+        try {
+          const res = await fetch('/api/visitors?' + buildApiQuery(), {
+            headers: { Authorization: 'Bearer ' + state.token }
+          });
+          if (res.status === 401) {
+            setStoredToken('', false);
+            return showLogin('Session expired. Please sign in again.');
+          }
+          const json = await res.json();
+          if (!res.ok) {
+            throw new Error(json.error || 'Failed to load visitor analytics');
+          }
+          state.data = json;
+          showDashboard();
+          syncControlsFromData();
+          renderAll();
+        } catch (err) {
+          el('appError').textContent = err.message || 'Unable to fetch analytics';
+          el('appError').classList.remove('hidden');
+          showDashboard();
+        } finally {
+          state.loading = false;
+          el('refreshBtn').disabled = false;
+          el('refreshBtn').innerHTML = '<i class="fa-solid fa-rotate"></i> Refresh';
+        }
+      }
+
+      function populateSelect(selectEl, items, currentValue, placeholder) {
+        const list = Array.isArray(items) ? items.slice() : [];
+        if (currentValue && !list.includes(currentValue)) {
+          list.unshift(currentValue);
+        }
+        const opts = ['<option value="">' + escapeHtml(placeholder) + '</option>'];
+        for (const item of list) {
+          const sel = item === currentValue ? ' selected' : '';
+          opts.push('<option value="' + escapeHtml(item) + '"' + sel + '>' + escapeHtml(item) + '</option>');
+        }
+        selectEl.innerHTML = opts.join('');
+      }
+
+      function syncControlsFromData() {
+        const d = state.data;
+        if (!d) return;
+        const p = d.period || {};
+        if (p.from) el('fromDate').value = p.from;
+        if (p.to) el('toDate').value = p.to;
+        if (p.preset === 'all') {
+          el('fromDate').value = '';
+          el('toDate').value = '';
+        }
+
+        document.querySelectorAll('#presetChips .preset-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === p.preset);
+        });
+
+        const facets = d.facets || {};
+        populateSelect(el('pageFilter'), facets.pages, state.filters.page, 'All Pages');
+        populateSelect(el('countryFilter'), facets.countries, state.filters.country, 'All Countries');
+        populateSelect(el('cityFilter'), facets.cities, state.filters.city, 'All Cities');
+        populateSelect(el('sourceFilter'), facets.channels, state.filters.source, 'All Sources');
+        populateSelect(el('deviceFilter'), facets.devices, state.filters.device, 'All Devices');
+        el('botFilter').value = state.filters.bots;
+        el('searchInput').value = state.filters.search;
+
+        const hasTest = Boolean(
+          (d.storage && d.storage.testCount > 0) ||
+          (d.recentVisits || []).some((r) => r.isTest)
+        );
+        el('clearTestBtn').classList.toggle('hidden', !hasTest);
+      }
+
+      function renderPulseAndHeader() {
+        const d = state.data;
+        if (!d) return;
+        const pulse = d.pulse || {};
+        const storage = d.storage || {};
+        const istTime = d.generatedAt
+          ? new Date(d.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+          : '';
+        el('headerMeta').textContent =
+          'IST Today: ' + (d.istToday || '—') +
+          ' • Chunks: ' + (storage.fileCount || 0) +
+          (istTime ? ' • Updated ' + istTime : '');
+
+        el('pulseTodayVal').textContent = fmtNum(pulse.todayVisits);
+        el('pulseTodaySub').textContent = fmtNum(pulse.todayUnique) + ' unique • ' + (d.istToday || '');
+
+        el('pulseYesterdayVal').textContent = fmtNum(pulse.yesterdayVisits);
+        el('pulseYesterdaySub').textContent = fmtNum(pulse.yesterdayUnique) + ' unique visitors';
+
+        el('pulseWeekVal').textContent = fmtNum(pulse.thisWeekVisits);
+        el('pulseWeekSub').textContent = fmtNum(pulse.thisWeekUnique) + ' unique • ' + (d.istWeekLabel || '');
+
+        el('pulseMonthVal').textContent = fmtNum(pulse.thisMonthVisits);
+        el('pulseMonthSub').textContent = fmtNum(pulse.thisMonthUnique) + ' unique this month';
+
+        el('pulseYearVal').textContent = fmtNum(pulse.thisYearVisits);
+        el('pulseYearSub').textContent = fmtNum(pulse.thisYearUnique) + ' unique this year';
+
+        el('pulseAllVal').textContent = fmtNum(pulse.allTimeVisits);
+        el('pulseAllSub').textContent =
+          fmtNum(pulse.allTimeUnique) + ' unique • Bots: ' + fmtNum(pulse.botVisitsTotal);
+      }
+
+      function renderComparisonBanner() {
+        const d = state.data;
+        const banner = el('comparisonBanner');
+        if (!d) {
+          banner.innerHTML = '';
+          return;
+        }
+        const p = d.period || {};
+        const s = d.summary || {};
+        const c = d.comparison;
+        const rangeText = p.from && p.to ? (p.from + ' → ' + p.to) : 'All Recorded History';
+
+        let compHtml = '<span class="pill pill-slate">Full-history view</span>';
+        if (c) {
+          compHtml =
+            '<span>vs prev ' + c.days + 'd (' + escapeHtml(c.previousFrom) + ' → ' + escapeHtml(c.previousTo) + '): ' +
+            '<strong>' + fmtNum(c.previousVisits) + '</strong> visits ' + pctBadge(c.visitsDeltaPct) +
+            ' • Unique ' + pctBadge(c.uniqueDeltaPct) + '</span>';
+        }
+
+        banner.innerHTML =
+          '<div><strong><i class="fa-solid fa-calendar-check"></i> Selected Period (' +
+          escapeHtml(p.preset || '30d') + '):</strong> ' + escapeHtml(rangeText) +
+          ' — <strong>' + fmtNum(s.totalVisits) + '</strong> visits by <strong>' +
+          fmtNum(s.uniqueVisitors) + '</strong> unique visitors</div>' +
+          '<div class="comp-metrics">' + compHtml + '</div>';
+      }
+
+      function buildBarChartSvg(rows, options) {
+        const list = (rows || []).slice();
+        if (options.reverse) list.reverse();
+        if (!list.length) {
+          return '<div class="empty-state"><i class="fa-regular fa-chart-bar"></i><div>No data in this view yet.</div></div>';
+        }
+
+        const w = 780;
+        const h = 230;
+        const padL = 40;
+        const padR = 14;
+        const padT = 18;
+        const padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxVal = Math.max(1, ...list.map((r) => Number(r[options.valKey]) || 0));
+        const slotW = plotW / list.length;
+        const barW = Math.max(3, Math.min(34, slotW * 0.68));
+
+        let grid = '';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (plotH * i) / 4;
+          const v = Math.round(maxVal * (1 - i / 4));
+          grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y.toFixed(1) + '" stroke="#e6eef0" stroke-width="1"/>';
+          grid += '<text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#647c80">' + v + '</text>';
+        }
+
+        let bars = '';
+        let labels = '';
+        const step = Math.max(1, Math.ceil(list.length / 10));
+
+        list.forEach((row, idx) => {
+          const val = Number(row[options.valKey]) || 0;
+          const uniq = options.uniqKey ? (Number(row[options.uniqKey]) || 0) : 0;
+          const barH = (val / maxVal) * plotH;
+          const x = padL + idx * slotW + (slotW - barW) / 2;
+          const y = padT + plotH - barH;
+          const title = (row[options.labelKey] || '') + ': ' + val + ' visits' +
+            (options.uniqKey ? (' (' + uniq + ' unique)') : '');
+
+          bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
+            '" height="' + Math.max(1, barH).toFixed(1) + '" rx="3" fill="#0d6e73" opacity="0.88">' +
+            '<title>' + escapeHtml(title) + '</title></rect>';
+
+          if (options.uniqKey && uniq > 0 && val > 0) {
+            const uH = (uniq / maxVal) * plotH;
+            const uW = Math.max(2, barW * 0.45);
+            const uX = x + (barW - uW) / 2;
+            const uY = padT + plotH - uH;
+            bars += '<rect x="' + uX.toFixed(1) + '" y="' + uY.toFixed(1) + '" width="' + uW.toFixed(1) +
+              '" height="' + Math.max(1, uH).toFixed(1) + '" rx="2" fill="#2dd4bf" pointer-events="none"/>';
+          }
+
+          if (idx % step === 0 || idx === list.length - 1) {
+            const cx = x + barW / 2;
+            const rawLbl = String(row[options.shortLabelKey || options.labelKey] || '');
+            const lbl = rawLbl.length > 10 ? rawLbl.slice(0, 10) : rawLbl;
+            labels += '<text x="' + cx.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" font-size="10.5" fill="#556e73">' + escapeHtml(lbl) + '</text>';
+          }
+        });
+
+        const legendHtml = options.uniqKey
+          ? '<div class="chart-legend"><span><span class="dot" style="background:#0d6e73"></span>Total Visits</span><span><span class="dot" style="background:#2dd4bf"></span>Unique Visitors</span></div>'
+          : '';
+
+        return '<div class="chart-box"><svg class="chart-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
+          escapeHtml(options.ariaLabel || 'Visitor bar chart') + '">' +
+          grid + bars + labels + '</svg></div>' + legendHtml;
+      }
+
+      function renderBreakdownList(items, filterType, emptyText) {
+        if (!items || items.length === 0) {
+          return '<div class="empty-state" style="padding:18px 10px;">' + escapeHtml(emptyText || 'No records yet.') + '</div>';
+        }
+        const top = items[0].visits || 1;
+        return '<div class="bar-list">' + items.slice(0, 10).map((item) => {
+          const width = Math.max(3, Math.round((item.visits / top) * 100));
+          const flag = item.extra?.flag ? (escapeHtml(item.extra.flag) + ' ') : '';
+          let subNote = '';
+          if (filterType === 'city' && item.extra) {
+            const locParts = [item.extra.region, item.extra.country].filter((x) => x && x !== 'Unknown');
+            if (locParts.length) subNote = ' <span style="color:var(--muted);font-weight:400;">(' + escapeHtml(locParts.join(', ')) + ')</span>';
+          }
+          const mapLink = item.extra?.lat && item.extra?.lon
+            ? ' <a href="https://maps.google.com/?q=' + encodeURIComponent(item.extra.lat + ',' + item.extra.lon) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open coordinates on Google Maps"><i class="fa-solid fa-location-dot"></i></a>'
+            : '';
+
+          const filterVal = filterType === 'page' ? (item.extra?.path || item.key) : item.label;
+          return '<div class="bar-row" data-filter-type="' + escapeHtml(filterType || '') + '" data-filter-val="' + escapeHtml(filterVal) + '">' +
+            '<div class="bar-top">' +
+              '<span class="bar-label">' + flag + escapeHtml(item.label) + subNote + mapLink + '</span>' +
+              '<span class="bar-meta"><strong>' + fmtNum(item.visits) + '</strong> (' + fmtNum(item.uniqueVisitors) + ' uniq • ' + item.sharePct + '%)</span>' +
+            '</div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + width + '%"></div></div>' +
+          '</div>';
+        }).join('') + '</div>';
+      }
+
+      function renderOverviewTab() {
+        const d = state.data;
+        const s = d.summary || {};
+        const total = s.totalVisits || 0;
+        const retPct = total > 0 ? Math.round((s.returningVisits / total) * 100) : 0;
+
+        return (
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card"><div class="kpi-title">Period Visits</div><div class="kpi-num">' + fmtNum(s.totalVisits) + '</div><div class="kpi-note">' + fmtNum(s.humanVisits) + ' human • ' + fmtNum(s.botVisits) + ' bots</div></div>' +
+            '<div class="kpi-card"><div class="kpi-title">Unique Visitors</div><div class="kpi-num">' + fmtNum(s.uniqueVisitors) + '</div><div class="kpi-note">' + fmtNum(s.avgVisitsPerVisitor) + ' avg visits / visitor</div></div>' +
+            '<div class="kpi-card"><div class="kpi-title">New vs Returning</div><div class="kpi-num">' + fmtNum(s.newVisits) + ' / ' + fmtNum(s.returningVisits) + '</div><div class="kpi-note">' + retPct + '% returning visits</div></div>' +
+            '<div class="kpi-card"><div class="kpi-title">Mobile Traffic</div><div class="kpi-num">' + (s.mobilePct || 0) + '%</div><div class="kpi-note">Top city: ' + escapeHtml(s.topCity || '—') + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-title">Top Source</div><div class="kpi-num" style="font-size:18px;">' + escapeHtml(s.topSource || '—') + '</div><div class="kpi-note">Top country: ' + escapeHtml(s.topCountry || '—') + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-title">Top Page</div><div class="kpi-num" style="font-size:18px;">' + escapeHtml(s.topPage || '—') + '</div><div class="kpi-note"><button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;margin-top:2px;" data-goto-tab="visitors">View Visitor Profiles →</button></div></div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:14px;">' +
+            '<div class="card-header"><h3 class="card-title"><i class="fa-solid fa-chart-column"></i> Daily Visit Trend (Selected Period)</h3>' +
+            '<span class="card-sub">Hover bars for exact date, visits, and unique counts</span></div>' +
+            buildBarChartSvg(d.dayWise || [], { reverse: true, valKey: 'visits', uniqKey: 'uniqueVisitors', labelKey: 'date', shortLabelKey: 'label', ariaLabel: 'Daily visitor trend' }) +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card">' +
+              '<div class="card-header"><h3 class="card-title"><i class="fa-regular fa-clock"></i> Peak Hours (00–23 IST)</h3><span class="card-sub">Best times patients browse</span></div>' +
+              buildBarChartSvg(s.hourly || [], { valKey: 'visits', labelKey: 'label', shortLabelKey: 'hour', ariaLabel: 'Hourly visit distribution' }) +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-header"><h3 class="card-title"><i class="fa-solid fa-calendar-week"></i> Day of Week</h3><span class="card-sub">Monday to Sunday pattern</span></div>' +
+              buildBarChartSvg(s.weekdays || [], { valKey: 'visits', uniqKey: 'uniqueVisitors', labelKey: 'weekday', ariaLabel: 'Weekday visit distribution' }) +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid-3">' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-file-lines"></i> Top Pages</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.pages, 'page', 'No page data') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-city"></i> Top Cities</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.cities, 'city', 'No city data') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-share-nodes"></i> Top Sources</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.channels, 'source', 'No source data') + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderDayWiseTab() {
+        const rows = state.data.dayWise || [];
+        return (
+          '<div class="card" style="margin-bottom:14px;">' +
+            '<div class="card-header"><h3 class="card-title"><i class="fa-solid fa-calendar-day"></i> Day-wise Visit Chart</h3>' +
+            '<span class="card-sub">' + rows.length + ' days in selected period</span></div>' +
+            buildBarChartSvg(rows, { reverse: true, valKey: 'visits', uniqKey: 'uniqueVisitors', labelKey: 'date', shortLabelKey: 'label', ariaLabel: 'Day-wise visits' }) +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-header"><h3 class="card-title">Day-by-Day Breakdown (IST)</h3>' +
+            '<span class="card-sub">Click Inspect to see who visited on that day</span></div>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>Date</th><th>Day</th><th class="num">Visits</th><th class="num">Unique</th>' +
+              '<th class="num">New</th><th class="num">Returning</th><th class="num">Mobile %</th>' +
+              '<th class="num">Bots</th><th>Top Page</th><th>Top City</th><th>Top Source</th><th>Action</th>' +
+            '</tr></thead><tbody>' +
+            (rows.length ? rows.map((r) => (
+              '<tr>' +
+                '<td class="mono"><strong>' + escapeHtml(r.date) + '</strong></td>' +
+                '<td>' + escapeHtml(r.weekday) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(r.visits) + '</strong></td>' +
+                '<td class="num">' + fmtNum(r.uniqueVisitors) + '</td>' +
+                '<td class="num">' + fmtNum(r.newVisitors) + '</td>' +
+                '<td class="num">' + fmtNum(r.returningVisitors) + '</td>' +
+                '<td class="num">' + r.mobilePct + '%</td>' +
+                '<td class="num">' + fmtNum(r.bots) + '</td>' +
+                '<td>' + escapeHtml(r.topPage) + '</td>' +
+                '<td>' + escapeHtml(r.topCity) + '</td>' +
+                '<td>' + escapeHtml(r.topSource) + '</td>' +
+                '<td><button type="button" class="btn btn-ghost btn-sm" data-drill-from="' + escapeHtml(r.date) + '" data-drill-to="' + escapeHtml(r.date) + '" data-drill-tab="visitors">Who visited</button></td>' +
+              '</tr>'
+            )).join('') : '<tr><td colspan="12" class="empty-state">No day records found.</td></tr>') +
+            '</tbody></table></div>' +
+          '</div>'
+        );
+      }
+
+      function renderWeekWiseTab() {
+        const rows = state.data.weekWise || [];
+        return (
+          '<div class="card" style="margin-bottom:14px;">' +
+            '<div class="card-header"><h3 class="card-title"><i class="fa-solid fa-calendar-week"></i> Week-wise Traffic Trend</h3>' +
+            '<span class="card-sub">ISO Weeks (Monday–Sunday IST)</span></div>' +
+            buildBarChartSvg(rows, { reverse: true, valKey: 'visits', uniqKey: 'uniqueVisitors', labelKey: 'weekLabel', shortLabelKey: 'weekKey', ariaLabel: 'Week-wise visits' }) +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-header"><h3 class="card-title">Week-by-Week Breakdown</h3>' +
+            '<span class="card-sub">' + rows.length + ' weeks recorded</span></div>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>ISO Week</th><th>Date Range</th><th class="num">Active Days</th><th class="num">Visits</th>' +
+              '<th class="num">Unique</th><th class="num">Avg/Day</th><th>WoW Change</th><th class="num">Mobile %</th>' +
+              '<th>Top Page</th><th>Top City</th><th>Top Source</th><th>Action</th>' +
+            '</tr></thead><tbody>' +
+            (rows.length ? rows.map((r) => (
+              '<tr>' +
+                '<td class="mono"><strong>' + escapeHtml(r.weekKey) + '</strong></td>' +
+                '<td>' + escapeHtml(r.weekLabel) + '</td>' +
+                '<td class="num">' + fmtNum(r.activeDays) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(r.visits) + '</strong></td>' +
+                '<td class="num">' + fmtNum(r.uniqueVisitors) + '</td>' +
+                '<td class="num">' + r.avgPerDay + '</td>' +
+                '<td>' + pctBadge(r.growthPct) + '</td>' +
+                '<td class="num">' + r.mobilePct + '%</td>' +
+                '<td>' + escapeHtml(r.topPage) + '</td>' +
+                '<td>' + escapeHtml(r.topCity) + '</td>' +
+                '<td>' + escapeHtml(r.topSource) + '</td>' +
+                '<td><button type="button" class="btn btn-ghost btn-sm" data-drill-from="' + escapeHtml(r.startYmd) + '" data-drill-to="' + escapeHtml(r.endYmd) + '" data-drill-tab="day">Open Week</button></td>' +
+              '</tr>'
+            )).join('') : '<tr><td colspan="12" class="empty-state">No weekly data yet.</td></tr>') +
+            '</tbody></table></div>' +
+          '</div>'
+        );
+      }
+
+      function renderMonthWiseTab() {
+        const rows = state.data.monthWise || [];
+        return (
+          '<div class="card" style="margin-bottom:14px;">' +
+            '<div class="card-header"><h3 class="card-title"><i class="fa-regular fa-calendar"></i> Month-wise Traffic Chart</h3>' +
+            '<span class="card-sub">Monthly visits &amp; unique visitors</span></div>' +
+            buildBarChartSvg(rows, { reverse: true, valKey: 'visits', uniqKey: 'uniqueVisitors', labelKey: 'label', shortLabelKey: 'ym', ariaLabel: 'Month-wise visits' }) +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-header"><h3 class="card-title">Month-by-Month Breakdown</h3>' +
+            '<span class="card-sub">' + rows.length + ' months recorded</span></div>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>Month</th><th class="num">Active Days</th><th class="num">Visits</th><th class="num">Unique</th>' +
+              '<th class="num">Avg/Day</th><th class="num">Returning %</th><th>MoM Change</th><th class="num">Mobile %</th>' +
+              '<th>Top Device</th><th>Top Page</th><th>Top City</th><th>Top Source</th><th>Action</th>' +
+            '</tr></thead><tbody>' +
+            (rows.length ? rows.map((r) => {
+              const parts = String(r.ym || '').split('-');
+              const y = Number(parts[0]);
+              const m = Number(parts[1]);
+              const lastD = (y && m) ? new Date(Date.UTC(y, m, 0)).getUTCDate() : 30;
+              const startYmd = r.ym + '-01';
+              const endYmd = r.ym + '-' + String(lastD).padStart(2, '0');
+              return '<tr>' +
+                '<td><strong>' + escapeHtml(r.label) + '</strong> <span class="mono" style="color:var(--muted);">(' + escapeHtml(r.ym) + ')</span></td>' +
+                '<td class="num">' + fmtNum(r.activeDays) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(r.visits) + '</strong></td>' +
+                '<td class="num">' + fmtNum(r.uniqueVisitors) + '</td>' +
+                '<td class="num">' + r.avgPerDay + '</td>' +
+                '<td class="num">' + r.returningPct + '%</td>' +
+                '<td>' + pctBadge(r.growthPct) + '</td>' +
+                '<td class="num">' + r.mobilePct + '%</td>' +
+                '<td>' + escapeHtml(r.topDevice || '—') + '</td>' +
+                '<td>' + escapeHtml(r.topPage) + '</td>' +
+                '<td>' + escapeHtml(r.topCity) + '</td>' +
+                '<td>' + escapeHtml(r.topSource) + '</td>' +
+                '<td><button type="button" class="btn btn-ghost btn-sm" data-drill-from="' + escapeHtml(startYmd) + '" data-drill-to="' + escapeHtml(endYmd) + '" data-drill-tab="day">Open Month</button></td>' +
+              '</tr>';
+            }).join('') : '<tr><td colspan="13" class="empty-state">No monthly data yet.</td></tr>') +
+            '</tbody></table></div>' +
+          '</div>'
+        );
+      }
+
+      function renderYearWiseTab() {
+        const rows = state.data.yearWise || [];
+        return (
+          '<div class="card" style="margin-bottom:14px;">' +
+            '<div class="card-header"><h3 class="card-title"><i class="fa-solid fa-layer-group"></i> Year-wise Growth Chart</h3>' +
+            '<span class="card-sub">Annual visits &amp; unique visitors</span></div>' +
+            buildBarChartSvg(rows, { reverse: true, valKey: 'visits', uniqKey: 'uniqueVisitors', labelKey: 'year', ariaLabel: 'Year-wise visits' }) +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-header"><h3 class="card-title">Year-by-Year Summary</h3>' +
+            '<span class="card-sub">' + rows.length + ' calendar years</span></div>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>Year</th><th class="num">Active Months</th><th class="num">Active Days</th><th class="num">Visits</th>' +
+              '<th class="num">Unique Visitors</th><th class="num">Avg/Month</th><th>Peak Month</th>' +
+              '<th>Top Country</th><th>Top City</th><th>Top Source</th><th class="num">Mobile %</th><th>Action</th>' +
+            '</tr></thead><tbody>' +
+            (rows.length ? rows.map((r) => (
+              '<tr>' +
+                '<td><strong>' + escapeHtml(r.year) + '</strong></td>' +
+                '<td class="num">' + fmtNum(r.activeMonths) + '</td>' +
+                '<td class="num">' + fmtNum(r.activeDays) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(r.visits) + '</strong></td>' +
+                '<td class="num">' + fmtNum(r.uniqueVisitors) + '</td>' +
+                '<td class="num">' + r.avgPerMonth + '</td>' +
+                '<td>' + escapeHtml(r.peakMonth) + '</td>' +
+                '<td>' + escapeHtml(r.topCountry) + '</td>' +
+                '<td>' + escapeHtml(r.topCity) + '</td>' +
+                '<td>' + escapeHtml(r.topSource) + '</td>' +
+                '<td class="num">' + r.mobilePct + '%</td>' +
+                '<td><button type="button" class="btn btn-ghost btn-sm" data-drill-from="' + escapeHtml(r.year + '-01-01') + '" data-drill-to="' + escapeHtml(r.year + '-12-31') + '" data-drill-tab="month">Open Year</button></td>' +
+              '</tr>'
+            )).join('') : '<tr><td colspan="12" class="empty-state">No yearly data yet.</td></tr>') +
+            '</tbody></table></div>' +
+          '</div>'
+        );
+      }
+
+      function renderWhoTab() {
+        const d = state.data;
+        const visits = d.recentVisits || [];
+        const profiles = (d.summary && d.summary.uniqueProfiles) || [];
+        const isProfiles = state.whoMode === 'profiles';
+
+        const toggleHtml =
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm ' + (!isProfiles ? 'btn-primary' : 'btn-ghost') + '" data-who-mode="visits">' +
+              '<i class="fa-solid fa-list-ul"></i> Visit Log (' + fmtNum(d.totalMatchedVisits) + ')' +
+            '</button>' +
+            '<button type="button" class="btn btn-sm ' + (isProfiles ? 'btn-primary' : 'btn-ghost') + '" data-who-mode="profiles">' +
+              '<i class="fa-solid fa-fingerprint"></i> Unique Visitors Directory (' + fmtNum(profiles.length) + ')' +
+            '</button>' +
+          '</div>';
+
+        let bodyHtml = '';
+        if (!isProfiles) {
+          bodyHtml =
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>Date &amp; Time (IST)</th><th>Visitor / Status</th><th>IP Address</th>' +
+              '<th>From Where (City, Region, Country)</th><th>Page</th><th>Source</th>' +
+              '<th>Device / OS / Browser</th><th>Details</th>' +
+            '</tr></thead><tbody>' +
+            (visits.length ? visits.map((v, idx) => {
+              const badge = v.visitorType === 'bot'
+                ? '<span class="pill pill-amber"><i class="fa-solid fa-robot"></i> ' + escapeHtml(v.botName || 'Bot') + '</span>'
+                : (v.isReturning
+                    ? '<span class="pill pill-indigo">Returning (' + v.visitorTotalVisits + 'x)</span>'
+                    : '<span class="pill pill-green">New Visitor</span>');
+              const testPill = v.isTest ? ' <span class="pill pill-rose">TEST</span>' : '';
+              const locStr = [v.city, v.region, v.country].filter((x) => x && x !== 'Unknown').join(', ') || 'Unknown';
+              const coords = (v.lat && v.lon)
+                ? ' <a href="https://maps.google.com/?q=' + encodeURIComponent(v.lat + ',' + v.lon) + '" target="_blank" rel="noopener" title="Open coordinates"><i class="fa-solid fa-location-dot"></i></a>'
+                : '';
+              const techStr = [v.deviceBrand !== 'Unknown' ? v.deviceBrand : v.deviceType, v.os + (v.osVersion ? ' ' + v.osVersion : ''), v.browser].filter(Boolean).join(' • ');
+
+              return '<tr>' +
+                '<td class="mono">' + escapeHtml(v.ymd) + '<br><span style="color:var(--muted);">' + escapeHtml(v.time) + ' (' + escapeHtml(v.weekday) + ')</span></td>' +
+                '<td><div class="mono">' + escapeHtml(v.visitorId) + '</div><div style="margin-top:3px;">' + badge + testPill + '</div></td>' +
+                '<td class="mono">' + escapeHtml(v.ip || 'unknown') + '</td>' +
+                '<td>' + escapeHtml(v.flag || '') + ' ' + escapeHtml(locStr) + coords +
+                  (v.postal ? '<div class="mono" style="color:var(--muted);">PIN: ' + escapeHtml(v.postal) + '</div>' : '') + '</td>' +
+                '<td><strong>' + escapeHtml(v.pageLabel) + '</strong><div class="mono" style="color:var(--muted);">' + escapeHtml(v.path) + '</div></td>' +
+                '<td>' + escapeHtml(v.channel) + (v.refHost && v.refHost !== '(direct)' ? '<div class="mono" style="color:var(--muted);">' + escapeHtml(v.refHost) + '</div>' : '') + '</td>' +
+                '<td>' + escapeHtml(techStr) + '<div style="font-size:11.5px;color:var(--muted);">Lang: ' + escapeHtml(v.lang || '—') + '</div></td>' +
+                '<td><button type="button" class="btn btn-ghost btn-sm" data-inspect-visit="' + idx + '"><i class="fa-solid fa-magnifying-glass"></i> Full</button></td>' +
+              '</tr>';
+            }).join('') : '<tr><td colspan="8" class="empty-state">No visits match the active filters.</td></tr>') +
+            '</tbody></table></div>';
+        } else {
+          bodyHtml =
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>Visitor Signature</th><th>Latest IP</th><th class="num">Visits</th><th class="num">Days</th>' +
+              '<th>Status</th><th>Last Seen (IST)</th><th>Locations</th><th>Pages &amp; Sources</th><th>Device / Browser</th><th>Details</th>' +
+            '</tr></thead><tbody>' +
+            (profiles.length ? profiles.map((p, idx) => {
+              const statusPill = p.visitorType === 'bot'
+                ? '<span class="pill pill-amber">Bot</span>'
+                : (p.returning ? '<span class="pill pill-indigo">Returning</span>' : '<span class="pill pill-green">Single Visit</span>');
+              const locs = [].concat(p.cities || [], p.countries || []).filter(Boolean).slice(0, 4).join(', ') || 'Unknown';
+              const lastIst = p.lastSeen ? new Date(p.lastSeen).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : p.lastYmd;
+
+              return '<tr>' +
+                '<td class="mono"><strong>' + escapeHtml(p.visitorId) + '</strong></td>' +
+                '<td class="mono">' + escapeHtml(p.ip || 'unknown') + (p.ipCount > 1 ? ' <span class="pill pill-slate">' + p.ipCount + ' IPs</span>' : '') + '</td>' +
+                '<td class="num"><strong>' + fmtNum(p.visits) + '</strong></td>' +
+                '<td class="num">' + fmtNum(p.activeDays) + '</td>' +
+                '<td>' + statusPill + '</td>' +
+                '<td>' + escapeHtml(lastIst) + '</td>' +
+                '<td>' + escapeHtml(p.flag || '') + ' ' + escapeHtml(locs) + '</td>' +
+                '<td><div>' + escapeHtml((p.pages || []).join(', ')) + '</div><div style="font-size:11.5px;color:var(--muted);">' + escapeHtml((p.channels || []).join(', ')) + '</div></td>' +
+                '<td>' + escapeHtml([p.deviceBrand || p.deviceType, p.os, p.browser].filter(Boolean).join(' • ')) + '</td>' +
+                '<td><button type="button" class="btn btn-ghost btn-sm" data-inspect-profile="' + idx + '"><i class="fa-solid fa-magnifying-glass"></i> Profile</button></td>' +
+              '</tr>';
+            }).join('') : '<tr><td colspan="10" class="empty-state">No visitor profiles match the active filters.</td></tr>') +
+            '</tbody></table></div>';
+        }
+
+        return (
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<div><h3 class="card-title"><i class="fa-solid fa-users-viewfinder"></i> Who Is Visiting</h3>' +
+              '<div class="card-sub">Visitor ID is a non-PII SHA-256 hash of (IP + User-Agent + Language)</div></div>' +
+              toggleHtml +
+            '</div>' +
+            bodyHtml +
+          '</div>'
+        );
+      }
+
+      function renderGeoAndTechTab() {
+        const s = state.data.summary || {};
+        return (
+          '<div class="grid-3">' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-flag"></i> Countries</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.countries, 'country', 'No country headers') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-map"></i> States / Regions</h3></div>' + renderBreakdownList(s.regions, '', 'No region headers') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-city"></i> Cities &amp; Coordinates</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.cities, 'city', 'No city headers') + '</div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-share-nodes"></i> Traffic Channels</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.channels, 'source', 'No sources') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-link"></i> Referrer Domains</h3></div>' + renderBreakdownList(s.referrers, '', 'No external referrers') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-bullhorn"></i> UTM Campaigns</h3></div>' + renderBreakdownList(s.campaigns, '', 'No UTM tagged visits') + '</div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-mobile-screen"></i> Device Types</h3><span class="card-sub">Click to filter</span></div>' + renderBreakdownList(s.deviceTypes, 'device', 'No devices') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-microchip"></i> Device Brands / Models</h3></div>' + renderBreakdownList(s.deviceBrands, '', 'No device brands') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-brands fa-android"></i> Operating Systems</h3></div>' + renderBreakdownList(s.oses, '', 'No OS data') + '</div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-window-maximize"></i> Browsers &amp; In-App</h3></div>' + renderBreakdownList(s.browsers, '', 'No browsers') + '</div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-language"></i> Languages &amp; Timezones</h3></div>' + renderBreakdownList(s.languages, '', 'No languages') + '<div style="margin-top:12px;">' + renderBreakdownList(s.timezones, '', '') + '</div></div>' +
+            '<div class="card"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-server"></i> Clinic Pages &amp; Edge POPs</h3></div>' + renderBreakdownList(s.pages, 'page', 'No pages') + '<div style="margin-top:12px;">' + renderBreakdownList(s.edgePops, '', '') + '</div></div>' +
+          '</div>'
+        );
+      }
+
+      function renderActiveTab() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+        const container = el('tabContent');
+        if (!state.data) {
+          container.innerHTML = '';
+          return;
+        }
+        if (state.activeTab === 'overview') container.innerHTML = renderOverviewTab();
+        else if (state.activeTab === 'day') container.innerHTML = renderDayWiseTab();
+        else if (state.activeTab === 'week') container.innerHTML = renderWeekWiseTab();
+        else if (state.activeTab === 'month') container.innerHTML = renderMonthWiseTab();
+        else if (state.activeTab === 'year') container.innerHTML = renderYearWiseTab();
+        else if (state.activeTab === 'visitors') container.innerHTML = renderWhoTab();
+        else if (state.activeTab === 'geo') container.innerHTML = renderGeoAndTechTab();
+      }
+
+      function renderAll() {
+        renderPulseAndHeader();
+        renderComparisonBanner();
+        renderActiveTab();
+      }
+
+      function kv(k, vHtml) {
+        return '<div class="kv-item"><div class="kv-k">' + escapeHtml(k) + '</div><div class="kv-v">' + vHtml + '</div></div>';
+      }
+
+      function openVisitModal(v) {
+        el('modalTitle').textContent = 'Visit Inspection — ' + (v.visitorId || 'Visitor');
+        el('modalSubtitle').textContent = (v.ymd || '') + ' ' + (v.time || '') + ' IST • ' + (v.pageLabel || v.path || '/');
+        const mapHtml = v.lat && v.lon
+          ? escapeHtml(v.lat + ', ' + v.lon) + ' (<a href="https://maps.google.com/?q=' + encodeURIComponent(v.lat + ',' + v.lon) + '" target="_blank" rel="noopener">Open Maps</a>)'
+          : '—';
+
+        el('modalBody').innerHTML =
+          '<div class="detail-sec"><h4>1. Visitor Identity</h4><div class="kv-grid">' +
+            kv('Visitor ID', '<code>' + escapeHtml(v.visitorId) + '</code>') +
+            kv('IP Address', '<code>' + escapeHtml(v.ip || 'unknown') + '</code>') +
+            kv('Visitor Status', escapeHtml(v.visitorType === 'bot' ? ('Bot: ' + (v.botName || 'Crawler')) : (v.isReturning ? 'Returning Visitor (' + v.visitorTotalVisits + ' visits)' : 'New Visitor'))) +
+            kv('Primary Language', escapeHtml(v.lang || 'Unknown')) +
+            kv('Privacy Headers', 'DNT: ' + (v.dnt ? 'On' : 'Off') + ' • Save-Data: ' + (v.saveData ? 'On' : 'Off')) +
+            kv('Record ID', '<code>' + escapeHtml(v.id) + '</code>') +
+          '</div></div>' +
+          '<div class="detail-sec"><h4>2. Geographic Location (Edge Headers)</h4><div class="kv-grid">' +
+            kv('Country', escapeHtml((v.flag || '') + ' ' + (v.country || 'Unknown') + (v.countryCode ? ' (' + v.countryCode + ')' : ''))) +
+            kv('State / Region', escapeHtml((v.region || 'Unknown') + (v.regionCode ? ' (' + v.regionCode + ')' : ''))) +
+            kv('City', escapeHtml(v.city || 'Unknown')) +
+            kv('Continent', escapeHtml(v.continent || '—')) +
+            kv('Postal Code', escapeHtml(v.postal || '—')) +
+            kv('Timezone', escapeHtml(v.tz || '—')) +
+            kv('Coordinates', mapHtml) +
+          '</div></div>' +
+          '<div class="detail-sec"><h4>3. Page, Time &amp; Traffic Attribution</h4><div class="kv-grid">' +
+            kv('Date &amp; Time (IST)', escapeHtml((v.ymd || '') + ' ' + (v.time || '') + ' (' + (v.weekday || '') + ')')) +
+            kv('Week Bucket', escapeHtml((v.weekKey || '') + (v.weekLabel ? ' • ' + v.weekLabel : ''))) +
+            kv('Page / Path', escapeHtml((v.pageLabel || '') + ' (' + (v.path || '/') + ')')) +
+            kv('Host / Query', escapeHtml((v.host || '—') + (v.query ? ' ' + v.query : ''))) +
+            kv('Traffic Channel', escapeHtml(v.channel || 'Direct / Bookmark')) +
+            kv('Referrer URL', escapeHtml(v.refUrl || '(direct)')) +
+            kv('UTM Parameters', escapeHtml([v.utmSource, v.utmMedium, v.utmCampaign, v.utmTerm, v.utmContent].filter(Boolean).join(' / ') || 'None')) +
+            kv('Click IDs / Plan', escapeHtml([v.gclid ? 'gclid' : '', v.fbclid ? 'fbclid' : '', v.refParam ? 'ref=' + v.refParam : '', v.planParam ? 'plan=' + v.planParam : ''].filter(Boolean).join(', ') || 'None')) +
+          '</div></div>' +
+          '<div class="detail-sec"><h4>4. Device, Software &amp; Network</h4><div class="kv-grid">' +
+            kv('Device Type &amp; Brand', escapeHtml((v.deviceType || 'Unknown') + ' • ' + (v.deviceBrand || 'Unknown'))) +
+            kv('Operating System', escapeHtml((v.os || 'Unknown') + (v.osVersion ? ' ' + v.osVersion : ''))) +
+            kv('Browser / In-App', escapeHtml((v.browser || 'Unknown') + (v.browserVersion ? ' v' + v.browserVersion : ''))) +
+            kv('Edge POP / WAF / Fetch', escapeHtml([v.edgePop || '—', v.waf || '—', v.secFetchSite || '—'].join(' / '))) +
+            kv('Raw User-Agent', '<code>' + escapeHtml(v.ua || '—') + '</code>') +
+          '</div></div>';
+
+        el('detailModal').classList.remove('hidden');
+      }
+
+      function openProfileModal(p) {
+        el('modalTitle').textContent = 'Unique Visitor Profile — ' + (p.visitorId || '');
+        el('modalSubtitle').textContent = (p.visits || 0) + ' total visits across ' + (p.activeDays || 0) + ' active day(s)';
+        const firstIst = p.firstSeen ? new Date(p.firstSeen).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—';
+        const lastIst = p.lastSeen ? new Date(p.lastSeen).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—';
+
+        el('modalBody').innerHTML =
+          '<div class="detail-sec"><h4>Visitor Summary</h4><div class="kv-grid">' +
+            kv('Visitor ID', '<code>' + escapeHtml(p.visitorId) + '</code>') +
+            kv('Latest IP / Distinct IPs', '<code>' + escapeHtml(p.ip || 'unknown') + '</code> (' + fmtNum(p.ipCount) + ' IP)') +
+            kv('First Seen (IST)', escapeHtml(firstIst)) +
+            kv('Last Seen (IST)', escapeHtml(lastIst)) +
+            kv('Device &amp; OS', escapeHtml([p.deviceBrand || p.deviceType, p.os, p.browser].filter(Boolean).join(' • '))) +
+            kv('Countries / Cities', escapeHtml([].concat(p.countries || [], p.cities || []).filter(Boolean).join(', ') || 'Unknown')) +
+            kv('Pages Viewed', escapeHtml((p.pages || []).join(', ') || '/')) +
+            kv('Sources Used', escapeHtml((p.channels || []).join(', ') || 'Direct')) +
+          '</div></div>' +
+          '<div style="display:flex;justify-content:flex-end;">' +
+            '<button type="button" class="btn btn-primary btn-sm" id="filterByProfileBtn">Filter Log to This Visitor</button>' +
+          '</div>';
+
+        el('filterByProfileBtn').onclick = () => {
+          closeModal();
+          state.filters.search = p.visitorId;
+          state.activeTab = 'visitors';
+          state.whoMode = 'visits';
+          fetchAnalytics();
+        };
+        el('detailModal').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        el('detailModal').classList.add('hidden');
+      }
+
+      function csvCell(val) {
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      function exportCsv() {
+        const visits = (state.data && state.data.recentVisits) || [];
+        if (!visits.length) {
+          return showToast('No filtered visits to export.');
+        }
+        const cols = [
+          'ts', 'ymd', 'time', 'weekday', 'weekKey', 'path', 'pageLabel',
+          'visitorId', 'ip', 'visitorType', 'isReturning', 'visitorTotalVisits',
+          'country', 'region', 'city', 'postal', 'tz', 'lat', 'lon',
+          'channel', 'refHost', 'refUrl', 'utmSource', 'utmMedium', 'utmCampaign',
+          'deviceType', 'deviceBrand', 'os', 'osVersion', 'browser', 'browserVersion',
+          'lang', 'edgePop', 'ua'
+        ];
+        const lines = [cols.join(',')];
+        for (const r of visits) {
+          lines.push(cols.map((c) => csvCell(r[c])).join(','));
+        }
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nbclinic-visitors-' + (state.data.istToday || 'export') + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported ' + visits.length + ' visitor records to CSV.');
+      }
+
+      async function sendTestVisit() {
+        el('testPingBtn').disabled = true;
+        try {
+          const res = await fetch('/api/visitors', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + state.token
+            },
+            body: JSON.stringify({ action: 'test-ping', path: '/' })
+          });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to record test visit');
+          showToast('Recorded test visit (' + (json.visit?.city || 'edge') + ') in GitHub.');
+          await fetchAnalytics(true);
+        } catch (err) {
+          showToast('Error: ' + (err.message || 'Test ping failed'));
+        } finally {
+          el('testPingBtn').disabled = false;
+        }
+      }
+
+      async function clearTestPings() {
+        el('clearTestBtn').disabled = true;
+        try {
+          const res = await fetch('/api/visitors?scope=test', {
+            method: 'DELETE',
+            headers: { Authorization: 'Bearer ' + state.token }
+          });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to prune test pings');
+          showToast('Removed ' + (json.removedCount || 0) + ' test record(s).');
+          await fetchAnalytics(true);
+        } catch (err) {
+          showToast('Error: ' + (err.message || 'Cleanup failed'));
+        } finally {
+          el('clearTestBtn').disabled = false;
+        }
+      }
+
+      // Event Bindings
+      el('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        el('loginError').classList.add('hidden');
+        el('loginSubmitBtn').disabled = true;
+        try {
+          const res = await fetch('/api/tracker-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: el('loginUsername').value.trim(),
+              password: el('loginPassword').value
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.token) {
+            throw new Error(data.error || 'Invalid credentials');
+          }
+          setStoredToken(data.token, el('rememberDevice').checked);
+          el('loginPassword').value = '';
+          await fetchAnalytics();
+        } catch (err) {
+          showLogin(err.message || 'Login failed');
+        } finally {
+          el('loginSubmitBtn').disabled = false;
+        }
+      });
+
+      el('logoutBtn').addEventListener('click', () => {
+        clearInterval(state.autoRefreshTimer);
+        state.autoRefreshOn = false;
+        setStoredToken('', false);
+        state.data = null;
+        showLogin();
+      });
+
+      el('refreshBtn').addEventListener('click', () => fetchAnalytics());
+      el('exportCsvBtn').addEventListener('click', exportCsv);
+      el('testPingBtn').addEventListener('click', sendTestVisit);
+      el('clearTestBtn').addEventListener('click', clearTestPings);
+
+      el('autoRefreshBtn').addEventListener('click', () => {
+        state.autoRefreshOn = !state.autoRefreshOn;
+        clearInterval(state.autoRefreshTimer);
+        if (state.autoRefreshOn) {
+          el('autoRefreshBtn').classList.add('active');
+          el('autoRefreshBtn').innerHTML = '<i class="fa-solid fa-clock"></i> Auto: 60s';
+          state.autoRefreshTimer = setInterval(() => fetchAnalytics(true), 60000);
+        } else {
+          el('autoRefreshBtn').classList.remove('active');
+          el('autoRefreshBtn').innerHTML = '<i class="fa-solid fa-clock"></i> Auto: Off';
+        }
+      });
+
+      el('presetChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.preset-chip');
+        if (!chip) return;
+        state.filters.preset = chip.dataset.preset;
+        state.filters.from = '';
+        state.filters.to = '';
+        fetchAnalytics();
+      });
+
+      document.querySelectorAll('.pulse-card[data-quick-preset]').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.filters.preset = card.dataset.quickPreset;
+          state.filters.from = '';
+          state.filters.to = '';
+          fetchAnalytics();
+        });
+      });
+
+      el('applyPeriodBtn').addEventListener('click', () => {
+        const fromVal = el('fromDate').value;
+        const toVal = el('toDate').value;
+        if (fromVal && toVal) {
+          state.filters.preset = 'custom';
+          state.filters.from = fromVal;
+          state.filters.to = toVal;
+        }
+        state.filters.search = el('searchInput').value.trim();
+        fetchAnalytics();
+      });
+
+      el('resetFiltersBtn').addEventListener('click', () => {
+        state.filters = {
+          preset: '30d', from: '', to: '', bots: 'exclude',
+          page: '', country: '', city: '', source: '', device: '', search: ''
+        };
+        fetchAnalytics();
+      });
+
+      ['botFilter', 'pageFilter', 'countryFilter', 'cityFilter', 'sourceFilter', 'deviceFilter'].forEach((id) => {
+        el(id).addEventListener('change', () => {
+          state.filters.bots = el('botFilter').value;
+          state.filters.page = el('pageFilter').value;
+          state.filters.country = el('countryFilter').value;
+          state.filters.city = el('cityFilter').value;
+          state.filters.source = el('sourceFilter').value;
+          state.filters.device = el('deviceFilter').value;
+          fetchAnalytics();
+        });
+      });
+
+      el('searchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          state.filters.search = el('searchInput').value.trim();
+          fetchAnalytics();
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderActiveTab();
+        });
+      });
+
+      el('tabContent').addEventListener('click', (e) => {
+        const gotoBtn = e.target.closest('[data-goto-tab]');
+        if (gotoBtn) {
+          state.activeTab = gotoBtn.dataset.gotoTab;
+          renderActiveTab();
+          return;
+        }
+        const whoBtn = e.target.closest('[data-who-mode]');
+        if (whoBtn) {
+          state.whoMode = whoBtn.dataset.whoMode;
+          renderActiveTab();
+          return;
+        }
+        const drillBtn = e.target.closest('[data-drill-from]');
+        if (drillBtn) {
+          state.filters.preset = 'custom';
+          state.filters.from = drillBtn.dataset.drillFrom;
+          state.filters.to = drillBtn.dataset.drillTo;
+          state.activeTab = drillBtn.dataset.drillTab || 'day';
+          fetchAnalytics();
+          return;
+        }
+        const inspectVisitBtn = e.target.closest('[data-inspect-visit]');
+        if (inspectVisitBtn) {
+          const idx = Number(inspectVisitBtn.dataset.inspectVisit);
+          const v = (state.data && state.data.recentVisits && state.data.recentVisits[idx]) || null;
+          if (v) openVisitModal(v);
+          return;
+        }
+        const inspectProfileBtn = e.target.closest('[data-inspect-profile]');
+        if (inspectProfileBtn) {
+          const idx = Number(inspectProfileBtn.dataset.inspectProfile);
+          const p = (state.data && state.data.summary && state.data.summary.uniqueProfiles && state.data.summary.uniqueProfiles[idx]) || null;
+          if (p) openProfileModal(p);
+          return;
+        }
+        const barRow = e.target.closest('.bar-row[data-filter-type]');
+        if (barRow && barRow.dataset.filterType) {
+          const ft = barRow.dataset.filterType;
+          const fv = barRow.dataset.filterVal || '';
+          if (ft === 'page') state.filters.page = fv;
+          else if (ft === 'country') state.filters.country = fv;
+          else if (ft === 'city') state.filters.city = fv;
+          else if (ft === 'source') state.filters.source = fv;
+          else if (ft === 'device') state.filters.device = fv;
+          fetchAnalytics();
+        }
+      });
+
+      el('modalCloseBtn').addEventListener('click', closeModal);
+      el('detailModal').addEventListener('click', (e) => {
+        if (e.target === el('detailModal')) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el('detailModal').classList.contains('hidden')) closeModal();
+      });
+
+      // Init
+      const initialToken = getStoredToken();
+      if (initialToken) {
+        state.token = initialToken;
+        fetchAnalytics();
+      } else {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>
