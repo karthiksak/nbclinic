@@ -22,7 +22,7 @@ import {
 } from '../../lib/visitor-db.js';
 
 import middleware, { resetMiddlewareCache } from '../../middleware.js';
-import visitorsHandler from '../../api/visitors.js';
+import visitorsHandler from '../../lib/visitors-handler.js';
 import { createPortalToken } from '../../lib/auth.js';
 
 function createMockGitHubFetch(initialFiles = {}) {

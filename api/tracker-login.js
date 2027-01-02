@@ -7,8 +7,11 @@ import {
   recordLoginFailure,
   verifyPortalCredentials
 } from '../lib/auth.js';
+import visitorsHandler from '../lib/visitors-handler.js';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
+  const action = new URL(String(req.url || ''), 'https://www.noblehomoeopathy.com').searchParams.get('action');
+  if (action === 'visitors') return visitorsHandler(req, res);
   if (applyCors(req, res)) return;
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Method Not Allowed' });
